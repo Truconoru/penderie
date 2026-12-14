@@ -1,0 +1,109 @@
+//! La base de données SQLite : ouverture et mise à jour de sa structure.
+//!
+//! SQLite range toute la base dans UN fichier (`data/penderie.db`), sans
+//! serveur. La structure (les tables) est créée par des « migrations » :
+//! des scripts SQL numérotés, rangés dans `src-tauri/migrations/`.
+
+use std::path::Path;
+use std::time::Duration;
+
+use rusqlite::Connection;
+
+use crate::error::AppError;
+
+/// Les migrations, dans l'ordre : la première de la liste est la n° 1.
+/// `include_str!` copie le texte du fichier SQL dans l'exécutable.
+/// Pour faire évoluer la base, on AJOUTE une migration à la fin de la liste.
+const MIGRATIONS: &[&str] = &[include_str!("../migrations/001_garde_robe.sql")];
+
+/// Ouvre (ou crée) la base de données, puis applique les migrations qui manquent.
+pub fn open(path: &Path) -> Result<Connection, AppError> {
+    let connection = Connection::open(path)?;
+    prepare(&connection)?;
+    Ok(connection)
+}
+
+/// Base de données temporaire, en mémoire : utilisée par les tests automatiques.
+#[cfg(test)]
+pub fn open_in_memory() -> Result<Connection, AppError> {
+    let connection = Connection::open_in_memory()?;
+    prepare(&connection)?;
+    Ok(connection)
+}
+
+fn prepare(connection: &Connection) -> Result<(), AppError> {
+    // SQLite ne vérifie les liens entre tables (les « clés étrangères »)
+    // que si on le lui demande, à chaque ouverture.
+    connection.pragma_update(None, "foreign_keys", true)?;
+    // Si la base est occupée, patienter jusqu'à 3 secondes avant d'abandonner.
+    connection.busy_timeout(Duration::from_secs(3))?;
+    migrate(connection)
+}
+
+/// Le numéro de version de la structure de la base (0 = base neuve).
+pub fn schema_version(connection: &Connection) -> Result<i64, AppError> {
+    Ok(connection.pragma_query_value(None, "user_version", |row| row.get(0))?)
+}
+
+/// Applique, dans l'ordre, les migrations pas encore appliquées.
+fn migrate(connection: &Connection) -> Result<(), AppError> {
+    let current = schema_version(connection)?;
+    let latest = MIGRATIONS.len() as i64;
+
+    // Base créée par une version plus récente de l'application : on n'y touche pas.
+    if current > latest {
+        return Err(AppError::DatabaseTooNew);
+    }
+
+    for (index, script) in MIGRATIONS.iter().enumerate() {
+        let version = index as i64 + 1;
+        if version <= current {
+            continue; // déjà appliquée
+        }
+        // Une transaction : soit toute la migration réussit, soit rien ne change.
+        let transaction = connection.unchecked_transaction()?;
+        transaction.execute_batch(script)?;
+        transaction.pragma_update(None, "user_version", version)?;
+        transaction.commit()?;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn une_base_neuve_recoit_toutes_les_migrations() {
+        let connection = open_in_memory().unwrap();
+        assert_eq!(
+            schema_version(&connection).unwrap(),
+            MIGRATIONS.len() as i64
+        );
+        let categories: i64 = connection
+            .query_row("SELECT COUNT(*) FROM categories", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(categories, 5);
+    }
+
+    #[test]
+    fn rouvrir_la_base_ne_rejoue_pas_les_migrations() {
+        let connection = open_in_memory().unwrap();
+        // Une deuxième passe ne doit rien faire (sinon CREATE TABLE échouerait).
+        migrate(&connection).unwrap();
+        assert_eq!(
+            schema_version(&connection).unwrap(),
+            MIGRATIONS.len() as i64
+        );
+    }
+
+    #[test]
+    fn refuse_une_base_venue_du_futur() {
+        let connection = open_in_memory().unwrap();
+        connection.pragma_update(None, "user_version", 999).unwrap();
+        assert!(matches!(
+            migrate(&connection),
+            Err(AppError::DatabaseTooNew)
+        ));
+    }
+}

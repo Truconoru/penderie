@@ -3,8 +3,8 @@
 
   Tout est rangé dans des « variables CSS » (les lignes qui commencent par --).
   Avantage : pour changer une couleur partout dans l'application, on la change
-  UNE seule fois ici. C'est aussi ce qui rendra le thème sombre facile à ajouter
-  (il suffira de redéfinir ces variables).
+  UNE seule fois ici. C'est aussi ce qui rend le thème sombre simple : il
+  suffit de redéfinir ces variables (voir plus bas, [data-theme="dark"]).
 */
 :root {
   /* --- Palette de la maquette --- */
@@ -18,6 +18,25 @@
   --color-scan: #e8b04b; /* Bouton « Numériser » (jaune) */
   --color-sidebar: #1c1b19; /* Fond du menu latéral */
 
+  /* --- Nuances calculées à partir de la palette --- */
+  --color-accent-hover: #264c41; /* Accent survolé par la souris */
+  --color-accent-text: #2f5d50; /* Accent utilisé pour du texte */
+  --color-accent-soft: #e4ece8; /* Fond vert très léger (élément choisi) */
+  --color-scan-hover: #dca23a;
+  --color-on-scan: #1c1b19; /* Texte posé sur le jaune */
+  --color-photo-bg: #f6f4f0; /* Fond derrière les photos détourées */
+  --color-hover: rgba(28, 27, 25, 0.05); /* Survol d'un élément clair */
+  --color-danger: #a3392b; /* Suppression, erreurs */
+  --color-danger-soft: #f8e7e4;
+  --color-overlay: rgba(28, 27, 25, 0.45); /* Voile derrière les fenêtres */
+  --color-sidebar-text: #dcd8cf;
+  --color-sidebar-muted: #9d988e;
+  --color-sidebar-hover: rgba(255, 255, 255, 0.06);
+  --color-sidebar-active: rgba(255, 255, 255, 0.11);
+  --shadow-card: 0 1px 2px rgba(28, 27, 25, 0.06);
+  --shadow-pop: 0 16px 40px rgba(28, 27, 25, 0.2);
+  --photo-shadow: drop-shadow(0 6px 8px rgba(28, 27, 25, 0.12));
+
   /* --- Typographie --- */
   --font-title: "Space Grotesk", system-ui, sans-serif; /* Titres */
   --font-body: "Inter", system-ui, sans-serif; /* Texte courant */
@@ -27,6 +46,39 @@
   --radius-md: 14px; /* Cartes */
   --radius-lg: 18px; /* Grands panneaux */
   --touch-min: 44px; /* Taille minimale d'une zone cliquable */
+
+  /* Indique au navigateur que la page est claire (barres de défilement…). */
+  color-scheme: light;
+}
+
+/*
+  Thème sombre : mêmes noms de variables, autres valeurs.
+  Il s'active quand la balise <html> porte data-theme="dark" (voir src/lib/theme.ts).
+*/
+:root[data-theme="dark"] {
+  --color-bg: #161513;
+  --color-card: #201f1c;
+  --color-border: #34322d;
+  --color-text: #edeae4;
+  --color-text-muted: #a39e94;
+  --color-accent: #3e7d69;
+  --color-on-accent: #ffffff;
+  --color-sidebar: #0e0d0c;
+
+  --color-accent-hover: #4a8f79;
+  --color-accent-text: #7fbfa8;
+  --color-accent-soft: #1e3530;
+  --color-scan-hover: #f0bf62;
+  --color-photo-bg: #2a2925;
+  --color-hover: rgba(255, 255, 255, 0.05);
+  --color-danger: #e08a7d;
+  --color-danger-soft: #3a221e;
+  --color-overlay: rgba(0, 0, 0, 0.6);
+  --shadow-card: none;
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --photo-shadow: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
+
+  color-scheme: dark;
 }
 
 /* --- Réglages de base, valables pour toute la page --- */
@@ -67,11 +119,24 @@ h3 {
   margin: 0;
 }
 
-/* Les boutons reprennent la police de la page (sinon le navigateur
-   impose la sienne). */
-button {
+p {
+  margin: 0;
+}
+
+/* Les boutons et les champs reprennent la police de la page (sinon le
+   navigateur impose la sienne). */
+button,
+input {
   font: inherit;
+  color: inherit;
+}
+
+button {
   cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
 }
 
 /* Contour visible quand on navigue au clavier (touche Tab) :
@@ -79,4 +144,174 @@ button {
 :focus-visible {
   outline: 3px solid var(--color-scan);
   outline-offset: 2px;
+}
+
+/* Barres de défilement fines et discrètes. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--color-border) padding-box;
+}
+
+/* Texte lu par les lecteurs d'écran, mais invisible à l'écran. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Boutons communs ---------------------------------------------------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--touch-min);
+  padding: 0 18px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 14.5px;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.button.primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.button.primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.button.secondary {
+  background: var(--color-card);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.button.secondary:hover:not(:disabled) {
+  background: var(--color-hover);
+}
+
+.button.danger {
+  background: var(--color-danger);
+  color: var(--color-card);
+}
+
+.button.danger:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.button.ghost {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.button.ghost:hover:not(:disabled) {
+  background: var(--color-hover);
+  color: var(--color-text);
+}
+
+.button.ghost.danger-text {
+  color: var(--color-danger);
+}
+
+.button.ghost.danger-text:hover:not(:disabled) {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.button:disabled {
+  opacity: 0.5;
+}
+
+/* --- Champs de saisie ------------------------------------------------------ */
+
+.input {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.85;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 0;
+  border-color: var(--color-accent);
+}
+
+/* --- Pastilles (filtres, saisons, étiquettes) ------------------------------ */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+  color: var(--color-text);
+  font-weight: 500;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.chip:hover {
+  background: var(--color-hover);
+}
+
+.chip[aria-pressed="true"],
+.chip[aria-checked="true"] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* Petite étiquette non cliquable. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+/* Pastille de couleur d'un vêtement. Le liseré reste visible sur le blanc. */
+.color-dot {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
 }

@@ -43,6 +43,12 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 | Polices | Inter et Space Grotesk embarquées (`src/assets/fonts/`, licence OFL jointe). |
 | Sécurité réseau | CSP stricte (`src-tauri/tauri.conf.json`), permissions `core:default` uniquement, garde-fou de navigation `src-tauri/src/network_guard.rs` (avec tests). |
 | Identifiant de l'app | `fr.penderie.garderobe` |
+| Structure de la base (étape 2) | Migrations SQL numérotées dans `src-tauri/migrations/`, version dans `PRAGMA user_version` (`db.rs`). **Ne jamais modifier une migration livrée** : en ajouter une. Base plus récente que l'app → on n'y touche pas (`DatabaseTooNew`). Compteurs « porté » calculés depuis `garment_wears` (jamais stockés). |
+| Recherche (étape 2) | Faite en Rust (`garments::list` + `keep_matching`) : sans accents ni majuscules (`text::fold`), tous les mots doivent correspondre ; nom, marque, couleur, catégorie (sing. + plur.), saisons, étiquettes. |
+| Vêtements d'exemple (étape 2) | 11 fiches, images dessinées pour le projet (`src-tauri/samples/`, sources SVG, PNG compressés avec pngquant). Ajoutées **une seule fois**, au premier lancement, si la garde-robe est vide (clé interne `samples_offered` dans `settings`). Marquées `is_sample = 1` : « Retirer les exemples » ne touche jamais aux vrais vêtements. Rechargeables depuis l'état vide. |
+| Photos (étape 2) | Fichiers dans `data/photos/`, la base garde le nom du fichier. Affichées par le protocole `asset` : `scope` vide dans `tauri.conf.json`, `state.rs` n'autorise que `data/photos/` au démarrage. CSP `img-src` : `'self' asset: http://asset.localhost data: blob:`. Suppression de fichier seulement si nom simple (`is_plain_file_name`). |
+| Thème (étape 2) | `light` / `dark` / `system` ; suit le système tant que l'utilisateur n'a pas cliqué ; choix enregistré dans `settings` (clé `theme`). |
+| Dossier en mode dev | `Penderie-dev` (`penderie-dev` sous Linux) en compilation debug, pour ne jamais toucher aux vraies données. |
 
 ## À décider plus tard
 
@@ -61,8 +67,30 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
   guide `docs/INSTALLER_LES_OUTILS_WINDOWS.md`, début de `docs/COMPRENDRE_LE_PROJET.md`.
   Testé sous Linux seulement. **Reste à faire sur le PC Windows** : vérifier les outils
   (lancer le script de vérification), puis `npm install` et `npm run tauri dev`.
-- [ ] **Étape 2, base de données + écran Garde-robe** avec données d'exemple : validée, à commencer.
+- [x] **Étape 2, base de données + écran Garde-robe** : base SQLite + migrations, 11 exemples,
+  grille / filtres / recherche / détail / modification / suppression avec confirmation, menu latéral,
+  thème sombre, fenêtre « Tes données » (chemin + test du blocage d'internet), écran d'erreur
+  au démarrage. 23 tests Rust. Testé sous Linux (Xvfb) seulement.
+  **Livrée, en attente de validation par l'utilisateur** avant l'étape 3.
+  La vérification Windows (étape 1 + 2) reste à faire : pas d'accès au PC depuis la session cloud.
 - [ ] Étapes 3 à 9 : voir le cahier des charges.
+
+## Notes pour les étapes suivantes
+
+- **Étape 3** : `garments::create(conn, input, photo_file)` existe déjà (photo = nom de fichier
+  dans `data/photos/`) ; la numérisation l'utilisera. Le bouton « Numériser » mène à `ComingSoon`.
+- **Étape 4** : `garments::record_wear(conn, id, "AAAA-MM-JJ")` existe (un jour = une fois).
+  Le bouton « Créer une tenue avec » du panneau de détail est désactivé en attendant.
+- **Étape 5** (export PNG d'un look) : les images servies par le protocole `asset` ont une autre
+  origine que la page ; à vérifier qu'elles ne « salissent » pas un canvas (sinon composer le PNG
+  côté Rust, ou passer les octets de l'image).
+- **Étape 6** : l'écran d'erreur dit « Restaure une sauvegarde » quand la base est abîmée :
+  la sauvegarde auto et la façon de restaurer doivent être documentées.
+- **Étape 7** (scripts) : la WebView crée aussi un dossier à part, nommé d'après l'identifiant :
+  `%LOCALAPPDATA%\fr.penderie.garderobe` (WebView2) sous Windows, `~/.local/share/fr.penderie.garderobe`
+  sous Linux (macOS : à vérifier à l'étape 8). Le script de désinstallation doit le retirer.
+  Demander à l'utilisateur si la désinstallation garde les données par défaut.
+  Joindre au zip les licences des dépendances Rust et JavaScript.
 
 ## Environnement
 
@@ -73,6 +101,7 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 ## Commandes
 
 - `npm install`, `npm run tauri dev`, `npm run check` (dossier du projet)
-- `cargo test` (dossier `src-tauri`)
+- `cargo test`, `cargo clippy --all-targets`, `cargo fmt --check` (dossier `src-tauri`) :
+  aucun avertissement à la fin de l'étape 2, à garder ainsi.
 - Le script PowerShell doit rester en UTF-8 **avec BOM** (sinon Windows PowerShell 5.1
   affiche mal les accents) et sans syntaxe propre à PowerShell 7.
