@@ -317,6 +317,7 @@ Le choix du modèle, déjà étudié (à valider avec toi avant l'étape 3) :
 ```text
 penderie/
 ├── README.md                      Présentation courte du projet et commandes utiles
+├── CLAUDE.md                      Mémo de reprise pour Claude : règles, décisions, avancement
 ├── package.json                   Fiche de l'interface : dépendances JavaScript et commandes npm
 ├── package-lock.json              Versions exactes installées (généré par npm, ne pas modifier à la main)
 ├── index.html                     Page de départ (presque vide, remplie par Svelte)
@@ -350,6 +351,7 @@ penderie/
 │
 ├── docs/
 │   ├── COMPRENDRE_LE_PROJET.md    Ce document
+│   ├── CAHIER_DES_CHARGES.md      La demande initiale, complète (ce que l'application doit faire)
 │   └── INSTALLER_LES_OUTILS_WINDOWS.md  Préparer ton PC pour développer
 │
 ├── outils/
@@ -537,6 +539,7 @@ Avant chaque exercice : lance l'application avec `npm run tauri dev` et garde-la
 | **Capability (permission)** | Dans Tauri, un droit précis accordé à l'interface. Sans permission, l'interface ne peut rien demander au système |
 | **Cargo** | Le gestionnaire de projets de Rust : il télécharge les bibliothèques, compile, lance les tests |
 | **CDN** | Un serveur sur internet qui distribue des fichiers (polices, scripts). Penderie n'en utilise **aucun** |
+| **CLAUDE.md** | Un fichier de notes que Claude Code lit automatiquement au début de chaque session : il y retrouve les règles et les décisions du projet |
 | **Commande (Tauri)** | Une fonction Rust que l'interface a le droit d'appeler avec `invoke` |
 | **Commit** | Une photo du projet enregistrée par Git, avec un message |
 | **Compilateur** | Le programme qui traduit le code source en instructions pour le processeur |
@@ -588,3 +591,5 @@ Avant chaque exercice : lance l'application avec `npm run tauri dev` et garde-la
 | **TypeScript 6** | TypeScript 7 (réécrit en Go) n'est pas encore compatible avec l'outil de vérification de Svelte | — |
 | **Polices embarquées** (fichiers officiels) | Hors ligne, licence OFL jointe aux fichiers | Google Fonts : nécessite internet |
 | **Pas d'installateur** (`bundle.active = false`) | On livre un zip + un script lisible, comme demandé | Installateurs MSI / DMG |
+| **Données dans le dossier d'application du compte** (`%LOCALAPPDATA%\Penderie\data` sous Windows, `~/Library/Application Support/Penderie/data` sous macOS) | Pas synchronisé avec le cloud : les photos restent sur l'ordinateur, et la base de données ne risque pas d'être abîmée par une synchronisation. Un bouton de l'application ouvrira ce dossier. *(Choix validé à l'étape 1.)* | Le dossier Documents : souvent synchronisé avec OneDrive ou iCloud |
+| **Sauvegarde automatique faite par l'application**, au démarrage | Les données ne changent que quand l'application est ouverte. Rien n'est installé dans le système, donc rien à désinstaller, et pas de soupçon des antivirus. *(Choix validé à l'étape 1.)* | Une tâche planifiée Windows / un agent macOS : plus complexe, et créer une tâche planifiée par script est une technique classique des logiciels malveillants |
