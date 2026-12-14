@@ -1,0 +1,82 @@
+/*
+  Thème de Penderie : les couleurs, les polices et les formes de la maquette.
+
+  Tout est rangé dans des « variables CSS » (les lignes qui commencent par --).
+  Avantage : pour changer une couleur partout dans l'application, on la change
+  UNE seule fois ici. C'est aussi ce qui rendra le thème sombre facile à ajouter
+  (il suffira de redéfinir ces variables).
+*/
+:root {
+  /* --- Palette de la maquette --- */
+  --color-bg: #f4f2ee; /* Fond général */
+  --color-card: #ffffff; /* Cartes */
+  --color-border: #ddd8cf; /* Bordures */
+  --color-text: #1c1b19; /* Texte */
+  --color-text-muted: #6b675f; /* Texte secondaire */
+  --color-accent: #2f5d50; /* Accent principal (vert) */
+  --color-on-accent: #ffffff; /* Texte posé sur l'accent vert */
+  --color-scan: #e8b04b; /* Bouton « Numériser » (jaune) */
+  --color-sidebar: #1c1b19; /* Fond du menu latéral */
+
+  /* --- Typographie --- */
+  --font-title: "Space Grotesk", system-ui, sans-serif; /* Titres */
+  --font-body: "Inter", system-ui, sans-serif; /* Texte courant */
+
+  /* --- Formes --- */
+  --radius-sm: 10px; /* Petits éléments (boutons, champs) */
+  --radius-md: 14px; /* Cartes */
+  --radius-lg: 18px; /* Grands panneaux */
+  --touch-min: 44px; /* Taille minimale d'une zone cliquable */
+}
+
+/* --- Réglages de base, valables pour toute la page --- */
+
+/* Les tailles incluent les bordures (plus simple à calculer). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  /* Lissage des polices (rendu plus net sur macOS). */
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  height: 100%;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-title);
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0;
+}
+
+/* Les boutons reprennent la police de la page (sinon le navigateur
+   impose la sienne). */
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Contour visible quand on navigue au clavier (touche Tab) :
+   important pour l'accessibilité. */
+:focus-visible {
+  outline: 3px solid var(--color-scan);
+  outline-offset: 2px;
+}

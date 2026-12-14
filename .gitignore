@@ -1,0 +1,12 @@
+# Fichiers que Git doit IGNORER (ne pas enregistrer dans l'historique).
+
+# Dépendances JavaScript : recréées par `npm install`.
+node_modules/
+# Interface compilée par Vite : recréée par `npm run build`.
+dist/
+# Fichiers créés automatiquement par Windows et macOS.
+Thumbs.db
+desktop.ini
+.DS_Store
+# Journaux.
+*.log

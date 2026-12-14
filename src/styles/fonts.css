@@ -1,0 +1,28 @@
+/*
+  Polices EMBARQUÉES : les fichiers sont copiés dans l'application,
+  rien n'est téléchargé depuis internet (pas de Google Fonts).
+
+  Licence des deux polices : SIL Open Font License 1.1 (OFL).
+  Le texte complet est dans src/assets/fonts/<police>/OFL.txt.
+  L'OFL autorise l'usage et la redistribution gratuite, y compris
+  à l'intérieur d'un logiciel, tant que la licence accompagne les fichiers.
+*/
+
+/* Inter : le texte courant. Une seule « police variable » contient
+   toutes les graisses (de 100 = très fin à 900 = très gras). */
+@font-face {
+  font-family: "Inter";
+  src: url("../assets/fonts/inter/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Space Grotesk : les titres (graisses de 300 à 700). */
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("../assets/fonts/space-grotesk/SpaceGrotesk-Variable.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}

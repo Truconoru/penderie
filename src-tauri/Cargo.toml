@@ -1,0 +1,29 @@
+# Fiche d'identité du cœur Rust de Penderie.
+# Cargo (le gestionnaire de projets Rust) lit ce fichier pour savoir
+# comment compiler l'application et quelles bibliothèques (« crates ») télécharger.
+# Les crates sont téléchargées UNE fois, au moment de la compilation,
+# jamais quand l'application tourne.
+
+[package]
+name = "penderie"
+version = "0.1.0"
+description = "Penderie : numériser, cataloguer et combiner ses vêtements, 100 % hors ligne."
+edition = "2021"
+
+[lib]
+# Toute la logique est dans une « bibliothèque » (src/lib.rs) ;
+# src/main.rs ne fait que la démarrer. Le suffixe _lib évite un conflit
+# de nom de fichier sous Windows.
+name = "penderie_lib"
+
+[build-dependencies]
+# Prépare la compilation (icônes, configuration, permissions).
+tauri-build = { version = "2.8.1", features = [] }
+
+[dependencies]
+# Tauri : la fenêtre, la WebView et le « pont » entre l'interface et Rust.
+tauri = { version = "2.13.1", features = [] }
+# Serde : transforme les structures Rust en JSON (et inversement)
+# pour les échanger avec l'interface.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

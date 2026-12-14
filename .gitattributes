@@ -1,0 +1,17 @@
+# Règles de Git pour les fins de ligne et les fichiers binaires.
+# (Windows termine les lignes par CRLF, macOS et Linux par LF.)
+
+# Par défaut, Git choisit tout seul.
+* text=auto
+# Scripts Windows : fins de ligne Windows.
+*.ps1 text eol=crlf
+# Scripts macOS / Linux : fins de ligne Unix, sinon ils ne s'exécutent pas.
+*.sh text eol=lf
+*.command text eol=lf
+# Fichiers binaires : à ne jamais modifier.
+*.png binary
+*.ico binary
+*.icns binary
+*.woff2 binary
+*.ttf binary
+*.onnx binary

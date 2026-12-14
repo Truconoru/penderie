@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permissions de la fenêtre principale. Uniquement le strict nécessaire : aucune permission réseau (pas de plugin http, pas d'ouverture de liens).",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

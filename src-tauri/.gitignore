@@ -1,0 +1,4 @@
+# Fichiers produits par la compilation Rust (plusieurs Go, recréés à chaque compilation).
+/target/
+# Schémas générés automatiquement par Tauri.
+/gen/schemas
