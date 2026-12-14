@@ -265,6 +265,38 @@ button:disabled {
   border-color: var(--color-accent);
 }
 
+/* Message d'erreur en haut d'un formulaire ou d'un écran. */
+.form-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-weight: 500;
+  font-size: 14px;
+}
+
+/* Damier gris clair : montre les zones transparentes d'une image détourée. */
+.checkerboard {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #e6e3de 25%, transparent 25%, transparent 75%, #e6e3de 75%),
+    linear-gradient(45deg, #e6e3de 25%, transparent 25%, transparent 75%, #e6e3de 75%);
+  background-size: 24px 24px;
+  background-position:
+    0 0,
+    12px 12px;
+}
+
+:root[data-theme="dark"] .checkerboard {
+  background-color: #3a3833;
+  background-image:
+    linear-gradient(45deg, #2c2a26 25%, transparent 25%, transparent 75%, #2c2a26 75%),
+    linear-gradient(45deg, #2c2a26 25%, transparent 25%, transparent 75%, #2c2a26 75%);
+}
+
 /* --- Pastilles (filtres, saisons, étiquettes) ------------------------------ */
 
 .chip {

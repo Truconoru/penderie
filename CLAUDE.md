@@ -49,16 +49,22 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 | Photos (étape 2) | Fichiers dans `data/photos/`, la base garde le nom du fichier. Affichées par le protocole `asset` : `scope` vide dans `tauri.conf.json`, `state.rs` n'autorise que `data/photos/` au démarrage. CSP `img-src` : `'self' asset: http://asset.localhost data: blob:`. Suppression de fichier seulement si nom simple (`is_plain_file_name`). |
 | Thème (étape 2) | `light` / `dark` / `system` ; suit le système tant que l'utilisateur n'a pas cliqué ; choix enregistré dans `settings` (clé `theme`). |
 | Dossier en mode dev | `Penderie-dev` (`penderie-dev` sous Linux) en compilation debug, pour ne jamais toucher aux vraies données. |
+| **Détourage** (étape 3, proposé, à confirmer par l'utilisateur à la validation) | Modèle **u2netp** (4,6 Mo, Apache 2.0, fichiers et licence dans `src-tauri/models/`), intégré à l'exécutable (`include_bytes!`), exécuté par **tract 0.23** (pur Rust, `multithread-mm`, 8 fils au plus). Entrée 320 × 320, normalisation identique à rembg. Nettoyage : min-max, courbe en S 0,25 → 0,75, îlots < 1/10 du plus grand effacés. IS-Net (179 Mo, 5× plus lent) et RMBG (non commercial) écartés ; planche de comparaison montrée à l'utilisateur. ONNX Runtime écarté (DLL à livrer, téléchargée à la compilation). |
+| Numérisation (étape 3) | Tout le traitement en Rust (`src-tauri/src/scan/`) : `photo.rs` (JPEG, PNG, WebP ; HEIC et AVIF refusés avec explication ; 50 Mo et 20 000 px max ; orientation EXIF ; réduction à 1 280 px), `cutout.rs`, `color.rs` (Lab, k-moyennes k = 5 initialisées par quantiles de clarté, vote ΔE94 textile, 2 alternatives), `mod.rs` (brouillons **en mémoire**, 3 max, rien d'écrit avant « Enregistrer » ; PNG recadré, 1 024 px max, sans EXIF ; nom `slug-AAAAMMJJ-HHMMSS.png`, jamais d'écrasement ; fichier supprimé si la fiche échoue). Photos et masques passent par l'**IPC binaire** (`tauri::ipc::Request` / `Response`, en-tête `draft-id`). |
+| Webcam et glisser-déposer (étape 3) | `getUserMedia` dans la WebView. `on_permission_request` (`lib.rs`) n'accorde que `Camera`. Linux : `enable_media_stream` de WebKitGTK activé au démarrage. `dragDropEnabled: false` (fenêtre) pour que le glisser-déposer HTML5 marche (WebView2) : la page reçoit le contenu, jamais les chemins. |
+| Profils Cargo (étape 3) | `[profile.dev] opt-level = 1` (notre code) et `[profile.dev.package."*"] opt-level = 3, debug = false` (bibliothèques) : sans ça, détourage et PNG 3 à 10 fois plus lents en mode dev et binaire de près de 1 Go. Première compilation ≈ 10 min. |
 
 ## À décider plus tard
 
-- **Étape 3, modèle de détourage.** Proposé : `u2netp` (4,6 Mo, Apache 2.0). Alternative :
-  IS-Net general-use (179 Mo, Apache 2.0). Montrer les deux résultats à l'utilisateur
-  pour qu'il choisisse. RMBG (BRIA) écarté : licence non commerciale. Moteur à mesurer :
-  `ort` (ONNX Runtime) ou `tract` (pur Rust, plus simple pour le binaire universel macOS).
+- **Étape 3, modèle de détourage.** u2netp intégré ; l'utilisateur a vu la planche de comparaison
+  (u2netp / IS-Net) et doit confirmer son choix en validant l'étape 3. Passer à IS-Net = changer le
+  fichier dans `src-tauri/models/`, `INPUT_SIZE` (1024), la normalisation (moyenne 0,5, écart 1)
+  dans `cutout.rs`, la doc et les licences ; le zip grossit de ~175 Mo.
 - **Étape 8, macOS.** `setup.command` sera lui-même bloqué par Gatekeeper au premier
   lancement : l'expliquer dans le LISEZMOI. Prévenir qu'il ne faut pas recompresser le zip
-  Mac sous Windows (perte des droits d'exécution). Caméra : `NSCameraUsageDescription`.
+  Mac sous Windows (perte des droits d'exécution). Caméra : `NSCameraUsageDescription`
+  obligatoire (sinon l'app est tuée à l'ouverture de la webcam) : créer `src-tauri/Info.plist`
+  (Tauri le fusionne). Tester webcam et glisser-déposer dans WKWebView.
 
 ## État d'avancement
 
@@ -71,14 +77,21 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
   grille / filtres / recherche / détail / modification / suppression avec confirmation, menu latéral,
   thème sombre, fenêtre « Tes données » (chemin + test du blocage d'internet), écran d'erreur
   au démarrage. 23 tests Rust. Testé sous Linux (Xvfb) seulement.
-  **Livrée, en attente de validation par l'utilisateur** avant l'étape 3.
-  La vérification Windows (étape 1 + 2) reste à faire : pas d'accès au PC depuis la session cloud.
-- [ ] Étapes 3 à 9 : voir le cahier des charges.
+  **Validée par l'utilisateur** le 14/12/2026.
+  La vérification Windows (étapes 1 à 3) reste à faire : pas d'accès au PC depuis la session cloud.
+- [x] **Étape 3, numérisation** : assistant Photo → Détourage → Fiche (webcam, glisser-déposer,
+  fichiers, import en lot ; détourage u2netp + retouche gomme / pinceau ; couleur détectée
+  + 2 alternatives ; catégorie et saisons retenues pendant une série). Testé sous Linux (Xvfb)
+  et webcam simulée dans Chromium. **Livrée, en attente de validation** (et de la confirmation
+  du modèle u2netp).
+- [ ] Étapes 4 à 9 : voir le cahier des charges.
 
 ## Notes pour les étapes suivantes
 
-- **Étape 3** : `garments::create(conn, input, photo_file)` existe déjà (photo = nom de fichier
-  dans `data/photos/`) ; la numérisation l'utilisera. Le bouton « Numériser » mène à `ComingSoon`.
+- **Étape 3 (fait)** : la numérisation appelle `garments::create(conn, input, photo_file)` via
+  `scan::save`. Après « Enregistrer », l'app revient à la garde-robe sur le nouveau vêtement
+  (`WardrobeScreen` prop `focusId`). Les PNG enregistrés sont recadrés et transparents : prêts à
+  être composés dans une tenue (étapes 4 et 5).
 - **Étape 4** : `garments::record_wear(conn, id, "AAAA-MM-JJ")` existe (un jour = une fois).
   Le bouton « Créer une tenue avec » du panneau de détail est désactivé en attendant.
 - **Étape 5** (export PNG d'un look) : les images servies par le protocole `asset` ont une autre
@@ -90,7 +103,10 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
   `%LOCALAPPDATA%\fr.penderie.garderobe` (WebView2) sous Windows, `~/.local/share/fr.penderie.garderobe`
   sous Linux (macOS : à vérifier à l'étape 8). Le script de désinstallation doit le retirer.
   Demander à l'utilisateur si la désinstallation garde les données par défaut.
-  Joindre au zip les licences des dépendances Rust et JavaScript.
+  Joindre au zip les licences des dépendances Rust et JavaScript, **et** celle du modèle
+  (`src-tauri/models/LICENCE-u2netp-Apache-2.0.txt` + `LISEZMOI.md`).
+  Sous Windows MSVC, `tract-linalg` assemble ses noyaux avec `ml64.exe` (fourni par les outils
+  C++ de Visual Studio, déjà requis) : vérifier la compilation sur le PC.
 
 ## Environnement
 
@@ -102,6 +118,7 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 
 - `npm install`, `npm run tauri dev`, `npm run check` (dossier du projet)
 - `cargo test`, `cargo clippy --all-targets`, `cargo fmt --check` (dossier `src-tauri`) :
-  aucun avertissement à la fin de l'étape 2, à garder ainsi.
+  aucun avertissement à la fin des étapes 2 et 3, à garder ainsi. Le test
+  `cutout::tests::detoure_un_objet_sombre_sur_fond_clair` fait tourner le vrai modèle.
 - Le script PowerShell doit rester en UTF-8 **avec BOM** (sinon Windows PowerShell 5.1
   affiche mal les accents) et sans syntaxe propre à PowerShell 7.

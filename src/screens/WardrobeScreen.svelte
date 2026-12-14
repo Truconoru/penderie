@@ -3,7 +3,7 @@
   la recherche, et la fiche du vêtement choisi dans le panneau de droite.
 -->
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import ConfirmDialog from "../components/ConfirmDialog.svelte";
   import Icon from "../components/Icon.svelte";
   import GarmentCard from "./wardrobe/GarmentCard.svelte";
@@ -21,7 +21,14 @@
   import { plural, seasonsLabel } from "../lib/format";
   import { showToast } from "../lib/toasts.svelte";
 
-  let { onscan }: { onscan: () => void } = $props();
+  let {
+    focusId = null,
+    onscan,
+  }: {
+    /** Le vêtement à sélectionner en arrivant (par exemple, celui qu'on vient de numériser). */
+    focusId?: number | null;
+    onscan: () => void;
+  } = $props();
 
   // --- Les données affichées ---
   let categories = $state<Category[]>([]);
@@ -35,7 +42,7 @@
   // --- Ce que l'utilisateur a choisi ---
   let query = $state("");
   let activeCategory = $state("all");
-  let selectedId = $state<number | null>(null);
+  let selectedId = $state<number | null>(untrack(() => focusId));
   let editing = $state<Garment | null>(null);
   let deleting = $state<Garment | null>(null);
   let removingSamples = $state(false);
@@ -243,7 +250,15 @@
     {#if sampleCount > 0}
       <div class="sample-banner">
         <Icon name="info" />
-        <p>Ces vêtements sont des <strong>exemples</strong> pour découvrir Penderie.</p>
+        {#if sampleCount === wardrobe.length}
+          <p>Ces vêtements sont des <strong>exemples</strong> pour découvrir Penderie.</p>
+        {:else}
+          <!-- Tes propres vêtements côtoient les exemples : on dit combien il en reste. -->
+          <p>
+            Ta garde-robe contient encore
+            <strong>{plural(sampleCount, "vêtement d'exemple", "vêtements d'exemple")}</strong>.
+          </p>
+        {/if}
         <button type="button" class="button secondary" onclick={() => (removingSamples = true)}>
           Retirer les exemples
         </button>

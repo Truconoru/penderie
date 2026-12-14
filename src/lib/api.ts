@@ -56,6 +56,27 @@ export type GarmentInput = {
   tags: string[];
 };
 
+/** Les couleurs proposées pour un vêtement numérisé. */
+export type ColorSuggestions = {
+  /** La couleur mesurée sur la photo, ex. "#3B4A6B". */
+  measuredHex: string;
+  /** La couleur de la palette retenue, puis deux alternatives proches. */
+  choices: NamedColor[];
+};
+
+/** Le résultat de l'analyse d'une photo (voir src-tauri/src/scan/mod.rs). */
+export type ScanResult = {
+  /** Le numéro du brouillon gardé en mémoire par Rust. */
+  draftId: number;
+  width: number;
+  height: number;
+  /** Vrai si la photo avait déjà un fond transparent (gardé tel quel). */
+  keptTransparency: boolean;
+  /** Part de l'image gardée, de 0 à 1. */
+  coverage: number;
+  colors: ColorSuggestions;
+};
+
 export const api = {
   appInfo: () => invoke<AppInfo>("app_info"),
   listCategories: () => invoke<Category[]>("list_categories"),
@@ -70,6 +91,16 @@ export const api = {
   getSettings: () => invoke<Record<string, string>>("get_settings"),
   setSetting: (key: string, value: string) => invoke<void>("set_setting", { key, value }),
   openDataFolder: () => invoke<void>("open_data_folder"),
+
+  // Numériser : la photo et le contour retouché sont envoyés en octets bruts
+  // (bien plus rapide que du texte JSON pour des millions de pixels).
+  scanPhoto: (bytes: Uint8Array) => invoke<ScanResult>("scan_photo", bytes),
+  /** Les pixels du brouillon : 4 octets par pixel (rouge, vert, bleu, masque). */
+  scanPixels: (draftId: number) => invoke<ArrayBuffer>("scan_pixels", { draftId }),
+  scanSetMask: (draftId: number, mask: Uint8Array) =>
+    invoke<ColorSuggestions>("scan_set_mask", mask, { headers: { "draft-id": String(draftId) } }),
+  scanSave: (draftId: number, input: GarmentInput) => invoke<Garment>("scan_save", { draftId, input }),
+  scanDiscard: (draftId: number) => invoke<void>("scan_discard", { draftId }),
 };
 
 /**

@@ -11,11 +11,14 @@
   import DataDialog from "./components/DataDialog.svelte";
   import Sidebar from "./components/Sidebar.svelte";
   import Toasts from "./components/Toasts.svelte";
+  import Icon from "./components/Icon.svelte";
   import ComingSoon from "./screens/ComingSoon.svelte";
+  import ScanScreen from "./screens/ScanScreen.svelte";
   import StartupError from "./screens/StartupError.svelte";
   import WardrobeScreen from "./screens/WardrobeScreen.svelte";
   import { api, errorMessage, type AppInfo } from "./lib/api";
   import { screenInfo, type ScreenId } from "./lib/navigation";
+  import { droppedFiles, isDraggingFiles } from "./lib/scan";
   import { applyTheme, onSystemThemeChange, parseThemeChoice, type ThemeChoice } from "./lib/theme";
   import { showToast } from "./lib/toasts.svelte";
 
@@ -24,6 +27,11 @@
   let bridgeError = $state<string | null>(null);
   let screen = $state<ScreenId>("wardrobe");
   let showData = $state(false);
+  /** Le vêtement à montrer en arrivant sur la garde-robe (après une numérisation). */
+  let focusGarmentId = $state<number | null>(null);
+  /** Photos glissées sur un autre écran : elles partent vers « Numériser ». */
+  let droppedPhotos: File[] = [];
+  let draggingPhotos = $state(false);
 
   // Thème : on suit le système en attendant de lire le réglage enregistré.
   let themeChoice = $state<ThemeChoice>("system");
@@ -51,6 +59,35 @@
     } catch (error) {
       showToast(errorMessage(error), "error");
     }
+  }
+
+  // Glisser-déposer des photos sur n'importe quel écran : on ouvre « Numériser »
+  // avec elles. (Sur l'écran Numériser lui-même, c'est lui qui s'en occupe.)
+  function onDragOver(event: DragEvent) {
+    if (!isDraggingFiles(event)) return;
+    // Sans cette ligne, la WebView ouvrirait le fichier déposé à la place de l'application.
+    event.preventDefault();
+    if (screen !== "scan" && info && !info.startupError) draggingPhotos = true;
+  }
+
+  function onDragLeave(event: DragEvent) {
+    if (event.relatedTarget === null) draggingPhotos = false;
+  }
+
+  function onDrop(event: DragEvent) {
+    if (!isDraggingFiles(event)) return;
+    event.preventDefault();
+    draggingPhotos = false;
+    if (screen === "scan" || !info || info.startupError) return;
+    droppedPhotos = droppedFiles(event);
+    screen = "scan";
+  }
+
+  /** Donne les photos déposées à l'écran Numériser (une seule fois). */
+  function takeDroppedPhotos(): File[] {
+    const files = droppedPhotos;
+    droppedPhotos = [];
+    return files;
   }
 
   async function toggleTheme() {
@@ -87,7 +124,16 @@
     />
     <main class="content">
       {#if screen === "wardrobe"}
-        <WardrobeScreen onscan={() => (screen = "scan")} />
+        <WardrobeScreen focusId={focusGarmentId} onscan={() => (screen = "scan")} />
+      {:else if screen === "scan"}
+        <ScanScreen
+          os={info.os}
+          takeFiles={takeDroppedPhotos}
+          ondone={(id) => {
+            focusGarmentId = id;
+            screen = "wardrobe";
+          }}
+        />
       {:else}
         <ComingSoon screen={screenInfo(screen)} />
       {/if}
@@ -98,6 +144,15 @@
     <DataDialog {info} onclose={() => (showData = false)} />
   {/if}
 {/if}
+
+{#if draggingPhotos}
+  <div class="drop-overlay" aria-hidden="true">
+    <Icon name="upload" size={40} />
+    <p>Dépose tes photos pour les numériser</p>
+  </div>
+{/if}
+
+<svelte:window ondragover={onDragOver} ondragleave={onDragLeave} ondrop={onDrop} />
 
 <Toasts />
 
@@ -112,6 +167,26 @@
     min-width: 0;
     height: 100%;
     overflow: hidden;
+  }
+
+  .drop-overlay {
+    position: fixed;
+    inset: 12px;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border: 3px dashed var(--color-accent);
+    border-radius: var(--radius-lg);
+    /* Presque opaque : l'écran en dessous ne doit pas brouiller le message. */
+    background: color-mix(in srgb, var(--color-bg) 96%, transparent);
+    color: var(--color-accent-text);
+    font-family: var(--font-title);
+    font-size: 22px;
+    font-weight: 600;
+    pointer-events: none;
   }
 
   .bridge-error {

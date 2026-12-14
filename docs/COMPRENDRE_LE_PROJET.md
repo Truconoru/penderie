@@ -2,7 +2,7 @@
 
 Ce document explique **comment Penderie est construite**, pour apprendre les bases de l'informatique à travers un vrai projet. Il grandit avec l'application : il est complété à chaque étape.
 
-> **État actuel : étape 2 sur 9, la base de données et l'écran Garde-robe.** Penderie range les vêtements dans une base de données sur ton ordinateur et affiche la garde-robe : grille de cartes, filtres, recherche, fiche détaillée, modification et suppression. Onze vêtements d'exemple permettent de la découvrir. On ne peut pas encore photographier ses propres vêtements : ce sera l'étape 3.
+> **État actuel : étape 3 sur 9, la numérisation.** Penderie range les vêtements dans une base de données sur ton ordinateur et affiche la garde-robe (grille, filtres, recherche, fiche, modification, suppression). Depuis l'étape 3, l'écran **Numériser** ajoute tes propres vêtements : photo (webcam, glisser-déposer ou fichiers, une ou plusieurs à la fois), **détourage automatique** par un petit modèle d'IA qui tourne sur ton ordinateur, retouche du contour, puis fiche pré-remplie avec la couleur détectée. Les tenues et le planning arrivent à l'étape 4.
 
 **Comment le lire :**
 
@@ -17,6 +17,7 @@ Ce document explique **comment Penderie est construite**, pour apprendre les bas
 |---|---|---|
 | 1. Préparation | Projet Tauri qui s'ouvre, polices et couleurs de la maquette, pont interface ↔ Rust, verrous anti-internet, script de vérification de Windows | 1, 2, 3, 6, 7, 8, 9, 10, 11, 12 et l'annexe |
 | 2. Base de données et Garde-robe | Base SQLite et dossier des données, 11 vêtements d'exemple, écran Garde-robe (filtres, recherche, fiche, modification, suppression), menu latéral, thème sombre, fenêtre « Tes données » | 1, 2, 3, **4**, 6, 7, 8, 10, 11, 12 et l'annexe |
+| 3. Numérisation | Assistant Numériser en 3 étapes : photo (webcam, glisser-déposer, fichiers, import en lot), détourage automatique (modèle u2netp exécuté en local) avec retouche à la gomme et au pinceau, fiche pré-remplie (couleur détectée + 2 alternatives, catégorie et saisons retenues d'une photo à l'autre) | **5**, 6, 7, 8, 11, 12 et l'annexe |
 
 ---
 
@@ -26,7 +27,7 @@ Ce document explique **comment Penderie est construite**, pour apprendre les bas
 2. [Les langages](#2-les-langages)
 3. [Tauri et la WebView](#3-tauri-et-la-webview)
 4. [La base de données](#4-la-base-de-données)
-5. [Le détourage](#5-le-détourage) *(à venir, étape 3)*
+5. [Le détourage](#5-le-détourage)
 6. [La structure des dossiers](#6-la-structure-des-dossiers)
 7. [La compilation](#7-la-compilation)
 8. [La sécurité](#8-la-sécurité)
@@ -574,18 +575,197 @@ Au départ, Penderie suit le thème clair ou sombre de ton système. Dès que tu
 
 ## 5. Le détourage
 
-*À venir à l'étape 3.* On y verra ce qu'est un **modèle d'IA**, le format **ONNX**, l'**inférence locale** (faire tourner le modèle sur ton ordinateur, sans internet) et pourquoi c'est un calcul lourd.
+Numériser un vêtement, c'est passer d'une photo prise n'importe où à une fiche propre, avec le vêtement seul sur un fond transparent. Le plus difficile est de **retirer le fond** : c'est le **détourage**. Penderie le fait avec un petit **modèle d'intelligence artificielle**, qui tourne sur ton ordinateur, sans internet.
 
-Le choix du modèle, déjà étudié (à valider avec toi avant l'étape 3) :
+### Le trajet d'une photo
+
+```mermaid
+sequenceDiagram
+    actor Toi
+    participant UI as Interface (ScanScreen.svelte)
+    participant Rust as Cœur Rust (dossier scan/)
+    participant Disque as Dossier data/
+    Toi->>UI: choisis, déposes ou prends une photo
+    UI->>Rust: scan_photo (les octets bruts de la photo)
+    Note over Rust: photo.rs : vérifie le format,<br/>redresse, réduit à 1280 pixels
+    Note over Rust: cutout.rs : le modèle calcule le masque,<br/>puis on le nettoie
+    Note over Rust: color.rs : mesure la couleur dominante
+    Rust-->>UI: n° de brouillon, couleurs proposées
+    UI->>Rust: scan_pixels (n° de brouillon)
+    Rust-->>UI: la photo et son masque
+    UI-->>Toi: le vêtement sur un damier
+    opt Retouche
+        Toi->>UI: gomme, pinceau
+        UI->>Rust: scan_set_mask (le masque retouché)
+        Rust-->>UI: les couleurs recalculées
+    end
+    Toi->>UI: remplis la fiche, clique « Enregistrer »
+    UI->>Rust: scan_save (n° de brouillon + fiche)
+    Note over Rust: recadre, réduit à 1024 pixels,<br/>fabrique un PNG transparent
+    Rust->>Disque: photos/pull-col-roule-20261214-153012.png
+    Rust->>Disque: la fiche, dans penderie.db
+    Rust-->>UI: le vêtement créé
+```
+
+1. La photo arrive par l'un des trois chemins de l'étape « Photo » : la **webcam**, le **glisser-déposer** ou le bouton **« Choisir des photos »** (plusieurs à la fois si tu veux : elles sont traitées l'une après l'autre).
+2. L'interface envoie les octets de la photo à Rust (commande `scan_photo`). Ces octets voyagent tels quels, sans être traduits en JSON (ce serait quatre fois plus gros) : c'est le **pont binaire** de Tauri.
+3. Rust lit la photo, la détoure et mesure sa couleur (détails plus bas). Il garde le résultat **en mémoire** sous forme de **brouillon** numéroté et renvoie ce numéro à l'interface.
+4. L'interface redemande la photo et son masque (`scan_pixels`) pour les afficher sur un **damier** : les cases grises et blanches montrent les parties transparentes.
+5. Si tu retouches le contour, le nouveau masque repart vers Rust (`scan_set_mask`), qui recalcule la couleur.
+6. Quand tu cliques sur « Enregistrer », Rust fabrique l'image finale, l'écrit dans `data/photos/` et crée la fiche dans la base (`scan_save`).
+
+**Rien n'est écrit sur le disque avant « Enregistrer ».** Si tu cliques sur « Reprendre » ou quittes l'écran, le brouillon est oublié. Penderie en garde trois au plus en mémoire, pour ne pas la remplir si quelque chose se passe mal.
+
+### Qu'est-ce qu'un modèle d'IA ?
+
+Un programme classique suit des **règles écrites à la main** : « si la recherche contient *hiver*, garde le vêtement ». Pour reconnaître un vêtement sur une photo, impossible d'écrire ces règles : un pull noir sur un parquet sombre, un t-shirt blanc sur un drap blanc, une ombre, un pli…
+
+Un **modèle d'IA** est une très grande formule mathématique, avec énormément de « boutons de réglage » : ses **poids** (on dit aussi **paramètres**). Au départ, ils sont réglés au hasard et la formule répond n'importe quoi. Puis on l'**entraîne** : on lui montre des milliers de photos avec la bonne réponse, et un programme tourne un peu chaque bouton pour que ses réponses se rapprochent des bonnes. Après des milliers de passages, le modèle a acquis le « coup d'œil », un peu comme un apprenti qui a regardé un professionnel détourer 10 000 photos : il ne connaît aucune règle, mais il sait faire. On fige alors les poids et on les enregistre dans un fichier : c'est ce fichier qu'on appelle « le modèle ».
+
+Le modèle de Penderie s'appelle **u2netp** (la version « petite » de U²-Net) :
+
+| | |
+|---|---|
+| Auteurs | Xuebin Qin et son équipe (université de l'Alberta, Canada), 2020 |
+| Poids | 1,1 million de nombres (1 125 485 exactement) |
+| Fichier | `src-tauri/models/u2netp.onnx`, 4,6 Mo |
+| Entraînement | 10 553 photos variées (la collection « DUTS-TR ») sur lesquelles une personne a colorié à la main l'objet principal |
+| Ce qu'il reçoit | la photo réduite à 320 × 320 pixels, soit 307 200 nombres (3 couleurs × 320 × 320) |
+| Ce qu'il renvoie | 102 400 notes entre 0 et 1, une par pixel : « ce pixel fait-il partie de l'objet principal ? » |
+
+Ces notes forment le **masque** : une image en niveaux de gris, blanche là où est le vêtement, noire là où est le fond. Appliquer le masque à la photo, c'est rendre transparent tout ce qui est noir.
+
+Point important : u2netp n'a jamais appris ce qu'est un vêtement. Il a appris à trouver **l'objet qui attire l'œil** dans une photo (les chercheurs parlent de « détection d'objet saillant »). C'est pour cela que l'écran « Photo » donne ces conseils : **un seul vêtement, à plat ou sur un cintre, sur un fond uni qui contraste**. Plus le vêtement « saute aux yeux », meilleur est le détourage.
+
+### ONNX : le format du fichier
+
+Les chercheurs créent et entraînent leurs modèles avec des outils comme **PyTorch** (en Python). Pour qu'un modèle soit utilisable ailleurs, on l'enregistre au format **ONNX** (*Open Neural Network Exchange*) : un format standard, un peu comme le PDF pour les documents. On l'écrit avec un outil, on le lit avec un autre.
+
+Le fichier `u2netp.onnx` contient deux choses :
+
+- **la recette** : la liste des calculs à faire, dans l'ordre (119 « convolutions », qui comparent chaque petit carré de l'image à des motifs appris, et quelques dizaines d'autres opérations : agrandir, additionner, assembler…) ;
+- **les ingrédients** : les 1,1 million de poids, stockés comme des nombres à virgule de 4 octets chacun (1,1 million × 4 octets ≈ 4,5 Mo : c'est presque toute la taille du fichier).
+
+### L'inférence locale
+
+**Faire tourner** un modèle déjà entraîné pour obtenir une réponse s'appelle l'**inférence** (le contraire de l'entraînement, qui le fabrique). Beaucoup d'applications font l'inférence **sur un serveur** : elles envoient ta photo sur internet, un ordinateur puissant la détoure et renvoie le résultat. Penderie la fait **en local**, c'est-à-dire sur ton processeur :
+
+- le fichier du modèle est **intégré à l'exécutable** au moment de la compilation (`include_bytes!` dans `src-tauri/src/scan/cutout.rs`) : rien à télécharger, rien à installer à côté ;
+- le calcul est fait par **tract**, une bibliothèque écrite en Rust qui sait lire les fichiers ONNX et exécuter leur recette ;
+- la photo ne quitte jamais la mémoire de ton ordinateur.
+
+Il existait une autre possibilité : **ONNX Runtime**, le moteur de Microsoft. Il est plus rapide sur les gros modèles, mais c'est une bibliothèque à part (un fichier `.dll` sous Windows, `.dylib` sur Mac) qu'il aurait fallu livrer à côté de l'application, en deux versions pour le Mac (Intel et Apple Silicon) ; et sa bibliothèque Rust la télécharge par défaut pendant la compilation. tract, lui, est compilé **dans** l'exécutable de Penderie comme le reste du code. Avec un modèle aussi petit que u2netp, la différence de vitesse ne se sent pas.
+
+### Pourquoi c'est un calcul lourd
+
+Pour **une seule photo**, u2netp fait environ **20 milliards de multiplications** (19,8 milliards : je les ai comptées couche par couche). C'est énorme, même pour un ordinateur. Trois choses permettent d'y arriver en une demi-seconde :
+
+- le processeur sait faire **8 ou 16 multiplications d'un coup** avec des instructions spéciales (on parle de **SIMD**), que tract utilise ;
+- tract répartit le travail sur **plusieurs cœurs** du processeur (jusqu'à 8) ;
+- le modèle ne regarde qu'une **petite version** de la photo (320 × 320 pixels) ; le masque est ensuite agrandi à la taille réelle.
+
+Ce que coûte le détourage, en résumé :
+
+| | u2netp (choisi) | IS-Net (l'autre candidat) |
+|---|---|---|
+| Poids | 1,1 million | 44 millions |
+| Taille du fichier | 4,6 Mo | 179 Mo |
+| Image regardée par le modèle | 320 × 320 pixels | 1 024 × 1 024 pixels |
+| Multiplications par photo | ~20 milliards | ~160 milliards |
+| Temps mesuré par photo (4 cœurs) | ~0,6 seconde | ~2,9 secondes |
+
+Le calcul lourd se paie aussi ailleurs :
+
+- **La première photo** prend un peu plus de temps : Penderie prépare le modèle (lecture et optimisation pour ton processeur), puis le garde en mémoire pour les suivantes.
+- **La compilation** : tract est une grosse bibliothèque. La toute première compilation de Penderie prend une dizaine de minutes (ensuite, seules les parties modifiées sont recompilées).
+- **Le mode développement** : sans optimisation, ces calculs seraient des dizaines de fois plus lents. C'est pourquoi `Cargo.toml` demande d'optimiser les bibliothèques même en mode développement (section 7).
+
+### Le nettoyage du masque
+
+La réponse brute du modèle est un peu floue au bord du vêtement, et contient parfois de petites taches : une ombre, un reflet, un objet oublié dans un coin. La fonction `clean_up` (dans `cutout.rs`) la corrige en trois temps :
+
+1. **Étirer les notes** : la plus basse devient 0, la plus haute 1.
+2. **Trancher net, mais pas trop** : sous 0,25, c'est du fond ; au-dessus de 0,75, c'est le vêtement ; entre les deux, une **courbe en S** fait une transition douce. Le contour est net sans faire d'escaliers.
+3. **Effacer les îlots** : on regroupe les pixels du masque qui se touchent, et on efface les groupes **10 fois plus petits** que le plus grand. On garde ainsi les deux chaussures d'une paire, mais pas une tache sur le parquet.
+
+Enfin, le masque de 320 × 320 est agrandi à la taille de la photo, en douceur pour ne pas créer d'escaliers.
+
+**Cas particulier :** si tu importes une image **déjà détourée** (un PNG avec un fond transparent, trouvé sur le site d'une marque par exemple), Penderie garde sa transparence telle quelle et ne fait pas tourner le modèle.
+
+### La couleur dominante
+
+Pourquoi ne pas simplement faire la **moyenne** de tous les pixels du vêtement ? Parce qu'un jean bleu avec ses coutures claires, ses plis et ses ombres donnerait un gris-bleu terne qui ne correspond à rien. La méthode de `src-tauri/src/scan/color.rs`, sans IA :
+
+1. **Garder les pixels sûrs** : seulement ceux où le masque est presque blanc (au moins 230 sur 255), pour ne pas mesurer le bord ni le fond. Au plus 20 000, pris régulièrement dans l'image.
+2. **Les traduire en Lab** : un espace de couleurs construit pour ressembler à la vision humaine. `L` est la clarté (0 noir, 100 blanc), `a` va du vert au rouge, `b` du bleu au jaune. Deux couleurs proches en Lab **paraissent** proches à l'œil, ce qui n'est pas vrai avec le rouge-vert-bleu des écrans.
+3. **Faire 5 groupes de couleurs voisines** avec la méthode des **k-moyennes** : on place 5 « centres », on range chaque pixel dans le groupe du centre le plus proche, on déplace chaque centre au milieu de son groupe, et on recommence jusqu'à ce que plus rien ne bouge (20 tours au plus). On obtient par exemple : « bleu jean », « bleu jean à l'ombre », « couture claire », « étiquette »…
+4. **Voter** : chaque groupe vote pour la couleur de la palette la plus proche, avec autant de voix que de pixels. La distance utilisée (une formule appelée ΔE, « delta E », dans sa version prévue pour les textiles) tolère les écarts de clarté : une ombre sur un pull rouge vote quand même « Rouge ».
+5. **Proposer** : la couleur gagnante, plus les **deux couleurs de la palette les plus proches** de la couleur réellement mesurée, au cas où la première ne conviendrait pas.
+
+Le calcul ne fait appel à aucun hasard : la même photo donne toujours la même réponse.
+
+### La retouche du contour
+
+Le masque est une image en niveaux de gris de la taille de la photo, à **un octet par pixel** : 0 = transparent, 255 = opaque. Dans l'éditeur (`src/screens/scan/MaskEditor.svelte`) :
+
+- la **gomme** peint du noir dans le masque (elle efface), le **pinceau** peint du blanc (il fait réapparaître) ;
+- les parties retirées restent visibles en transparence, teintées de rouge, pour savoir où repasser le pinceau ;
+- **Annuler** (ou Ctrl+Z) revient en arrière, jusqu'à 15 gestes ; « Détourage automatique » reprend le masque du modèle ; « Tout garder » rend toute la photo opaque.
+
+Le dessin se fait dans un **canvas**, une zone de la page où le code peut dessiner pixel par pixel. À la validation, le masque retouché repart vers Rust, qui recalcule la couleur.
+
+### Ce qui est enregistré
+
+Au clic sur « Enregistrer » (fonction `save` de `src-tauri/src/scan/mod.rs`) :
+
+1. **Recadrage** autour du vêtement, avec une petite marge (3 % de la taille de l'image).
+2. **Nettoyage du contour** (fonction `clean_edge_colors` de `cutout.rs`) : les pixels du bord, à moitié transparents, mélangent la couleur du vêtement et celle du fond. Une veste sombre posée sur un drap rouge garderait un fin liseré rouge. Chacun de ces pixels prend donc la couleur du pixel du vêtement le plus proche. Seule l'image enregistrée est concernée : la photo d'origine reste intacte tant que tu retouches.
+3. **Réduction** à 1 024 pixels au plus sur le grand côté : assez pour l'écran, et le dossier `data/` reste léger (100 à 500 Ko par vêtement environ).
+4. **PNG transparent** : le format PNG garde la transparence (le JPEG ne sait pas le faire).
+5. **Nom du fichier** : le nom du vêtement simplifié, plus la date et l'heure, par exemple `pull-col-roule-20261214-153012.png`. Un fichier existant n'est **jamais écrasé** : s'il y a déjà ce nom, Penderie ajoute `-2`, `-3`…
+6. **La fiche** est créée dans la base, avec le nom du fichier. Si cette étape échoue, le fichier photo est supprimé : pas de photo orpheline dans le dossier.
+
+### Les photos acceptées et les garde-fous
+
+La lecture de la photo (`src-tauri/src/scan/photo.rs`) vérifie tout avant de travailler, avec un message clair à chaque problème :
+
+- **Formats lus** : JPEG, PNG et WebP. Le **HEIC** des iPhone n'est pas lu : sa compression (HEVC) est couverte par des brevets, et la lire demanderait d'ajouter une grosse bibliothèque externe, écrite en C, à livrer à côté de l'application. Pour que l'iPhone enregistre en JPEG : Réglages, Appareil photo, Formats, « Le plus compatible ». Même chose pour l'**AVIF**, plus rare.
+- **Taille** : 50 Mo au plus, 20 000 pixels de côté au plus, 64 pixels au moins. La limite en pixels protège contre les images piégées : un petit fichier peut se « décompresser » en plusieurs gigaoctets en mémoire.
+- **Sens de la photo** : un téléphone enregistre souvent la photo couchée, avec une petite note « à tourner de 90° » (les données **EXIF**). Penderie lit cette note et remet la photo à l'endroit.
+- **Taille de travail** : la photo est réduite à 1 280 pixels au plus dès la lecture. Le modèle n'en regarde que 320 et l'image enregistrée en fait 1 024 : inutile de garder les 12 millions de pixels d'un appareil photo.
+
+### La webcam
+
+La webcam passe par une fonction standard des navigateurs, `getUserMedia`, à l'intérieur de la WebView. Trois autorisations s'enchaînent :
+
+1. **La WebView demande à Penderie.** Le code Rust (`on_permission_request` dans `src-tauri/src/lib.rs`) n'accepte **que la caméra** et refuse tout le reste : micro, localisation, notifications…
+2. **Le système peut demander à toi.** Sous Windows, si la caméra est bloquée : Paramètres, Confidentialité et sécurité, Caméra, « Autoriser les applications de bureau à accéder à votre caméra ». Sur Mac, une fenêtre le demande la première fois (réglage dans Réglages Système, Confidentialité et sécurité, Caméra).
+3. **Tu déclenches la photo** : l'image de la vidéo est copiée, compressée en JPEG **en mémoire**, et suit le même chemin qu'un fichier. Rien n'est enregistré, et la caméra s'éteint dès que tu quittes l'écran (son voyant aussi).
+
+### Le choix du modèle et sa licence
+
+J'ai comparé les deux candidats sur 36 photos de vêtements (la planche de comparaison t'a été montrée pendant l'étape 3). Sur des vêtements photographiés sur un fond uni, u2netp fait presque aussi bien qu'IS-Net, pour un fichier **39 fois plus petit** et un calcul **5 fois plus rapide**. IS-Net reste meilleur pour les détails fins (lacets, franges) et les fonds chargés : c'est la piste à suivre si un jour le détourage ne suffit plus.
 
 | Modèle | Licence vérifiée | Taille | Remarque |
 |---|---|---|---|
-| **U²-Net « petit » (u2netp)** | Apache 2.0 : usage et redistribution gratuits, y compris commerciaux | 4,6 Mo | Très léger et rapide, qualité correcte sur fond uni |
-| **IS-Net (usage général)** | Apache 2.0 | 179 Mo | Contours plus précis, mais zip bien plus lourd et calcul plus lent |
+| **U²-Net « petit » (u2netp)**, choisi | Apache 2.0 : usage et redistribution gratuits, y compris commerciaux | 4,6 Mo | Léger et rapide, bon résultat sur fond uni |
+| IS-Net (usage général) | Apache 2.0 | 179 Mo | Contours plus précis, mais zip bien plus lourd et calcul 5 fois plus lent |
 | BiRefNet | MIT (libre) | plusieurs centaines de Mo | Excellent mais trop lourd pour nous |
 | RMBG 1.4 / 2.0 (BRIA) | **Non commercial** | 40 à 900 Mo | Écarté (voir ci-dessous) |
 
+**Ce qu'exige la licence Apache 2.0** : joindre le texte de la licence, garder le nom des auteurs et signaler les modifications éventuelles. C'est fait dans `src-tauri/models/` : `LICENCE-u2netp-Apache-2.0.txt` (le texte), et `LISEZMOI.md` (auteurs, source, empreinte du fichier, aucune modification). Le fichier `.onnx` lui-même a été converti depuis PyTorch par le projet libre **rembg** (licence MIT), qui le publie tel quel.
+
 **Que veut dire « non commercial » ?** Le modèle est gratuit **seulement** pour un usage sans but lucratif. Concrètement : interdit de vendre l'application ou de s'en servir dans une activité payante (et une zone grise apparaît vite, par exemple pour détourer des photos de vêtements qu'on revend en ligne). Il faut aussi garder la mention de l'auteur, et certains de ces modèles exigent d'accepter des conditions avant de les télécharger, ce qui complique leur redistribution dans un zip. Les licences **Apache 2.0** et **MIT** n'ont aucune de ces contraintes : il suffit de joindre le texte de la licence.
+
+### Les limites à connaître
+
+- **Fond chargé, ou de la même couleur que le vêtement** : le détourage peut mordre sur le vêtement ou garder un bout de fond. Le pinceau et la gomme sont là pour ça.
+- **Vêtement porté ou sur un cintre** : le modèle cherche « l'objet principal » et peut garder le cintre ou la personne. Un coup de gomme suffit en général.
+- **Ombre forte** : une ombre bien nette, collée au vêtement, est parfois gardée avec lui. Sur une photo de test, des chaussures posées en plein soleil sur une table verte ont gardé un morceau de leur ombre, vert foncé. Un coup de gomme l'efface ; une lumière douce (près d'une fenêtre, sans soleil direct) l'évite.
+- **Blanc à l'ombre** : un vêtement blanc mal éclairé est parfois lu « Gris clair ». Le blanc figure alors souvent parmi les deux alternatives.
+- **Lumière d'ampoule** : un éclairage jaune ou orangé change vraiment les couleurs **enregistrées par l'appareil**. Sur une photo de test, un t-shirt gris photographié le soir avait des pixels brun-rosé : Penderie a proposé « Marron ». La lumière du jour évite ce piège ; sinon, « Autres couleurs… » permet de choisir.
+- **Motifs** (rayures, carreaux, imprimés) : Penderie propose la couleur qui occupe le plus de place.
+- **HEIC et AVIF** : non lus (voir plus haut).
 
 ---
 
@@ -611,6 +791,8 @@ penderie/
 │   ├── lib/                       Les outils partagés (TypeScript)
 │   │   ├── api.ts                 TOUTES les demandes à Rust (invoke) et la forme des réponses
 │   │   ├── format.ts              Mise en forme des textes : dates, « porté 3 fois »…
+│   │   ├── scan.ts                Outils de la numérisation : lire les fichiers déposés, proposer un nom, messages de la webcam
+│   │   ├── scanMemory.svelte.ts   Retient la catégorie et les saisons d'une photo à la suivante
 │   │   ├── navigation.ts          La liste des écrans du menu
 │   │   ├── theme.ts               Thème clair / sombre
 │   │   ├── toasts.svelte.ts       Les petits messages temporaires (« Fiche enregistrée »)
@@ -624,7 +806,15 @@ penderie/
 │   │   └── Icon.svelte            Affiche une icône
 │   ├── screens/                   Les écrans
 │   │   ├── WardrobeScreen.svelte  L'écran Garde-robe : filtres, recherche, grille, détail
-│   │   ├── wardrobe/              Ses morceaux : carte, photo, panneau de détail, formulaire
+│   │   ├── wardrobe/              Ses morceaux : carte, photo, panneau de détail, formulaire,
+│   │   │                          champs de la fiche (GarmentFields, partagés avec Numériser)
+│   │   ├── ScanScreen.svelte      L'assistant Numériser : enchaîne les 3 étapes, gère la file de photos
+│   │   ├── scan/                  Ses morceaux :
+│   │   │   ├── PhotoStep.svelte       Étape 1 : glisser-déposer, choix de fichiers, conseils
+│   │   │   ├── WebcamCapture.svelte   La webcam : aperçu, choix de la caméra, retardateur
+│   │   │   ├── CutoutStep.svelte      Étape 2 : le vêtement détouré sur un damier
+│   │   │   ├── MaskEditor.svelte      La retouche du contour : gomme, pinceau, annuler
+│   │   │   └── DetailsStep.svelte     Étape 3 : la fiche pré-remplie
 │   │   ├── ComingSoon.svelte      « Bientôt » : la place des écrans des étapes suivantes
 │   │   └── StartupError.svelte    L'écran affiché si les données n'ont pas pu être ouvertes
 │   ├── styles/
@@ -642,6 +832,10 @@ penderie/
 │   ├── migrations/                La structure de la base de données (scripts SQL numérotés)
 │   │   └── 001_garde_robe.sql     Création des tables de la garde-robe
 │   ├── samples/                   Les images des vêtements d'exemple (PNG) et leurs dessins (sources/)
+│   ├── models/                    Le modèle de détourage, intégré à l'exécutable
+│   │   ├── u2netp.onnx            Le modèle (4,6 Mo)
+│   │   ├── LICENCE-u2netp-Apache-2.0.txt  Sa licence
+│   │   └── LISEZMOI.md            Auteurs, source, empreinte du fichier, pourquoi ce modèle
 │   ├── src/
 │   │   ├── main.rs                Point d'entrée : lance l'application
 │   │   ├── lib.rs                 Assemble l'application et déclare les commandes
@@ -653,8 +847,14 @@ penderie/
 │   │   ├── samples.rs             Les vêtements d'exemple (+ tests)
 │   │   ├── reference_data.rs      Catégories et saisons
 │   │   ├── colors.rs              La palette de 20 couleurs nommées (+ tests)
+│   │   ├── scan/                  La numérisation (section 5)
+│   │   │   ├── mod.rs             Les brouillons en mémoire, le recadrage, l'enregistrement (+ tests)
+│   │   │   ├── photo.rs           Lire une photo : formats, garde-fous, remise à l'endroit (+ tests)
+│   │   │   ├── cutout.rs          Le détourage : le modèle, puis le nettoyage du masque (+ tests)
+│   │   │   └── color.rs           La couleur dominante et les couleurs proches (+ tests)
 │   │   ├── settings.rs            Les réglages, comme le thème (+ tests)
-│   │   ├── text.rs                Comparer des textes sans accents ni majuscules (+ tests)
+│   │   ├── text.rs                Comparer des textes sans accents ni majuscules, fabriquer
+│   │   │                          des noms de fichiers (+ tests)
 │   │   ├── error.rs               Les messages d'erreur, en français
 │   │   └── network_guard.rs       Garde-fou : empêche la fenêtre d'aller sur internet (+ tests)
 │   └── target/                    (créé à la compilation, ignoré par Git, peut peser plusieurs Go)
@@ -751,7 +951,7 @@ fn compte_les_jours_portes() {
 
 Les tests de la base travaillent sur une **base temporaire, en mémoire** (`open_in_memory`), qui disparaît à la fin du test : ils ne touchent jamais à tes vraies données.
 
-Il y a **23 tests** à l'étape 2. Leurs noms sont des phrases en français, pour être lisibles dans le résultat :
+Il y a **48 tests** à l'étape 3 (23 à l'étape 2). Leurs noms sont des phrases en français, pour être lisibles dans le résultat :
 
 ```text
 test colors::tests::la_palette_est_valide ... ok
@@ -773,21 +973,63 @@ test samples::tests::charge_les_exemples_une_seule_fois ... ok
 test samples::tests::les_compteurs_des_exemples_sont_justes ... ok
 test samples::tests::premier_lancement_une_seule_fois ... ok
 test samples::tests::retirer_les_exemples_ne_touche_pas_aux_vrais_vetements ... ok
+test scan::color::tests::convertit_en_lab_et_retour ... ok
+test scan::color::tests::fonctionne_meme_sans_masque_utile ... ok
+test scan::color::tests::ignore_le_fond_et_les_petits_details ... ok
+test scan::color::tests::les_ombres_ne_changent_pas_la_couleur ... ok
+test scan::color::tests::retrouve_chaque_couleur_de_la_palette ... ok
+test scan::cutout::tests::detoure_un_objet_sombre_sur_fond_clair ... ok
+test scan::cutout::tests::efface_les_petites_taches_mais_garde_les_paires ... ok
+test scan::cutout::tests::la_courbe_en_s_tranche_net ... ok
+test scan::cutout::tests::retire_la_teinte_du_fond_sur_le_contour ... ok
+test scan::photo::tests::explique_les_formats_refuses ... ok
+test scan::photo::tests::garde_la_transparence_d_une_image_deja_detouree ... ok
+test scan::photo::tests::garde_une_petite_photo_telle_quelle ... ok
+test scan::photo::tests::ignore_une_transparence_inutile ... ok
+test scan::photo::tests::lit_un_png_et_le_reduit ... ok
+test scan::photo::tests::refuse_une_photo_abimee_ou_trop_petite ... ok
+test scan::photo::tests::remet_la_photo_a_l_endroit ... ok
+test scan::tests::analyse_une_photo_de_bout_en_bout ... ok
+test scan::tests::enregistre_la_photo_et_la_fiche ... ok
+test scan::tests::envoie_photo_et_masque_ensemble ... ok
+test scan::tests::garde_au_plus_trois_brouillons ... ok
+test scan::tests::recadre_autour_du_vetement ... ok
+test scan::tests::reduit_les_grandes_images ... ok
+test scan::tests::refuse_un_detourage_vide ... ok
+test scan::tests::verifie_la_taille_du_masque_retouche ... ok
 test settings::tests::enregistre_et_relit_le_theme ... ok
 test settings::tests::refuse_les_reglages_inconnus ... ok
+test text::tests::fabrique_des_noms_de_fichiers_sages ... ok
 test text::tests::laisse_le_reste_intact ... ok
 test text::tests::retire_accents_et_majuscules ... ok
 
-test result: ok. 23 passed; 0 failed
+test result: ok. 48 passed; 0 failed
 ```
+
+Un test un peu spécial, `detoure_un_objet_sombre_sur_fond_clair` (dans `src-tauri/src/scan/cutout.rs`), fait tourner le **vrai modèle** de détourage sur une image fabriquée par le test lui-même : un disque bleu marine sur un fond beige. Il vérifie que le centre est gardé et que les coins sont retirés. Les tests de la numérisation n'utilisent aucune photo du disque : chaque test dessine ses propres images.
 
 (Dans ton Terminal, l'ordre peut changer d'une fois à l'autre : les tests tournent en même temps.)
 
 ### Bon à savoir
 
-- **La première compilation est longue** (3 à 10 minutes) : Cargo compile environ 400 bibliothèques. Les suivantes ne recompilent que ce qui a changé.
+- **La première compilation est longue** (une dizaine de minutes depuis l'étape 3) : Cargo compile environ 450 bibliothèques, dont **tract**, le moteur du détourage, qui est grosse. Les suivantes ne recompilent que ce qui a changé (une demi-minute environ).
 - Le dossier `src-tauri/target/` peut peser **plusieurs Go**. Pour le vider : `cargo clean` dans `src-tauri` (il sera recréé à la prochaine compilation).
 - **Debug ou release ?** En mode développement, Rust compile vite mais produit un programme plus lent (« debug »). La version finale est compilée avec toutes les optimisations (« release ») : plus long à fabriquer, plus rapide à l'usage.
+
+### Un mode développement assez rapide pour détourer
+
+Sans optimisation, le détourage serait pénible à tester : sur une photo de 12 millions de pixels, il fallait 3 secondes pour l'analyse et plus de 4 secondes pour enregistrer l'image. Deux réglages de `src-tauri/Cargo.toml` règlent ça :
+
+```toml
+[profile.dev]
+opt-level = 1              # notre code : un peu optimisé, la compilation reste rapide
+
+[profile.dev.package."*"]
+opt-level = 3              # les bibliothèques (images, tract…) : optimisées au maximum
+debug = false              # sans informations de débogage : exécutable de 150 Mo au lieu de près de 1 Go
+```
+
+Les bibliothèques ne sont compilées qu'une fois : les optimiser ne ralentit que la toute première compilation. Résultat, sur la même photo : environ 1,5 seconde pour l'analyse et 0,4 seconde pour l'enregistrement en mode développement, et environ 1 seconde au total dans la version finale.
 
 ---
 
@@ -801,6 +1043,15 @@ Les quatre verrous anti-internet sont décrits dans la section 3. Le reste de ce
 - **Rust vérifie tout** ce que l'interface envoie avant d'écrire dans la base, et n'utilise que des requêtes paramétrées : pas d'injection SQL possible (section 4).
 - **Suppression prudente** : Rust n'efface un fichier photo que si son nom est un simple nom de fichier (sans `/`, `\` ni `..`), donc uniquement dans `data/photos/`. Un test le vérifie : `ne_supprime_jamais_hors_du_dossier_photos`.
 - **Un problème au démarrage** (base abîmée, disque plein, données créées par une version plus récente) ne ferme pas l'application sans explication : elle affiche l'écran « Penderie n'a pas pu ouvrir tes données », avec le message, le chemin du dossier, et **sans modifier** tes fichiers.
+
+### Ce que l'étape 3 ajoute
+
+- **La caméra, et rien d'autre** : quand la WebView demande une autorisation, le code Rust (`on_permission_request` dans `src-tauri/src/lib.rs`) n'accepte que la caméra. Micro, localisation, notifications, lecture du presse-papiers, capture de l'écran… sont refusés. La caméra ne s'allume que pendant que la fenêtre « Webcam » est ouverte.
+- **Le réseau reste fermé** : la CSP n'a pas changé d'une lettre. Le modèle de détourage est **dans** l'exécutable : rien n'est téléchargé, ni à l'installation, ni au lancement.
+- **Les photos sont lues avec méfiance** : format vérifié d'après le contenu du fichier (pas d'après son nom), 50 Mo et 20 000 pixels de côté au plus. Une image piégée qui se « décompresserait » en plusieurs gigaoctets est refusée avant d'être décodée.
+- **Rien n'est écrit avant « Enregistrer »**, et un fichier existant n'est jamais écrasé. Le nom du fichier est fabriqué par Penderie à partir du nom du vêtement (lettres, chiffres et tirets seulement) : le nom d'origine, qui pourrait contenir n'importe quoi, n'est jamais utilisé.
+- **Les métadonnées ne sont pas recopiées** : une photo de téléphone contient souvent des informations cachées (les données EXIF : modèle du téléphone, date, parfois la **position GPS** de la prise de vue). Penderie fabrique un nouveau PNG avec les seuls pixels : ces informations ne finissent ni dans `data/photos/`, ni dans un futur export.
+- **Glisser-déposer** : la page reçoit le **contenu** des fichiers déposés, jamais leur chemin sur le disque.
 
 ### La marque internet
 
@@ -1008,7 +1259,19 @@ git restore src-tauri/src/db.rs src-tauri/src/garments.rs src-tauri/src/samples.
 
 Supprime enfin le dossier `data` de développement, comme à l'exercice 3.
 
-### Exercice 5
+### Exercice 5 : changer la taille des photos enregistrées (cœur, une constante)
+
+- **But :** comprendre le compromis entre la qualité d'une image et la place qu'elle prend, et suivre le trajet d'une photo (section 5).
+- **Fichier :** `src-tauri/src/scan/mod.rs`
+- **À faire :** remplace `const SAVED_SIZE: u32 = 1024;` par `const SAVED_SIZE: u32 = 200;`, puis enregistre. Cargo recompile et l'application redémarre.
+- **Ce que tu dois voir :** numérise un vêtement. Dans la garde-robe, sa grande photo, dans le panneau de droite, est floue, alors que la petite carte de la grille reste à peu près correcte. Clique sur « Ouvrir le dossier des données » (en bas du menu), puis ouvre `photos` : le nouveau fichier pèse quelques dizaines de Ko, au lieu de quelques centaines pour les autres.
+- **Pour aller plus loin :** essaie `2000`. Les photos enregistrées ne dépassent pourtant pas 1 280 pixels : la photo a déjà été réduite **dès sa lecture**, par la constante `WORKING_SIZE` de `src-tauri/src/scan/photo.rs`. Pour garder plus de détails, il faudrait augmenter les deux. Le détourage ne serait pas plus lent (le modèle regarde toujours 320 × 320 pixels), mais la retouche et l'enregistrement, si, et la mémoire utilisée grandirait.
+- **Bonus :** si tu as fait l'exercice 2, photographie un vêtement mauve clair : « Lavande » peut maintenant faire partie des couleurs proposées. La détection compare la photo à **toute** la palette, nouvelles couleurs comprises.
+- **Ce que tu apprends :** une constante bien nommée, définie à un seul endroit, règle tout un comportement. Et un réglage dépend parfois d'un autre, placé ailleurs : c'est en suivant le trajet des données qu'on le découvre.
+
+**Pour annuler** : `git restore src-tauri/src/scan/mod.rs`. Les photos déjà enregistrées en petit le restent : supprime ces vêtements d'essai dans l'application, ou le dossier `data` de développement, comme à l'exercice 3.
+
+### Exercice 6
 
 *À venir à l'étape 6 :* changer le nombre de sauvegardes conservées.
 
@@ -1021,7 +1284,10 @@ Supprime enfin le dossier `data` de développement, comme à l'exercice 3.
 | **Application de bureau** | Un programme qui s'ouvre dans sa propre fenêtre sur l'ordinateur (par opposition à un site web) |
 | **Asynchrone (`async`)** | Se dit d'une fonction qui peut attendre (le disque, la base) sans bloquer le reste du programme |
 | **Base de données** | Un ensemble d'informations rangées en tables, qu'on peut interroger rapidement. Dans Penderie : le fichier `penderie.db` |
+| **Brouillon (numérisation)** | Une photo déjà analysée, gardée en mémoire par Rust en attendant « Enregistrer ». Rien n'est écrit sur le disque avant |
 | **Build Tools (C++)** | Outils de Microsoft nécessaires pour fabriquer un `.exe` sous Windows (dont l'éditeur de liens) |
+| **Canal alpha** | La quatrième valeur d'un pixel, après le rouge, le vert et le bleu : son opacité (0 = transparent, 255 = opaque) |
+| **Canvas** | Une zone de la page où le code dessine pixel par pixel. L'éditeur de contour en utilise un |
 | **Capability (permission)** | Dans Tauri, un droit précis accordé à l'interface. Sans permission, l'interface ne peut rien demander au système |
 | **Cargo** | Le gestionnaire de projets de Rust : il télécharge les bibliothèques, compile, lance les tests |
 | **CDN** | Un serveur sur internet qui distribue des fichiers (polices, scripts). Penderie n'en utilise **aucun** |
@@ -1036,28 +1302,43 @@ Supprime enfin le dossier `data` de développement, comme à l'exercice 3.
 | **Crate** | Une bibliothèque Rust (un paquet de code réutilisable) |
 | **CSP** | *Content Security Policy* : la liste de ce que la page a le droit de charger. Tout le reste est bloqué |
 | **CSS** | Le langage qui décrit l'apparence : couleurs, polices, tailles, placement |
+| **Damier** | Le fond à cases claires et foncées qui montre les parties transparentes d'une image |
 | **Dépendance** | Une bibliothèque écrite par d'autres, utilisée par le projet |
 | **Dépôt (repository)** | Un projet suivi par Git, avec tout son historique |
+| **Détourage** | Retirer le fond d'une photo pour ne garder que l'objet (ici, le vêtement) |
 | **Dossier des données** | Le dossier `data/` qui contient la base et les photos, séparé de l'application (section 4) |
+| **Entraînement** | La fabrication d'un modèle d'IA : on lui montre des milliers d'exemples avec la bonne réponse, et on ajuste ses poids jusqu'à ce qu'il réponde juste |
 | **Exécutable** | Un fichier qui contient un programme prêt à lancer (`.exe` sous Windows) |
+| **EXIF** | Les informations cachées dans une photo : date, modèle de l'appareil, sens de la photo, parfois position GPS. Penderie lit le sens et ne recopie rien |
 | **Fenêtre modale** | Une fenêtre qui s'ouvre par-dessus l'écran et qu'il faut fermer pour continuer (par exemple « Modifier la fiche ») |
 | **Framework** | Une boîte à outils qui impose une façon d'organiser le code (Svelte en est un) |
+| **getUserMedia** | La fonction standard des navigateurs (et des WebViews) pour utiliser une caméra, avec autorisation |
+| **HEIC** | Le format de photo des iPhone. Penderie ne sait pas le lire (section 5) : régler l'iPhone sur « Le plus compatible » |
 | **HTML** | Le langage qui décrit la structure d'une page : titres, textes, boutons |
+| **IA (intelligence artificielle)** | Ici : un programme qui a appris à partir d'exemples, au lieu de suivre des règles écrites à la main |
 | **Index (base de données)** | Un sommaire qui permet à la base de retrouver vite certaines lignes, comme l'index d'un livre |
+| **Inférence** | Faire tourner un modèle d'IA déjà entraîné pour obtenir une réponse. *Locale* : sur ton ordinateur, sans internet |
 | **Injection SQL** | Une attaque où un texte tapé est pris pour un ordre SQL. Évitée par les requêtes paramétrées |
-| **IPC (le pont)** | *Inter-Process Communication* : la façon dont l'interface et Rust s'échangent des messages |
+| **IPC (le pont)** | *Inter-Process Communication* : la façon dont l'interface et Rust s'échangent des messages. Les photos y passent en **binaire** (les octets tels quels), sans être traduites en JSON |
 | **JavaScript** | Le langage exécuté par les navigateurs et les WebViews |
+| **JPEG** | Le format de photo le plus courant. Il ne sait pas faire de transparence |
 | **JSON** | Un format texte pour ranger des données : `{"nom": "valeur"}` |
+| **k-moyennes (k-means)** | Une méthode qui range des valeurs (ici des couleurs) en *k* groupes de valeurs voisines |
+| **Lab** | Un espace de couleurs construit pour imiter la vision humaine : `L` = clarté, `a` = du vert au rouge, `b` = du bleu au jaune |
 | **Licence** | Le texte qui dit ce qu'on a le droit de faire avec un logiciel, une police ou un modèle |
 | **Markdown** | Un format de texte simple avec mise en forme (`#` titre, `**gras**`) ; ce document en est un |
 | **Marque internet** | Étiquette invisible posée par le système sur les fichiers téléchargés (*Mark of the Web* sous Windows, *quarantine* sous macOS) |
+| **Masque** | Une image en niveaux de gris qui dit, pour chaque pixel, s'il appartient au vêtement (blanc) ou au fond (noir) |
 | **Migration** | Un script SQL numéroté qui fait évoluer la structure de la base. Chacun n'est appliqué qu'une seule fois |
+| **Modèle (d'IA)** | Un fichier qui contient une très grande formule mathématique et ses poids, réglés pendant l'entraînement. Celui de Penderie : u2netp |
 | **Mutex (verrou)** | En Rust, un verrou qui garantit qu'une seule tâche à la fois utilise une ressource (ici, la connexion à la base) |
 | **Node.js** | Un programme qui exécute du JavaScript en dehors d'un navigateur ; il fait tourner Vite |
 | **npm** | Le gestionnaire de paquets de Node.js : il télécharge les bibliothèques JavaScript |
 | **OFL** | *SIL Open Font License* : licence libre des polices Inter et Space Grotesk (usage et redistribution gratuits) |
+| **ONNX** | Un format de fichier standard pour les modèles d'IA, lisible par différents moteurs (comme le PDF pour les documents) |
 | **Option / Result** | En Rust, `Option` = « une valeur, ou rien » ; `Result` = « un résultat, ou une erreur » |
 | **PNG** | Un format d'image qui peut contenir des zones transparentes |
+| **Poids (d'un modèle)** | Les nombres réglés pendant l'entraînement d'un modèle d'IA. u2netp en a 1,1 million |
 | **PowerShell** | Le langage de script et le terminal de Windows |
 | **PRAGMA** | Une commande de réglage propre à SQLite (par exemple `PRAGMA user_version`, le numéro de version de la base) |
 | **Props** | Les informations qu'un composant Svelte reçoit de celui qui l'affiche (`$props()`) |
@@ -1071,6 +1352,7 @@ Supprime enfin le dossier `data` de développement, comme à l'exercice 3.
 | **rustup** | L'installateur et le gestionnaire de versions de Rust |
 | **Script** | Un fichier texte contenant une suite de commandes à exécuter |
 | **SDK** | *Software Development Kit* : un ensemble d'outils et de bibliothèques pour programmer sur un système |
+| **SIMD** | Des instructions du processeur qui font plusieurs calculs identiques d'un coup (8 ou 16 multiplications à la fois) |
 | **Snippet (Svelte)** | Un morceau de HTML nommé qu'un composant transmet à un autre (par exemple, les boutons en bas d'une fenêtre) |
 | **SQL** | Le langage pour créer et interroger une base de données (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) |
 | **SQLite** | Un moteur de base de données qui range toute la base dans un seul fichier, sans serveur |
@@ -1081,12 +1363,14 @@ Supprime enfin le dossier `data` de développement, comme à l'exercice 3.
 | **Test automatique** | Un petit programme qui vérifie qu'un morceau de code fait ce qu'on attend |
 | **Toast** | Un petit message temporaire en bas de l'écran (« Fiche enregistrée »), qui disparaît tout seul |
 | **TOML** | Un format de fichier de réglages (utilisé par `Cargo.toml`) |
+| **tract** | La bibliothèque Rust qui exécute le modèle de détourage, à l'intérieur de l'exécutable de Penderie |
 | **Transaction** | Un groupe d'écritures dans la base qui réussit en entier ou pas du tout |
 | **TypeScript** | JavaScript avec des types, vérifiés avant l'exécution |
 | **UTF-8 / BOM** | UTF-8 est la façon standard d'écrire les lettres (accents compris) dans un fichier ; le BOM est une marque au début du fichier qui l'annonce |
 | **Validation** | La vérification des données avant de les enregistrer (nom obligatoire, couleur valide…) |
 | **Variable CSS** | Une valeur nommée (`--color-accent`) réutilisée partout dans les styles |
 | **Vite** | L'outil qui prépare l'interface : il traduit TypeScript et Svelte, et sert l'interface en mode développement |
+| **WebP** | Un format d'image récent, plus léger que le JPEG ; Penderie sait le lire |
 | **WebView** | Un navigateur sans barre d'adresse, intégré dans une fenêtre d'application |
 | **WebView2 / WKWebView / WebKitGTK** | Les WebViews de Windows (Edge), de macOS (Safari) et de Linux |
 | **winget** | L'installateur de logiciels en ligne de commande intégré à Windows |
@@ -1113,3 +1397,10 @@ Supprime enfin le dossier `data` de développement, comme à l'exercice 3.
 | **Images d'exemple dessinées pour le projet** (SVG converti en PNG, puis compressé avec l'outil libre pngquant) | Aucun souci de droits d'auteur ; fichiers légers (12 à 49 Ko chacun, 332 Ko pour les 11) | Des photos trouvées sur internet : droits d'auteur incertains |
 | **Thème sombre par variables CSS** | Une seule liste de couleurs à changer (`:root[data-theme="dark"]`), le reste de l'interface suit | Un deuxième jeu de styles complet : double travail |
 | **Fenêtres avec l'élément HTML `<dialog>`** | Le navigateur gère lui-même le clavier (Échap pour fermer, la touche Tab reste dans la fenêtre) et l'accessibilité | Une bibliothèque d'interface toute faite : plus lourde, une dépendance de plus |
+| **Détourage par le modèle u2netp** (4,6 Mo, licence Apache 2.0) | Léger, rapide, licence libre (usage et redistribution gratuits), bon résultat sur un fond uni. *(Comparaison montrée à l'étape 3.)* | IS-Net : 39 fois plus lourd et 5 fois plus lent ; RMBG : licence non commerciale ; un service en ligne : interdit (tout reste hors ligne) |
+| **tract** pour exécuter le modèle (bibliothèque en pur Rust) | Compilé dans l'exécutable : aucune bibliothèque à livrer à côté, rien de téléchargé, binaire universel Mac sans difficulté | ONNX Runtime : plus rapide sur les gros modèles, mais un fichier `.dll` / `.dylib` à livrer, téléchargé pendant la compilation |
+| **Couleur par k-moyennes et vote, dans l'espace Lab** | Simple, rapide (une fraction de seconde), sans IA, toujours le même résultat pour la même photo | La moyenne de tous les pixels : faussée par les ombres et les détails ; un modèle d'IA des couleurs : lourd pour peu de gain |
+| **Photos enregistrées en PNG transparent, 1 024 pixels au plus** | Transparence conservée, qualité suffisante pour l'écran, dossier des données léger | JPEG : pas de transparence ; la photo en pleine taille : 10 à 30 fois plus lourde |
+| **Bibliothèques optimisées même en mode développement** (`Cargo.toml`) | Le détourage reste rapide pendant les essais ; seule la première compilation est plus longue | Tout compiler sans optimisation : détourage et enregistrement beaucoup plus lents (section 7) |
+| **Webcam par la WebView** (`getUserMedia`) | Une fonction standard : rien à ajouter, la WebView et le système gèrent les autorisations | Une bibliothèque Rust de caméra : du code différent pour chaque système |
+| **Glisser-déposer géré par la page** (`dragDropEnabled: false` dans `tauri.conf.json`) | La page reçoit le contenu des fichiers, comme dans un navigateur, sans connaître leur chemin | Le glisser-déposer de Tauri : donne les chemins des fichiers, qu'il aurait fallu autoriser à lire |

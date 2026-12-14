@@ -9,6 +9,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use serde::Serialize;
+use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::{AppHandle, State};
 
 use crate::colors::{self, NamedColor};
@@ -16,6 +17,7 @@ use crate::error::AppError;
 use crate::garments::{self, Garment, GarmentInput};
 use crate::reference_data::{self, Category, Season};
 use crate::samples;
+use crate::scan::{self, ColorSuggestions, Drafts, ScanResult};
 use crate::settings;
 use crate::state::AppState;
 
@@ -119,6 +121,102 @@ pub async fn set_setting(
     value: String,
 ) -> Result<(), AppError> {
     state.with_db(|connection, _| settings::set(connection, &key, &value))
+}
+
+// ---------------------------------------------------------------------------
+// Numériser un vêtement (voir scan/mod.rs)
+//
+// La photo et le contour retouché sont envoyés « en octets bruts » (et non
+// en texte JSON, bien plus lent pour des millions de pixels). Les calculs
+// longs (lecture de la photo, détourage, PNG) tournent « en arrière-plan »,
+// sur un autre fil d'exécution, pour ne jamais figer l'application.
+// ---------------------------------------------------------------------------
+
+/// Reçoit une photo, la détoure et la garde en mémoire comme « brouillon ».
+#[tauri::command]
+pub async fn scan_photo(
+    request: Request<'_>,
+    drafts: State<'_, Drafts>,
+) -> Result<ScanResult, AppError> {
+    let bytes = raw_bytes(&request)?;
+    let analysis = in_background(move || scan::analyze(&bytes)).await?;
+    Ok(drafts.add(analysis))
+}
+
+/// Les pixels d'un brouillon (photo + masque), pour l'affichage.
+#[tauri::command]
+pub async fn scan_pixels(drafts: State<'_, Drafts>, draft_id: u32) -> Result<Response, AppError> {
+    let draft = drafts.get(draft_id)?;
+    let pixels = in_background(move || Ok(draft.rgba_pixels())).await?;
+    Ok(Response::new(pixels))
+}
+
+/// Enregistre le contour retouché d'un brouillon (le numéro du brouillon est
+/// dans l'en-tête « draft-id ») et renvoie les couleurs recalculées.
+#[tauri::command]
+pub async fn scan_set_mask(
+    request: Request<'_>,
+    drafts: State<'_, Drafts>,
+) -> Result<ColorSuggestions, AppError> {
+    let draft_id: u32 = request
+        .headers()
+        .get("draft-id")
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.parse().ok())
+        .ok_or_else(|| AppError::Invalid("Numéro de brouillon manquant.".into()))?;
+    let mask = raw_bytes(&request)?;
+    let draft = drafts.get(draft_id)?;
+    let (draft, colors) = in_background(move || scan::with_mask(draft, mask)).await?;
+    drafts.replace(draft_id, draft)?;
+    Ok(colors)
+}
+
+/// Enregistre le vêtement : la photo détourée dans data/photos/ et sa fiche.
+#[tauri::command]
+pub async fn scan_save(
+    state: State<'_, AppState>,
+    drafts: State<'_, Drafts>,
+    draft_id: u32,
+    input: GarmentInput,
+) -> Result<Garment, AppError> {
+    let draft = drafts.get(draft_id)?;
+    let png = in_background(move || draft.cutout_png()).await?;
+    let garment = state
+        .with_db(|connection, data| scan::save(connection, &data.photos_dir(), &input, &png))?;
+    drafts.remove(draft_id);
+    Ok(garment)
+}
+
+/// Oublie un brouillon (numérisation abandonnée).
+#[tauri::command]
+pub fn scan_discard(drafts: State<'_, Drafts>, draft_id: u32) {
+    drafts.remove(draft_id);
+}
+
+/// Les octets bruts envoyés par l'interface.
+fn raw_bytes(request: &Request<'_>) -> Result<Vec<u8>, AppError> {
+    match request.body() {
+        InvokeBody::Raw(bytes) => Ok(bytes.clone()),
+        // Par précaution : si la WebView a envoyé les octets sous forme de
+        // liste de nombres (JSON), on la convertit.
+        InvokeBody::Json(serde_json::Value::Array(values)) => values
+            .iter()
+            .map(|value| value.as_u64().and_then(|number| u8::try_from(number).ok()))
+            .collect::<Option<Vec<u8>>>()
+            .ok_or_else(|| AppError::Invalid("Les données reçues sont invalides.".into())),
+        InvokeBody::Json(_) => Err(AppError::Invalid("Aucune photo reçue.".into())),
+    }
+}
+
+/// Lance un calcul long sur un autre fil d'exécution et attend son résultat.
+async fn in_background<T: Send + 'static>(
+    task: impl FnOnce() -> Result<T, AppError> + Send + 'static,
+) -> Result<T, AppError> {
+    tauri::async_runtime::spawn_blocking(task)
+        .await
+        .map_err(|_| {
+            AppError::Invalid("Le traitement de la photo s'est arrêté brutalement.".into())
+        })?
 }
 
 /// Ouvre le dossier des données dans l'Explorateur (Windows), le Finder (macOS)

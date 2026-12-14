@@ -3,7 +3,7 @@
 Application de bureau pour **photographier, cataloguer et combiner ses vêtements**.
 100 % locale et hors ligne : aucune connexion internet, aucun compte, aucune télémétrie.
 
-> **État : étape 2 sur 9** (base de données et écran Garde-robe). On peut parcourir, chercher, modifier et supprimer ses vêtements ; 11 exemples sont ajoutés au premier lancement. La numérisation (photo + détourage) arrive à l'étape 3.
+> **État : étape 3 sur 9** (numérisation). On peut parcourir, chercher, modifier et supprimer ses vêtements (11 exemples au premier lancement), et **numériser** les siens : photo par webcam, glisser-déposer ou fichiers (plusieurs à la fois), fond retiré automatiquement sur l'ordinateur, retouche du contour, fiche pré-remplie avec la couleur détectée. Les tenues et le planning arrivent à l'étape 4.
 
 ## Où sont mes données ?
 
@@ -32,6 +32,8 @@ Dans le dossier du projet :
 npm install
 ```
 
+La première compilation dure une dizaine de minutes (la bibliothèque du détourage est grosse) ; les suivantes ne recompilent que ce qui a changé.
+
 ```bash
 npm run tauri dev
 ```
@@ -54,3 +56,4 @@ Tauri 2 (Rust) · Svelte 5 · TypeScript · Vite.
 
 - Polices **Inter** et **Space Grotesk** : SIL Open Font License 1.1 (textes dans `src/assets/fonts/`).
 - Images des vêtements d'exemple : dessinées pour ce projet (sources SVG dans `src-tauri/samples/sources/`).
+- Modèle de détourage **u2netp** (U²-Net, Xuebin Qin et al., 2020) : licence Apache 2.0, usage et redistribution gratuits (texte, auteurs et source dans `src-tauri/models/`).

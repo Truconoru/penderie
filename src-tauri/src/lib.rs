@@ -10,6 +10,7 @@
 //! - data_dir.rs       : l'emplacement du dossier des données ;
 //! - db.rs             : l'ouverture de la base et ses migrations ;
 //! - garments.rs       : les fiches des vêtements (lire, chercher, modifier, supprimer) ;
+//! - scan/             : la numérisation (lecture des photos, détourage, couleur) ;
 //! - samples.rs        : les vêtements d'exemple ;
 //! - reference_data.rs : catégories et saisons ;
 //! - colors.rs         : la palette de couleurs ;
@@ -27,10 +28,12 @@ mod garments;
 mod network_guard;
 mod reference_data;
 mod samples;
+mod scan;
 mod settings;
 mod state;
 mod text;
 
+use tauri::webview::{PermissionKind, PermissionResponse};
 use tauri::Manager;
 
 /// Démarre l'application (appelée par src/main.rs).
@@ -38,10 +41,21 @@ pub fn run() {
     tauri::Builder::default()
         // Empêche la fenêtre d'aller sur un site web (voir network_guard.rs).
         .plugin(network_guard::init())
+        // Les autorisations demandées par la WebView : la webcam est acceptée
+        // (seul notre code peut la demander, quand tu cliques sur « Webcam ») ;
+        // tout le reste (micro, position, notifications…) est refusé d'office.
+        .on_permission_request(|_webview, kind| match kind {
+            PermissionKind::Camera => PermissionResponse::Allow,
+            _ => PermissionResponse::Deny,
+        })
+        // Les brouillons de numérisation, gardés en mémoire (voir scan/mod.rs).
+        .manage(scan::Drafts::default())
         // Au démarrage : ouvre le dossier des données et la base (voir state.rs).
         .setup(|app| {
             let state = state::AppState::open(app.handle());
             app.manage(state);
+            #[cfg(target_os = "linux")]
+            enable_webcam_on_linux(app);
             Ok(())
         })
         // Liste des commandes Rust accessibles depuis l'interface (voir commands.rs).
@@ -59,9 +73,28 @@ pub fn run() {
             commands::get_settings,
             commands::set_setting,
             commands::open_data_folder,
+            commands::scan_photo,
+            commands::scan_pixels,
+            commands::scan_set_mask,
+            commands::scan_save,
+            commands::scan_discard,
         ])
         // `generate_context!` lit tauri.conf.json au moment de la compilation
         // et embarque l'interface (le dossier dist/) dans l'exécutable.
         .run(tauri::generate_context!())
         .expect("Penderie n'a pas pu démarrer");
+}
+
+/// Sous Linux, la WebView (WebKitGTK) n'active pas la webcam par défaut :
+/// on l'active pour la fenêtre principale. (Windows et macOS n'en ont pas besoin.)
+#[cfg(target_os = "linux")]
+fn enable_webcam_on_linux(app: &tauri::App) {
+    use webkit2gtk::{SettingsExt, WebViewExt};
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.with_webview(|webview| {
+            if let Some(settings) = webview.inner().settings() {
+                settings.set_enable_media_stream(true);
+            }
+        });
+    }
 }

@@ -6,7 +6,7 @@
 
 [package]
 name = "penderie"
-version = "0.2.0"
+version = "0.3.0"
 description = "Penderie : numériser, cataloguer et combiner ses vêtements, 100 % hors ligne."
 edition = "2021"
 
@@ -32,3 +32,30 @@ serde_json = "1"
 # rusqlite : la base de données SQLite. « bundled » intègre SQLite directement
 # dans l'exécutable : rien à installer sur l'ordinateur.
 rusqlite = { version = "0.44", features = ["bundled"] }
+# image : lit les photos (JPEG, PNG, WebP), les redimensionne et écrit les
+# PNG détourés. Seulement ces trois formats, pour garder l'application légère.
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
+# tract : exécute le modèle d'IA de détourage (fichier .onnx) sur l'ordinateur.
+# Il est écrit entièrement en Rust : aucune bibliothèque à installer à côté.
+tract-onnx = "0.23.11"
+# La partie « calcul » de tract. « multithread-mm » répartit les calculs sur
+# plusieurs cœurs du processeur : le détourage va environ deux fois plus vite.
+tract-linalg = { version = "0.23.11", features = ["multithread-mm"] }
+
+# Sous Linux seulement : accès aux réglages de la WebView (WebKitGTK),
+# pour y autoriser la webcam (voir lib.rs).
+[target.'cfg(target_os = "linux")'.dependencies]
+webkit2gtk = "3.1"
+
+# En mode développement (`npm run tauri dev`), le code est d'habitude compilé
+# sans optimisation, pour que la compilation soit rapide. Mais le détourage
+# ferait alors des calculs 10 fois plus lents. On optimise donc un peu notre
+# code (niveau 1) et à fond les bibliothèques (niveau 3, compilées une seule fois).
+[profile.dev]
+opt-level = 1
+
+# Pour les bibliothèques, pas d'informations de débogage : la compilation est
+# plus rapide et le dossier target/ bien moins lourd.
+[profile.dev.package."*"]
+opt-level = 3
+debug = false

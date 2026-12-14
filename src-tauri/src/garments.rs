@@ -116,7 +116,7 @@ pub fn get(connection: &Connection, photos_dir: &Path, id: i64) -> Result<Garmen
 }
 
 /// Crée une fiche et renvoie le numéro (id) du nouveau vêtement.
-#[allow(dead_code)] // utilisée par la numérisation (étape 3) et par les tests
+/// `photo_file` : le nom du fichier photo dans data/photos/ (ou rien).
 pub fn create(
     connection: &Connection,
     input: &GarmentInput,
