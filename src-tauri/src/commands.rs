@@ -10,15 +10,19 @@ use std::path::Path;
 
 use serde::Serialize;
 use tauri::ipc::{InvokeBody, Request, Response};
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Manager, State, WebviewWindow};
 
 use crate::colors::{self, NamedColor};
 use crate::dates;
 use crate::error::AppError;
+use crate::export::{self, Exports};
+use crate::file_dialog::{self, SaveDialog};
 use crate::garments::{self, Garment, GarmentInput};
+use crate::looks::{self, Look, LookInput, SavedLook};
+use crate::moodboards::{self, Moodboard};
 use crate::outfits::{self, Calendar, CalendarChange};
 use crate::random::Random;
-use crate::reference_data::{self, Category, Season};
+use crate::reference_data::{self, Category, Occasion, Season};
 use crate::samples;
 use crate::scan::{self, ColorSuggestions, Drafts, ScanResult};
 use crate::settings;
@@ -224,6 +228,182 @@ pub async fn remove_from_calendar(
 }
 
 // ---------------------------------------------------------------------------
+// Galerie : looks et moodboards (voir looks.rs et moodboards.rs)
+// ---------------------------------------------------------------------------
+
+/// Les occasions des filtres de la galerie (Bureau, Soirée, Week-end, Sport).
+#[tauri::command]
+pub async fn list_occasions(state: State<'_, AppState>) -> Result<Vec<Occasion>, AppError> {
+    state.with_db(|connection, _| reference_data::occasions(connection))
+}
+
+/// Tous les looks, du plus récent au plus ancien.
+#[tauri::command]
+pub async fn list_looks(state: State<'_, AppState>) -> Result<Vec<Look>, AppError> {
+    state.with_db(|connection, data| {
+        let today = dates::today(connection)?;
+        looks::list(connection, &data.photos_dir(), &today)
+    })
+}
+
+/// « Enregistrer dans la galerie » : fait un look de la tenue formée par ces vêtements.
+#[tauri::command]
+pub async fn save_look(
+    state: State<'_, AppState>,
+    garment_ids: Vec<i64>,
+    input: LookInput,
+) -> Result<SavedLook, AppError> {
+    state.with_db(|connection, data| {
+        let today = dates::today(connection)?;
+        looks::save(connection, &data.photos_dir(), &garment_ids, &input, &today)
+    })
+}
+
+/// Modifie le nom, les occasions, le cœur et les moodboards d'un look.
+#[tauri::command]
+pub async fn update_look(
+    state: State<'_, AppState>,
+    id: i64,
+    input: LookInput,
+) -> Result<Look, AppError> {
+    state.with_db(|connection, data| {
+        let today = dates::today(connection)?;
+        looks::update(connection, &data.photos_dir(), id, &input, &today)
+    })
+}
+
+/// Met le cœur sur un look, ou l'enlève.
+#[tauri::command]
+pub async fn set_look_favorite(
+    state: State<'_, AppState>,
+    id: i64,
+    favorite: bool,
+) -> Result<Look, AppError> {
+    state.with_db(|connection, data| {
+        let today = dates::today(connection)?;
+        looks::set_favorite(connection, &data.photos_dir(), id, favorite, &today)
+    })
+}
+
+/// Retire un look de la galerie (le planning n'est pas touché).
+#[tauri::command]
+pub async fn delete_look(state: State<'_, AppState>, id: i64) -> Result<(), AppError> {
+    state.with_db(|connection, _| looks::delete(connection, id))
+}
+
+#[tauri::command]
+pub async fn list_moodboards(state: State<'_, AppState>) -> Result<Vec<Moodboard>, AppError> {
+    state.with_db(|connection, _| moodboards::list(connection))
+}
+
+#[tauri::command]
+pub async fn create_moodboard(
+    state: State<'_, AppState>,
+    name: String,
+) -> Result<Moodboard, AppError> {
+    state.with_db(|connection, _| moodboards::create(connection, &name))
+}
+
+#[tauri::command]
+pub async fn rename_moodboard(
+    state: State<'_, AppState>,
+    id: i64,
+    name: String,
+) -> Result<Moodboard, AppError> {
+    state.with_db(|connection, _| moodboards::rename(connection, id, &name))
+}
+
+/// Supprime un moodboard (ses looks restent dans la galerie).
+#[tauri::command]
+pub async fn delete_moodboard(state: State<'_, AppState>, id: i64) -> Result<(), AppError> {
+    state.with_db(|connection, _| moodboards::delete(connection, id))
+}
+
+/// Choisit les looks d'un moodboard (la liste complète).
+#[tauri::command]
+pub async fn set_moodboard_looks(
+    state: State<'_, AppState>,
+    id: i64,
+    look_ids: Vec<i64>,
+) -> Result<Moodboard, AppError> {
+    state.with_db(|connection, _| moodboards::set_looks(connection, id, &look_ids))
+}
+
+// ---------------------------------------------------------------------------
+// Exporter un look en image PNG (voir export.rs)
+// ---------------------------------------------------------------------------
+
+/// Les octets de la photo d'un vêtement, pour dessiner l'image d'un look.
+#[tauri::command]
+pub async fn garment_photo(
+    state: State<'_, AppState>,
+    garment_id: i64,
+) -> Result<Response, AppError> {
+    let photo = state.with_db(|connection, data| {
+        export::garment_photo(connection, &data.photos_dir(), garment_id)
+    })?;
+    Ok(Response::new(photo))
+}
+
+/// Enregistre l'image d'un look : le PNG dessiné par l'interface arrive en
+/// octets bruts, avec le numéro du look dans l'en-tête « look-id ».
+/// Demande d'abord où l'enregistrer (fenêtre « Enregistrer sous »).
+/// Renvoie le nom du fichier écrit, ou rien si tu as annulé.
+#[tauri::command]
+pub async fn export_look_image(
+    request: Request<'_>,
+    app: AppHandle,
+    window: WebviewWindow,
+    state: State<'_, AppState>,
+    exports: State<'_, Exports>,
+) -> Result<Option<String>, AppError> {
+    let look_id: i64 = header_number(&request, "look-id", "Numéro de look manquant.")?;
+    let png = raw_bytes(&request)?;
+    export::check_png(&png)?;
+    let look_name = state.with_db(|connection, _| looks::name_of(connection, look_id))?;
+
+    let options = SaveDialog {
+        title: "Enregistrer l'image du look".into(),
+        file_name: export::look_file_name(&look_name),
+        filter_name: "Image PNG".into(),
+        extensions: vec!["png".into()],
+        // Le dossier du dernier export, sinon le dossier Images de ton compte.
+        folder: exports
+            .last_folder()
+            .or_else(|| app.path().picture_dir().ok()),
+    };
+    let dialog_app = app.clone();
+    let chosen =
+        in_background(move || file_dialog::ask_save_path(&dialog_app, &window, options)).await?;
+    let Some(path) = chosen else {
+        return Ok(None); // tu as annulé
+    };
+
+    let written = in_background(move || {
+        let path = export::with_png_extension(path)?;
+        export::write_file(&path, &png)?;
+        Ok(path)
+    })
+    .await?;
+    exports.remember(&written);
+    Ok(Some(
+        written
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_default(),
+    ))
+}
+
+/// Ouvre le dossier de la dernière image exportée.
+#[tauri::command]
+pub async fn open_export_folder(exports: State<'_, Exports>) -> Result<(), AppError> {
+    let folder = exports
+        .last_folder()
+        .ok_or_else(|| AppError::Invalid("Aucune image n'a encore été exportée.".into()))?;
+    open_in_file_manager(&folder)
+}
+
+// ---------------------------------------------------------------------------
 // Numériser un vêtement (voir scan/mod.rs)
 //
 // La photo et le contour retouché sont envoyés « en octets bruts » (et non
@@ -258,12 +438,7 @@ pub async fn scan_set_mask(
     request: Request<'_>,
     drafts: State<'_, Drafts>,
 ) -> Result<ColorSuggestions, AppError> {
-    let draft_id: u32 = request
-        .headers()
-        .get("draft-id")
-        .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.parse().ok())
-        .ok_or_else(|| AppError::Invalid("Numéro de brouillon manquant.".into()))?;
+    let draft_id: u32 = header_number(&request, "draft-id", "Numéro de brouillon manquant.")?;
     let mask = raw_bytes(&request)?;
     let draft = drafts.get(draft_id)?;
     let (draft, colors) = in_background(move || scan::with_mask(draft, mask)).await?;
@@ -308,6 +483,21 @@ fn raw_bytes(request: &Request<'_>) -> Result<Vec<u8>, AppError> {
     }
 }
 
+/// Lit un nombre dans un en-tête de la requête (ex. « draft-id »).
+/// `missing` : le message si l'en-tête manque ou n'est pas un nombre.
+fn header_number<T: std::str::FromStr>(
+    request: &Request<'_>,
+    name: &str,
+    missing: &str,
+) -> Result<T, AppError> {
+    request
+        .headers()
+        .get(name)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.parse().ok())
+        .ok_or_else(|| AppError::Invalid(missing.into()))
+}
+
 /// Lance un calcul long sur un autre fil d'exécution et attend son résultat.
 async fn in_background<T: Send + 'static>(
     task: impl FnOnce() -> Result<T, AppError> + Send + 'static,
@@ -315,7 +505,7 @@ async fn in_background<T: Send + 'static>(
     tauri::async_runtime::spawn_blocking(task)
         .await
         .map_err(|_| {
-            AppError::Invalid("Le traitement de la photo s'est arrêté brutalement.".into())
+            AppError::Invalid("Le traitement s'est arrêté brutalement. Réessaie.".into())
         })?
 }
 
@@ -342,11 +532,7 @@ fn open_in_file_manager(folder: &Path) -> Result<(), AppError> {
     let mut child = std::process::Command::new(program)
         .arg(folder)
         .spawn()
-        .map_err(|error| {
-            AppError::Invalid(format!(
-                "Impossible d'ouvrir le dossier des données ({error})."
-            ))
-        })?;
+        .map_err(|error| AppError::Invalid(format!("Impossible d'ouvrir le dossier ({error}).")))?;
     // On attend la fin du programme en arrière-plan, pour ne rien laisser traîner.
     std::thread::spawn(move || {
         let _ = child.wait();

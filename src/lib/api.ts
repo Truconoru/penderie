@@ -116,6 +116,63 @@ export type CalendarChange = {
 /** Une tenue proposée autour d'une pièce délaissée (voir src-tauri/src/suggestions.rs). */
 export type Suggestion = { pieces: number[]; highlight: number };
 
+/** Une occasion de la galerie : Bureau, Soirée, Week-end ou Sport. */
+export type Occasion = { code: string; label: string };
+
+/** Un vêtement d'un look, avec la taille de sa photo (pour la mise à plat). */
+export type LookPiece = OutfitPiece & {
+  /** Largeur et hauteur de la photo en pixels (null si elle manque). */
+  photoWidth: number | null;
+  photoHeight: number | null;
+};
+
+/** Un look de la galerie : une tenue enregistrée (voir src-tauri/src/looks.rs). */
+export type Look = {
+  id: number;
+  outfitId: number;
+  name: string;
+  isFavorite: boolean;
+  isSample: boolean;
+  /** Codes des occasions, ex. ["office"]. */
+  occasions: string[];
+  /** Les moodboards où figure le look. */
+  moodboardIds: number[];
+  /** Les vêtements : veste, haut, bas, chaussures, puis accessoires. */
+  pieces: LookPiece[];
+  /** Nombre de jours où le look a été porté (d'après le planning). 0 = une « idée ». */
+  wearCount: number;
+  /** Dernier jour porté, "AAAA-MM-JJ". */
+  lastWornOn: string | null;
+  /** Prochain jour où il est prévu (aujourd'hui compris). */
+  nextPlannedOn: string | null;
+  createdAt: string;
+};
+
+/** Ce qu'on envoie pour enregistrer ou modifier un look. */
+export type LookInput = {
+  name: string;
+  occasions: string[];
+  isFavorite: boolean;
+  moodboardIds: number[];
+};
+
+/** La réponse à « Ajouter à la galerie ». */
+export type SavedLook = {
+  look: Look;
+  /** Faux si cette tenue était déjà dans la galerie (rien n'a changé). */
+  created: boolean;
+};
+
+/** Un moodboard : des looks regroupés autour d'un thème. */
+export type Moodboard = {
+  id: number;
+  name: string;
+  /** Ses looks, du dernier ajouté au premier. */
+  lookIds: number[];
+  isSample: boolean;
+  createdAt: string;
+};
+
 export type SurpriseRequest = {
   season: string;
   /** Les vêtements de la tenue affichée. */
@@ -149,6 +206,30 @@ export const api = {
   setCalendarWorn: (entryId: number, worn: boolean) =>
     invoke<CalendarChange>("set_calendar_worn", { entryId, worn }),
   removeFromCalendar: (entryId: number) => invoke<number>("remove_from_calendar", { entryId }),
+
+  // Galerie : looks et moodboards
+  listOccasions: () => invoke<Occasion[]>("list_occasions"),
+  listLooks: () => invoke<Look[]>("list_looks"),
+  saveLook: (garmentIds: number[], input: LookInput) =>
+    invoke<SavedLook>("save_look", { garmentIds, input }),
+  updateLook: (id: number, input: LookInput) => invoke<Look>("update_look", { id, input }),
+  setLookFavorite: (id: number, favorite: boolean) =>
+    invoke<Look>("set_look_favorite", { id, favorite }),
+  deleteLook: (id: number) => invoke<void>("delete_look", { id }),
+  listMoodboards: () => invoke<Moodboard[]>("list_moodboards"),
+  createMoodboard: (name: string) => invoke<Moodboard>("create_moodboard", { name }),
+  renameMoodboard: (id: number, name: string) => invoke<Moodboard>("rename_moodboard", { id, name }),
+  deleteMoodboard: (id: number) => invoke<void>("delete_moodboard", { id }),
+  setMoodboardLooks: (id: number, lookIds: number[]) =>
+    invoke<Moodboard>("set_moodboard_looks", { id, lookIds }),
+
+  // Exporter un look en image : les photos arrivent en octets bruts, et l'image
+  // dessinée repart de la même façon (numéro du look dans l'en-tête « look-id »).
+  garmentPhoto: (garmentId: number) => invoke<ArrayBuffer>("garment_photo", { garmentId }),
+  /** Demande où enregistrer l'image, puis l'écrit. Renvoie le nom du fichier (null = annulé). */
+  exportLookImage: (lookId: number, png: Uint8Array) =>
+    invoke<string | null>("export_look_image", png, { headers: { "look-id": String(lookId) } }),
+  openExportFolder: () => invoke<void>("open_export_folder"),
 
   // Numériser : la photo et le contour retouché sont envoyés en octets bruts
   // (bien plus rapide que du texte JSON pour des millions de pixels).

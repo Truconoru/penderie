@@ -3,7 +3,7 @@
 Application de bureau pour **photographier, cataloguer et combiner ses vêtements**.
 100 % locale et hors ligne : aucune connexion internet, aucun compte, aucune télémétrie.
 
-> **État : étape 4 sur 9** (tenues et planning). On peut parcourir, chercher, modifier et supprimer ses vêtements (13 exemples au premier lancement), **numériser** les siens (photo par webcam, glisser-déposer ou fichiers, fond retiré automatiquement sur l'ordinateur, fiche pré-remplie), **composer des tenues** (« Surprends-moi » de saison, suggestions autour des pièces délaissées), les **prévoir** dans la semaine et les noter **portées** (compteurs mis à jour), et retrouver le tout dans le **Planning** du mois. La galerie de looks et l'export en image arrivent à l'étape 5.
+> **État : étape 5 sur 9** (galerie de mode et export). On peut parcourir, chercher, modifier et supprimer ses vêtements (13 exemples au premier lancement), **numériser** les siens (photo par webcam, glisser-déposer ou fichiers, fond retiré automatiquement sur l'ordinateur, fiche pré-remplie), **composer des tenues** (« Surprends-moi » de saison, suggestions autour des pièces délaissées), les **prévoir** dans la semaine et les noter **portées** (compteurs mis à jour), et retrouver le tout dans le **Planning** du mois. La **Galerie** garde les tenues réussies comme **looks** (mise à plat, filtres par occasion, favoris, idées jamais portées, « porté N fois »), les range en **moodboards**, et **exporte un look en image PNG** pour le partager soi-même. Les statistiques et la sauvegarde arrivent à l'étape 6.
 
 ## Où sont mes données ?
 

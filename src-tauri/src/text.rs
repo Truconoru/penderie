@@ -27,7 +27,13 @@ pub fn fold(text: &str) -> String {
 /// Transforme un texte en morceau de nom de fichier : minuscules, sans
 /// accents, des tirets à la place des espaces et des signes
 /// (« Pull col roulé » donne « pull-col-roule »). `max_len` : longueur maximale.
+/// Si rien ne reste (« ??? »), le résultat est « vetement ».
 pub fn slug(text: &str, max_len: usize) -> String {
+    slug_or(text, max_len, "vetement")
+}
+
+/// Comme `slug`, avec le mot à utiliser si rien ne reste (`fallback`).
+pub fn slug_or(text: &str, max_len: usize, fallback: &str) -> String {
     let mut result = String::new();
     for letter in fold(text).chars() {
         if result.len() >= max_len {
@@ -41,7 +47,7 @@ pub fn slug(text: &str, max_len: usize) -> String {
     }
     let result = result.trim_end_matches('-');
     if result.is_empty() {
-        "vetement".to_string()
+        fallback.to_string()
     } else {
         result.to_string()
     }
@@ -49,7 +55,7 @@ pub fn slug(text: &str, max_len: usize) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{fold, slug};
+    use super::{fold, slug, slug_or};
 
     #[test]
     fn retire_accents_et_majuscules() {
@@ -70,5 +76,6 @@ mod tests {
         assert_eq!(slug("Écharpe d’hiver", 40), "echarpe-d-hiver");
         assert_eq!(slug("??? ", 40), "vetement");
         assert_eq!(slug("abcdefghij klmnop", 12), "abcdefghij-k");
+        assert_eq!(slug_or("!!!", 40, "look"), "look");
     }
 }

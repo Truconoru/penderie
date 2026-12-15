@@ -1,5 +1,6 @@
-//! Les données « de référence » : la liste des catégories et des saisons.
-//! Elles sont rangées dans la base (tables `categories` et `seasons`).
+//! Les données « de référence » : la liste des catégories, des saisons et
+//! des occasions de la galerie. Elles sont rangées dans la base (tables
+//! `categories`, `seasons` et `occasions`).
 
 use std::collections::HashMap;
 
@@ -24,6 +25,13 @@ pub struct Season {
     pub label: String,
 }
 
+/// Une occasion de la galerie, ex. code `office`, « Bureau ».
+#[derive(Debug, Clone, Serialize)]
+pub struct Occasion {
+    pub code: String,
+    pub label: String,
+}
+
 /// Toutes les catégories, dans l'ordre d'affichage.
 pub fn categories(connection: &Connection) -> Result<Vec<Category>, AppError> {
     let mut statement = connection
@@ -44,6 +52,19 @@ pub fn seasons(connection: &Connection) -> Result<Vec<Season>, AppError> {
         connection.prepare("SELECT code, label FROM seasons ORDER BY sort_order")?;
     let rows = statement.query_map([], |row| {
         Ok(Season {
+            code: row.get(0)?,
+            label: row.get(1)?,
+        })
+    })?;
+    Ok(rows.collect::<Result<_, _>>()?)
+}
+
+/// Toutes les occasions (Bureau, Soirée, Week-end, Sport), dans l'ordre d'affichage.
+pub fn occasions(connection: &Connection) -> Result<Vec<Occasion>, AppError> {
+    let mut statement =
+        connection.prepare("SELECT code, label FROM occasions ORDER BY sort_order")?;
+    let rows = statement.query_map([], |row| {
+        Ok(Occasion {
             code: row.get(0)?,
             label: row.get(1)?,
         })

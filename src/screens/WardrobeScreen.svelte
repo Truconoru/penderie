@@ -351,7 +351,7 @@
 {#if deleting}
   <ConfirmDialog
     title="Supprimer ce vêtement ?"
-    message="« {deleting.name} » sera supprimé de ta garde-robe, avec sa photo et son historique. Il sera aussi retiré des tenues du planning."
+    message="« {deleting.name} » sera supprimé de ta garde-robe, avec sa photo et son historique. Il sera aussi retiré des tenues du planning et des looks de la galerie."
     detail="Cette action est définitive."
     confirmLabel="Supprimer"
     onconfirm={deleteGarment}

@@ -21,8 +21,9 @@ export const ACCESSORIES_MAX = 4;
 export type ComposerRequest =
   /** « Créer une tenue avec » (garde-robe) : partir de ce vêtement. */
   | { kind: "start"; garmentId: number }
-  /** « Ouvrir dans Tenues » (planning) : afficher cette tenue. */
-  | { kind: "open"; garmentIds: number[]; day: string };
+  /** « Ouvrir dans Tenues » (planning ou galerie) : afficher cette tenue.
+   *  Depuis le planning, `day` fait aussi afficher la semaine de ce jour. */
+  | { kind: "open"; garmentIds: number[]; day?: string };
 
 export const composer = $state({
   /** Le vêtement de chaque emplacement principal (son numéro), ou null. */

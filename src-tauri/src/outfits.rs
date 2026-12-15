@@ -6,7 +6,9 @@
 //! - une **tenue** (table `outfits`) est un ensemble de vêtements, chacun à son
 //!   emplacement : Veste, Haut, Bas, Chaussures, et des accessoires ;
 //! - une **entrée du planning** (table `outfit_days`) place une tenue sur un
-//!   jour, « prévue » ou « portée ».
+//!   jour, « prévue » ou « portée » ;
+//! - un **look** (table `looks`, voir looks.rs) est une tenue enregistrée dans
+//!   la galerie, avec un nom.
 //!
 //! Les compteurs « porté » des vêtements restent calculés à partir de la table
 //! `garment_wears` (voir garments.rs) : noter une tenue comme portée y ajoute
@@ -23,6 +25,7 @@ use serde::Serialize;
 use crate::dates;
 use crate::error::AppError;
 use crate::garments;
+use crate::looks;
 
 /// Les emplacements principaux, dans l'ordre d'affichage.
 /// Ce sont aussi les codes des catégories (table `categories`).
@@ -239,11 +242,13 @@ pub fn remove_from_calendar(connection: &Connection, entry_id: i64) -> Result<us
     Ok(counters_changed)
 }
 
-/// Range les tenues après une suppression (d'un vêtement ou d'une entrée du planning) :
-/// 1. une tenue qui a perdu toutes ses pièces est supprimée ;
+/// Range les tenues après une suppression (d'un vêtement, d'une entrée du
+/// planning ou d'un look) :
+/// 1. une tenue qui a perdu toutes ses pièces est supprimée (son look aussi) ;
 /// 2. deux tenues devenues identiques (un vêtement supprimé faisait la seule
-///    différence) sont fusionnées : leurs jours sont regroupés sur la plus ancienne ;
-/// 3. une tenue qui n'est plus dans le planning est supprimée.
+///    différence) sont fusionnées : leurs jours, et leurs looks, sont
+///    regroupés sur la plus ancienne ;
+/// 3. une tenue qui n'est ni dans le planning ni dans la galerie est supprimée.
 ///
 /// N'ouvre pas de transaction : l'appelant le fait (voir garments::delete).
 pub(crate) fn tidy(connection: &Connection) -> Result<(), AppError> {
@@ -264,7 +269,9 @@ pub(crate) fn tidy(connection: &Connection) -> Result<(), AppError> {
     }
 
     connection.execute(
-        "DELETE FROM outfits WHERE id NOT IN (SELECT outfit_id FROM outfit_days)",
+        "DELETE FROM outfits
+         WHERE id NOT IN (SELECT outfit_id FROM outfit_days)
+           AND id NOT IN (SELECT outfit_id FROM looks)",
         [],
     )?;
     Ok(())
@@ -283,7 +290,7 @@ fn not_yet(day: &str) -> AppError {
 
 /// Vérifie les vêtements d'une tenue et renvoie, pour chacun, son emplacement
 /// (sa catégorie actuelle). Les doublons sont ignorés.
-fn check_pieces(
+pub(crate) fn check_pieces(
     connection: &Connection,
     garment_ids: &[i64],
 ) -> Result<Vec<(i64, String)>, AppError> {
@@ -335,7 +342,10 @@ fn check_pieces(
 
 /// Le numéro de la tenue formée exactement de ces pièces ; elle est créée si
 /// elle n'existe pas encore. Ainsi, une combinaison n'est jamais enregistrée deux fois.
-fn find_or_create(connection: &Connection, pieces: &[(i64, String)]) -> Result<i64, AppError> {
+pub(crate) fn find_or_create(
+    connection: &Connection,
+    pieces: &[(i64, String)],
+) -> Result<i64, AppError> {
     let mut wanted: Vec<i64> = pieces.iter().map(|(id, _)| *id).collect();
     wanted.sort_unstable();
     if let Some((outfit_id, _)) = compositions(connection)?
@@ -388,6 +398,8 @@ fn merge(connection: &Connection, kept: i64, duplicate: i64) -> Result<(), AppEr
         "UPDATE OR IGNORE outfit_days SET outfit_id = ?1 WHERE outfit_id = ?2",
         params![kept, duplicate],
     )?;
+    // Si la tenue en double était un look de la galerie, il rejoint la tenue gardée.
+    looks::merge(connection, kept, duplicate)?;
     connection.execute("DELETE FROM outfits WHERE id = ?1", [duplicate])?;
     Ok(())
 }
@@ -397,7 +409,11 @@ fn merge(connection: &Connection, kept: i64, duplicate: i64) -> Result<(), AppEr
 /// Renvoie le nombre de pièces dont le compteur a augmenté : une pièce déjà
 /// notée portée ce jour-là (dans une autre tenue, ou dans l'historique des
 /// exemples) n'est pas comptée deux fois.
-fn record_wears(connection: &Connection, outfit_id: i64, day: &str) -> Result<usize, AppError> {
+pub(crate) fn record_wears(
+    connection: &Connection,
+    outfit_id: i64,
+    day: &str,
+) -> Result<usize, AppError> {
     // Une seule requête pour toutes les pièces. « OR IGNORE » saute celles qui
     // ont déjà ce jour (règle UNIQUE de la table) : `execute` renvoie le nombre
     // de lignes vraiment ajoutées.
@@ -458,7 +474,7 @@ fn read_entry(row: &rusqlite::Row<'_>) -> rusqlite::Result<CalendarEntry> {
 }
 
 /// Les pièces d'une tenue, dans l'ordre : Veste, Haut, Bas, Chaussures, Accessoires.
-fn pieces_of(
+pub(crate) fn pieces_of(
     connection: &Connection,
     photos_dir: &Path,
     outfit_id: i64,

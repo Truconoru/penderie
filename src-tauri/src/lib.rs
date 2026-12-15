@@ -11,12 +11,16 @@
 //! - db.rs             : l'ouverture de la base et ses migrations ;
 //! - garments.rs       : les fiches des vêtements (lire, chercher, modifier, supprimer) ;
 //! - outfits.rs        : les tenues et le planning (prévue, portée, compteurs) ;
+//! - looks.rs          : les looks de la galerie (nom, occasions, favori) ;
+//! - moodboards.rs     : les moodboards (groupes de looks par thème) ;
+//! - export.rs         : l'export d'un look en image PNG ;
+//! - file_dialog.rs    : la fenêtre « Enregistrer sous » du système ;
 //! - suggestions.rs    : « Surprends-moi » et les suggestions de tenues ;
 //! - random.rs         : le petit générateur de hasard de « Surprends-moi » ;
 //! - dates.rs          : la date du jour et la vérification des dates ;
 //! - scan/             : la numérisation (lecture des photos, détourage, couleur) ;
 //! - samples.rs        : les vêtements d'exemple ;
-//! - reference_data.rs : catégories et saisons ;
+//! - reference_data.rs : catégories, saisons et occasions ;
 //! - colors.rs         : la palette de couleurs ;
 //! - settings.rs       : les réglages (thème…) ;
 //! - text.rs           : comparaison de textes sans accents ;
@@ -29,7 +33,11 @@ mod data_dir;
 mod dates;
 mod db;
 mod error;
+mod export;
+mod file_dialog;
 mod garments;
+mod looks;
+mod moodboards;
 mod network_guard;
 mod outfits;
 mod random;
@@ -58,6 +66,8 @@ pub fn run() {
         })
         // Les brouillons de numérisation, gardés en mémoire (voir scan/mod.rs).
         .manage(scan::Drafts::default())
+        // Le dossier de la dernière image exportée (voir export.rs).
+        .manage(export::Exports::default())
         // Au démarrage : ouvre le dossier des données et la base (voir state.rs).
         .setup(|app| {
             let state = state::AppState::open(app.handle());
@@ -87,6 +97,20 @@ pub fn run() {
             commands::add_to_calendar,
             commands::set_calendar_worn,
             commands::remove_from_calendar,
+            commands::list_occasions,
+            commands::list_looks,
+            commands::save_look,
+            commands::update_look,
+            commands::set_look_favorite,
+            commands::delete_look,
+            commands::list_moodboards,
+            commands::create_moodboard,
+            commands::rename_moodboard,
+            commands::delete_moodboard,
+            commands::set_moodboard_looks,
+            commands::garment_photo,
+            commands::export_look_image,
+            commands::open_export_folder,
             commands::scan_photo,
             commands::scan_pixels,
             commands::scan_set_mask,

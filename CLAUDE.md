@@ -56,6 +56,11 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 | **Tenues** (étape 4) | Migration `002_tenues.sql` : `outfits`, `outfit_items` (`slot` = code de catégorie ; index unique partiel « un vêtement par emplacement sauf `accessory` » ; 4 accessoires max, vérifié en Rust), `outfit_days` (`worn` 0/1, `UNIQUE (day, outfit_id)`), et colonne `garment_wears.from_outfit`. **Une tenue = un ensemble unique de vêtements** (`find_or_create`, ids triés) : un look porté 3 fois = 1 tenue, 3 jours. Prévoir : aujourd'hui ou plus tard ; porter : aujourd'hui ou avant (refusé sinon). Porter écrit `from_outfit = 1` (`INSERT OR IGNORE … SELECT`) ; annuler / retirer ne supprime que ces jours-là, et pas ceux d'une autre tenue portée le même jour. `garments::record_wear` supprimé. `tidy` (dans la transaction de suppression d'un vêtement) : tenue vide supprimée, tenues devenues identiques fusionnées (« portée » l'emporte), tenue sans jour supprimée. |
 | **Saison et hasard** (étape 4) | Pas de météo (hors ligne). Saison = mois entiers, hémisphère nord (`seasonOfDay`), modifiable ; vêtement sans saison = toutes ; hors saison permis mais signalé. `surprise` et `suggest` en Rust (`suggestions.rs`) : emplacements non verrouillés tirés parmi les vêtements de saison, accessoire 1 chance sur 2, 20 essais pour ne pas redonner la tenue affichée ; 3 suggestions autour des pièces délaissées (jamais portées, puis date la plus ancienne, puis moins portées), haut + bas obligatoires. Générateur **SplitMix64 maison** (`random.rs`, pas de crate `rand`), graine = horloge, graines fixes dans les tests. « Aujourd'hui » = `date('now', 'localtime')` de SQLite (`dates.rs`, pas de `chrono`). |
 | Écrans Tenues et Planning (étape 4) | État partagé `src/lib/composer.svelte.ts` (emplacements, verrous, saison, `targetDay`), gardé tant que l'app est ouverte. « Créer une tenue avec » (garde-robe) place et verrouille le vêtement, passe à sa saison la plus proche (`nearestSeason`) et tire le reste. Semaine lun-ven (+ week-end). Planning : grille du mois (cadre plein = portée, pointillés = prévue, « +N »), détail du jour, confirmation avant de retirer une tenue portée. Étiquettes posées sur les photos : fond `--color-label-bg` (lisibles sur une vraie photo). |
+| **Galerie** (étape 5) | Migration `003_galerie.sql` : `occasions` (office / evening / weekend / sport, données fixes), `looks` (`outfit_id UNIQUE`, `ON DELETE CASCADE`, `is_favorite`, `is_sample`), `look_occasions`, `moodboards` (nom unique `COLLATE NOCASE`, `is_sample`), `moodboard_looks` (`added_at`). **Un look = une tenue enregistrée** : `looks::save` passe par `find_or_create` et renvoie le look existant (`created = false`) si la tenue en est déjà un. « Porté N fois », dernière fois, prochain jour prévu : sous-requêtes sur `outfit_days` (jamais stockés). « Idées » = jamais porté (même si prévu). `tidy` garde les tenues qui sont des looks ; tenues fusionnées → `looks::merge` (cœur : MAX, exemple : MIN, occasions et moodboards réunis). Retirer un look : `looks::delete` puis `tidy`, planning et compteurs intacts. Supprimer un moodboard ne touche pas aux looks. Ordre : looks et moodboards `created_at DESC`, looks d'un moodboard `added_at DESC`. |
+| **Mise à plat** (étape 5) | `src/lib/flatlay.ts` (`layoutFlatlay`) : surface « naturelle » par emplacement × proportions de la photo (taille lue par Rust, `PhotoSizes`) ; deux colonnes (gauche : veste puis bas ; droite : haut, accessoires 2 par rangée, chaussures ; sans veste, le haut passe à gauche) ; planche 100 × 125 ; inclinaison −3 à +3° tirée du numéro du vêtement. Même calcul pour l'écran (`Flatlay.svelte`) et l'image exportée. Pas de placement à la main. |
+| **Export PNG** (étape 5) | Dessiné par l'interface dans un canvas (`src/lib/lookImage.ts`, 1 200 px de large, couleurs fixes du thème clair). Photos reçues **en octets** (`garment_photo`, seulement `data/photos/`) puis Blob / `blob:` : une image `asset` « marquerait » le canvas (autre origine). PNG renvoyé en IPC binaire (en-tête `look-id`) à `export_look_image` : `check_png` (signature, 40 Mo max), « Enregistrer sous » par **rfd 0.18** côté Rust (`file_dialog.rs`, `default-features = false`, Linux `gtk3`), dossier Images puis dernier dossier (en mémoire, `Exports`), `.png` ajouté si absent (refus si ce nom existe), écriture dans `….penderie-tmp` puis `rename`, messages clairs (disque plein, accès refusé…). « Ouvrir le dossier » : `open_in_file_manager`. **Aucune permission ni CSP en plus.** PNG sans métadonnées (IHDR, sBIT, sRGB, IDAT, IEND). |
+| Exemples (étape 5) | Images d'exemple recadrées au plus près du vêtement, remplacées une fois dans `data/photos/` (clé `sample_photos_cropped`). 4 looks d'exemple (« Bureau chic », porté il y a 5 et 12 j ; « Balade au marché », il y a 30 j ; « Dîner en ville » et « Week-end au chalet », idées) + moodboard « Envies d'hiver », ajoutés une fois (clé `sample_looks_offered`), aussi dans une garde-robe de l'étape 4 si les vêtements d'exemple y sont. Retirés avec les exemples (le moodboard est gardé s'il contient d'autres looks). |
+| Divers (étape 5) | Cœur : `--color-heart` (#b5523b, sombre #e58b74). Toasts avec bouton d'action (« Voir », « Ouvrir le dossier »). Défaut de l'étape 4 corrigé : « Hors saison » (`SlotCard.svelte`) chevauchait le nom de l'emplacement, déplacé en bas de la photo. Version 0.5.0. |
 
 ## À décider plus tard
 
@@ -86,8 +91,13 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
   saisons, « Surprends-moi », 3 suggestions, semaine à planifier, « Portée aujourd'hui »), écran Planning
   (mois, détail du jour, marquer / annuler / retirer), « Créer une tenue avec » branché, 2 exemples d'hiver.
   71 tests Rust. Testé sous Linux (Xvfb) seulement, avec la migration d'une base de l'étape 3.
-  **Livrée, en attente de validation.**
-- [ ] Étapes 5 à 9 : voir le cahier des charges.
+  **Validée par l'utilisateur** le 15/12/2026.
+- [x] **Étape 5, galerie de mode + export PNG** : écran Galerie (looks en mise à plat, filtres Tout / Favoris /
+  Bureau / Soirée / Week-end / Sport / Idées, cœur, « porté N fois », panneau de détail, Modifier, Ouvrir dans Tenues),
+  moodboards (créer, renommer, choisir les looks, supprimer), « Ajouter à la galerie » depuis Tenues, export PNG avec
+  « Enregistrer sous ». 4 looks et 1 moodboard d'exemple. 93 tests Rust. Testé sous Linux (Xvfb) seulement, avec la
+  migration d'une base de l'étape 4. **En attente de validation par l'utilisateur.**
+- [ ] Étapes 6 à 9 : voir le cahier des charges.
 
 ## Notes pour les étapes suivantes
 
@@ -98,15 +108,14 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 - **Étape 4 (fait)** : les jours portés passent uniquement par les tenues (`outfits::add_to_calendar`,
   `set_calendar_worn`, `remove_from_calendar`). Les commandes renvoient `counters_changed` (le nombre
   de compteurs vraiment modifiés) pour les messages.
-- **Étape 5** (galerie) : aujourd'hui `tidy` supprime les tenues sans jour : il faudra une notion de
-  « look enregistré » (migration 003, par ex. colonne ou table) et adapter `tidy` pour la garder.
-  Les tenues ont déjà tout pour « portée N fois » (jours `worn = 1`) et « Idées » (jamais portées).
-- **Étape 5** (export PNG d'un look) : les images servies par le protocole `asset` ont une autre
-  origine que la page ; à vérifier qu'elles ne « salissent » pas un canvas (sinon composer le PNG
-  côté Rust, ou passer les octets de l'image).
+- **Étape 5 (fait)** : les looks sont une table à part (`looks`, une ligne par tenue gardée) ; `tidy`
+  garde leurs tenues. Pour l'export, les photos passent en octets (`garment_photo`) : le canvas n'est
+  jamais « marqué » par l'origine `asset`.
 - **Étape 6** : l'écran d'erreur dit « Restaure une sauvegarde » quand la base est abîmée :
   la sauvegarde auto et la façon de restaurer doivent être documentées. L'export / import des
-  données doit garder les tenues, le planning **et** la colonne `garment_wears.from_outfit`.
+  données doit garder les tenues, le planning **et** la colonne `garment_wears.from_outfit`, ainsi
+  que la galerie : `looks`, `look_occasions`, `moodboards`, `moodboard_looks` (avec `is_sample`,
+  `created_at`, `added_at`). Les occasions sont des données fixes (migration 003).
 - **Étape 7** (scripts) : la WebView crée aussi un dossier à part, nommé d'après l'identifiant :
   `%LOCALAPPDATA%\fr.penderie.garderobe` (WebView2) sous Windows, `~/.local/share/fr.penderie.garderobe`
   sous Linux (macOS : à vérifier à l'étape 8). Le script de désinstallation doit le retirer.
@@ -115,6 +124,8 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
   (`src-tauri/models/LICENCE-u2netp-Apache-2.0.txt` + `LISEZMOI.md`).
   Sous Windows MSVC, `tract-linalg` assemble ses noyaux avec `ml64.exe` (fourni par les outils
   C++ de Visual Studio, déjà requis) : vérifier la compilation sur le PC.
+- **Étape 9** (relecture) : vérifier si `data:` est encore utile dans la CSP `img-src` (aucun usage
+  trouvé à l'étape 5 ; seules des adresses `blob:` servent, pour l'export d'un look).
 
 ## Environnement
 
@@ -126,7 +137,7 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 
 - `npm install`, `npm run tauri dev`, `npm run check` (dossier du projet)
 - `cargo test`, `cargo clippy --all-targets`, `cargo fmt --check` (dossier `src-tauri`) :
-  aucun avertissement à la fin des étapes 2, 3 et 4 (71 tests), à garder ainsi. Le test
+  aucun avertissement à la fin des étapes 2 à 5 (93 tests), à garder ainsi. Le test
   `cutout::tests::detoure_un_objet_sombre_sur_fond_clair` fait tourner le vrai modèle.
 - Le script PowerShell doit rester en UTF-8 **avec BOM** (sinon Windows PowerShell 5.1
   affiche mal les accents) et sans syntaxe propre à PowerShell 7.

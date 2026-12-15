@@ -11,8 +11,21 @@
   {#each toasts as toast (toast.id)}
     <div class="toast" class:error={toast.kind === "error"}>
       <Icon name={toast.kind === "error" ? "alert" : "check"} size={18} />
-      <span>{toast.text}</span>
-      <button type="button" aria-label="Masquer ce message" onclick={() => dismissToast(toast.id)}>
+      <span class="text">{toast.text}</span>
+      {#if toast.action}
+        {@const action = toast.action}
+        <button
+          type="button"
+          class="action"
+          onclick={() => {
+            dismissToast(toast.id);
+            action.run();
+          }}
+        >
+          {action.label}
+        </button>
+      {/if}
+      <button type="button" class="close" aria-label="Masquer ce message" onclick={() => dismissToast(toast.id)}>
         <Icon name="close" size={16} />
       </button>
     </div>
@@ -59,7 +72,11 @@
     color: #ffd2c9;
   }
 
-  button {
+  .text {
+    max-width: min(560px, 70vw);
+  }
+
+  .close {
     display: grid;
     place-items: center;
     width: var(--touch-min);
@@ -71,8 +88,25 @@
     opacity: 0.7;
   }
 
-  button:hover {
+  .close:hover {
     opacity: 1;
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  /* Le bouton d'action (« Ouvrir le dossier »…), en vert clair. */
+  .action {
+    min-height: 36px;
+    margin-right: -6px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: #8fc9b3;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .action:hover {
     background: rgba(255, 255, 255, 0.1);
   }
 </style>

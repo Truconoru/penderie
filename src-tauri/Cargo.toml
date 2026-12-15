@@ -6,7 +6,7 @@
 
 [package]
 name = "penderie"
-version = "0.4.0"
+version = "0.5.0"
 description = "Penderie : numériser, cataloguer et combiner ses vêtements, 100 % hors ligne."
 edition = "2021"
 
@@ -42,10 +42,18 @@ tract-onnx = "0.23.11"
 # plusieurs cœurs du processeur : le détourage va environ deux fois plus vite.
 tract-linalg = { version = "0.23.11", features = ["multithread-mm"] }
 
+# rfd (« Rusty File Dialog ») : la fenêtre « Enregistrer sous » du système,
+# pour exporter l'image d'un look (voir file_dialog.rs). Aucune fonction
+# réseau. Sous Linux, on prend la version GTK 3, déjà utilisée par la fenêtre
+# de Tauri (et pas le « portail » du bureau, qui passerait par un service).
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+rfd = { version = "0.18", default-features = false }
+
 # Sous Linux seulement : accès aux réglages de la WebView (WebKitGTK),
-# pour y autoriser la webcam (voir lib.rs).
+# pour y autoriser la webcam (voir lib.rs), et rfd en version GTK 3.
 [target.'cfg(target_os = "linux")'.dependencies]
 webkit2gtk = "3.1"
+rfd = { version = "0.18", default-features = false, features = ["gtk3"] }
 
 # En mode développement (`npm run tauri dev`), le code est d'habitude compilé
 # sans optimisation, pour que la compilation soit rapide. Mais le détourage

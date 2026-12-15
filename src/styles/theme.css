@@ -29,6 +29,7 @@
   --color-hover: rgba(28, 27, 25, 0.05); /* Survol d'un élément clair */
   --color-danger: #a3392b; /* Suppression, erreurs */
   --color-danger-soft: #f8e7e4;
+  --color-heart: #b5523b; /* Cœur des looks favoris (terre cuite, assortie à la palette) */
   --color-overlay: rgba(28, 27, 25, 0.45); /* Voile derrière les fenêtres */
   --color-sidebar-text: #dcd8cf;
   --color-sidebar-muted: #9d988e;
@@ -75,6 +76,7 @@
   --color-hover: rgba(255, 255, 255, 0.05);
   --color-danger: #e08a7d;
   --color-danger-soft: #3a221e;
+  --color-heart: #e58b74;
   --color-overlay: rgba(0, 0, 0, 0.6);
   --shadow-card: none;
   --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.5);

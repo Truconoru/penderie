@@ -2,12 +2,12 @@
 
 Ce document explique **comment Penderie est construite**, pour apprendre les bases de l'informatique à travers un vrai projet. Il grandit avec l'application : il est complété à chaque étape.
 
-> **État actuel : étape 4 sur 9, les tenues et le planning.** Penderie range les vêtements dans une base de données sur ton ordinateur et affiche la garde-robe (grille, filtres, recherche, fiche, modification, suppression). L'écran **Numériser** (étape 3) ajoute tes propres vêtements : photo, **détourage automatique** par un petit modèle d'IA qui tourne sur ton ordinateur, retouche du contour, fiche pré-remplie. Depuis l'étape 4, l'écran **Tenues** compose une tenue (Veste, Haut, Bas, Chaussures et accessoires), en tire une au hasard avec « Surprends-moi », propose des tenues autour des pièces délaissées, la prévoit dans la semaine ou la note « portée aujourd'hui » ; l'écran **Planning** montre le mois, avec les tenues portées et prévues. La galerie de looks arrive à l'étape 5.
+> **État actuel : étape 5 sur 9, la galerie de mode.** Penderie range les vêtements dans une base de données sur ton ordinateur et affiche la garde-robe (grille, filtres, recherche, fiche, modification, suppression). L'écran **Numériser** (étape 3) ajoute tes propres vêtements : photo, **détourage automatique** par un petit modèle d'IA qui tourne sur ton ordinateur, retouche du contour, fiche pré-remplie. Depuis l'étape 4, l'écran **Tenues** compose une tenue (Veste, Haut, Bas, Chaussures et accessoires), en tire une au hasard avec « Surprends-moi », propose des tenues autour des pièces délaissées, la prévoit dans la semaine ou la note « portée aujourd'hui » ; l'écran **Planning** montre le mois, avec les tenues portées et prévues. Depuis l'étape 5, l'écran **Galerie** rassemble tes **looks** (les tenues que tu enregistres), posés « à plat » comme sur une photo prise d'en haut, avec des filtres par occasion, un cœur pour les favoris, des **moodboards** pour les regrouper par thème, et l'**export d'un look en image PNG** pour le partager. Les statistiques et la sauvegarde arrivent à l'étape 6.
 
 **Comment le lire :**
 
 - Pas besoin de tout lire d'un coup. Les sections marquées *« à venir »* seront écrites aux étapes suivantes.
-- Les mots techniques sont expliqués dans le **glossaire** (section 13).
+- Les mots techniques sont expliqués dans le **glossaire** (section 14).
 - Le texte `écrit comme ceci` est du code, un nom de fichier ou une commande à taper.
 - Les schémas s'affichent tout seuls sur GitHub et dans VS Code (avec une extension « Mermaid »). Ailleurs, tu verras leur texte, qui reste lisible.
 
@@ -15,12 +15,13 @@ Ce document explique **comment Penderie est construite**, pour apprendre les bas
 
 | Étape | Ce qui a été ajouté | Sections mises à jour |
 |---|---|---|
-| 1. Préparation | Projet Tauri qui s'ouvre, polices et couleurs de la maquette, pont interface ↔ Rust, verrous anti-internet, script de vérification de Windows | 1, 2, 3, 7, 8, 9, 10, 11, 12, 13 et l'annexe |
-| 2. Base de données et Garde-robe | Base SQLite et dossier des données, 11 vêtements d'exemple, écran Garde-robe (filtres, recherche, fiche, modification, suppression), menu latéral, thème sombre, fenêtre « Tes données » | 1, 2, 3, **4**, 7, 8, 9, 11, 12, 13 et l'annexe |
-| 3. Numérisation | Assistant Numériser en 3 étapes : photo (webcam, glisser-déposer, fichiers, import en lot), détourage automatique (modèle u2netp exécuté en local) avec retouche à la gomme et au pinceau, fiche pré-remplie (couleur détectée + 2 alternatives, catégorie et saisons retenues d'une photo à l'autre) | **5**, 7, 8, 9, 12, 13 et l'annexe |
-| 4. Tenues et planning | Écran Tenues : 4 emplacements + accessoires, « Changer », cadenas, saisons, « Surprends-moi » (tirage au hasard de saison), 3 suggestions autour des pièces délaissées, semaine à planifier, « Portée aujourd'hui » (compteurs mis à jour). Écran Planning : calendrier du mois, tenues portées et prévues, détail du jour. 2 vêtements d'exemple d'hiver | 1, 2, **4**, **6** (nouvelle), 7, 8, 9, 11, 12, 13 et l'annexe |
+| 1. Préparation | Projet Tauri qui s'ouvre, polices et couleurs de la maquette, pont interface ↔ Rust, verrous anti-internet, script de vérification de Windows | 1, 2, 3, 8, 9, 10, 11, 12, 13, 14 et l'annexe |
+| 2. Base de données et Garde-robe | Base SQLite et dossier des données, 11 vêtements d'exemple, écran Garde-robe (filtres, recherche, fiche, modification, suppression), menu latéral, thème sombre, fenêtre « Tes données » | 1, 2, 3, **4**, 8, 9, 10, 12, 13, 14 et l'annexe |
+| 3. Numérisation | Assistant Numériser en 3 étapes : photo (webcam, glisser-déposer, fichiers, import en lot), détourage automatique (modèle u2netp exécuté en local) avec retouche à la gomme et au pinceau, fiche pré-remplie (couleur détectée + 2 alternatives, catégorie et saisons retenues d'une photo à l'autre) | **5**, 8, 9, 10, 13, 14 et l'annexe |
+| 4. Tenues et planning | Écran Tenues : 4 emplacements + accessoires, « Changer », cadenas, saisons, « Surprends-moi » (tirage au hasard de saison), 3 suggestions autour des pièces délaissées, semaine à planifier, « Portée aujourd'hui » (compteurs mis à jour). Écran Planning : calendrier du mois, tenues portées et prévues, détail du jour. 2 vêtements d'exemple d'hiver | 1, 2, **4**, **6** (nouvelle), 8, 9, 10, 12, 13, 14 et l'annexe |
+| 5. Galerie de mode et export | Écran Galerie : les looks (tenues enregistrées) en « mise à plat », filtres Tout, Favoris, Bureau, Soirée, Week-end, Sport et Idées (looks jamais portés), cœur des favoris, « porté N fois », panneau de détail. Moodboards : créer, renommer, choisir les looks, supprimer. « Ajouter à la galerie » depuis l'écran Tenues. Export d'un look en image PNG, avec la fenêtre « Enregistrer sous » du système. 4 looks et 1 moodboard d'exemple, images d'exemple recadrées | 1, 2, 3, 4, 6, **7** (nouvelle), 8, 9, 10, 12, 13, 14 et l'annexe |
 
-Les numéros de la dernière colonne sont ceux d'aujourd'hui : l'étape 4 a inséré la section 6, et les suivantes ont avancé d'un cran.
+Les numéros de la dernière colonne sont ceux d'aujourd'hui : l'étape 4 a inséré la section 6, l'étape 5 la section 7, et les sections suivantes ont avancé d'un cran à chaque fois.
 
 ---
 
@@ -32,13 +33,14 @@ Les numéros de la dernière colonne sont ceux d'aujourd'hui : l'étape 4 a ins�
 4. [La base de données](#4-la-base-de-données)
 5. [Le détourage](#5-le-détourage)
 6. [Les tenues et le planning](#6-les-tenues-et-le-planning)
-7. [La structure des dossiers](#7-la-structure-des-dossiers)
-8. [La compilation](#8-la-compilation)
-9. [La sécurité](#9-la-sécurité)
-10. [Les scripts](#10-les-scripts)
-11. [Git et GitHub](#11-git-et-github)
-12. [« Comment je modifie X ? »](#12-comment-je-modifie-x-)
-13. [Glossaire](#13-glossaire)
+7. [La galerie et l'export d'une image](#7-la-galerie-et-lexport-dune-image)
+8. [La structure des dossiers](#8-la-structure-des-dossiers)
+9. [La compilation](#9-la-compilation)
+10. [La sécurité](#10-la-sécurité)
+11. [Les scripts](#11-les-scripts)
+12. [Git et GitHub](#12-git-et-github)
+13. [« Comment je modifie X ? »](#13--comment-je-modifie-x--)
+14. [Glossaire](#14-glossaire)
 - [Annexe : pourquoi ces choix techniques ?](#annexe--pourquoi-ces-choix-techniques-)
 
 ---
@@ -119,7 +121,7 @@ sequenceDiagram
 5. Rust garde ceux dont le nom, la couleur, la catégorie, les saisons ou les étiquettes contiennent « hiver », sans tenir compte des majuscules ni des accents.
 6. Tauri traduit la liste en **JSON**, un format texte que TypeScript sait lire, et Svelte affiche les cartes.
 
-Toutes les actions suivent ce même chemin : enregistrer une fiche (`update_garment`), supprimer un vêtement (`delete_garment`), retenir le thème choisi (`set_setting`), tirer une tenue au hasard (`surprise_outfit`), noter une tenue portée (`add_to_calendar`)… La liste complète des commandes est dans `src-tauri/src/lib.rs`, et leur version TypeScript dans `src/lib/api.ts`.
+Toutes les actions suivent ce même chemin : enregistrer une fiche (`update_garment`), supprimer un vêtement (`delete_garment`), retenir le thème choisi (`set_setting`), tirer une tenue au hasard (`surprise_outfit`), noter une tenue portée (`add_to_calendar`), ajouter un look à la galerie (`save_look`)… La liste complète des commandes est dans `src-tauri/src/lib.rs`, et leur version TypeScript dans `src/lib/api.ts`.
 
 ---
 
@@ -203,7 +205,7 @@ export type Garment = {
 
 ### Rust
 
-Rust est un langage **compilé** : le code est traduit à l'avance en instructions pour le processeur (section 8). Résultat : il est **rapide**, et son compilateur est très strict, ce qui évite toute une famille de bugs (plantages, corruption de mémoire). Il sert ici à tout ce qui touche au disque et aux calculs lourds.
+Rust est un langage **compilé** : le code est traduit à l'avance en instructions pour le processeur (section 9). Résultat : il est **rapide**, et son compilateur est très strict, ce qui évite toute une famille de bugs (plantages, corruption de mémoire). Il sert ici à tout ce qui touche au disque et aux calculs lourds.
 
 La même fiche, côté Rust (`src-tauri/src/garments.rs`, raccourci) :
 
@@ -260,6 +262,12 @@ Dans le code, les **noms** (variables, fonctions, fichiers) sont **en anglais**,
 | `random`, `seed` | le hasard, la graine (section 6) |
 | `day`, `week`, `today` | un jour, une semaine, aujourd'hui |
 | `scan` | numériser *(étape 3)* |
+| `gallery`, `look` | la galerie, un look : une tenue enregistrée dans la galerie *(étape 5)* |
+| `occasion` : `office`, `evening`, `weekend`, `sport` | l'occasion : bureau, soirée, week-end, sport |
+| `favorite` | favori (le cœur) |
+| `moodboard` | un moodboard : des looks regroupés autour d'un thème |
+| `flatlay` | la mise à plat d'un look : ses pièces posées sur une planche |
+| `export` | exporter : fabriquer un fichier à partager (l'image d'un look) |
 
 ---
 
@@ -305,7 +313,7 @@ L'application doit être 100 % hors ligne. Plutôt que de compter sur la bonne v
 | `default-src` | `'self'` | Par défaut, seulement depuis l'application elle-même |
 | `script-src` | `'self'` | Le code JavaScript : seulement celui de l'application |
 | `style-src` | `'self' 'unsafe-inline'` | Les styles de l'application, y compris ceux que Svelte ajoute directement dans la page |
-| `img-src` | `'self' asset: http://asset.localhost data: blob:` | Les images de l'application, les photos de tes vêtements (adresse spéciale `asset`, expliquée plus bas), et celles fabriquées en mémoire (photos de la webcam, plus tard) |
+| `img-src` | `'self' asset: http://asset.localhost data: blob:` | Les images de l'application, les photos de tes vêtements (adresse spéciale `asset`, expliquée plus bas), et celles fabriquées en mémoire par la page (adresses `data:` et `blob:` ; par exemple les photos qui servent à dessiner l'image d'un look, section 7) |
 | `font-src` | `'self'` | Les polices : seulement celles embarquées |
 | `connect-src` | `ipc: http://ipc.localhost` | Les échanges de données : **uniquement** le pont vers Rust. Aucune adresse internet. |
 | `object-src`, `frame-src` | `'none'` | Aucun module externe, aucune page dans la page |
@@ -315,7 +323,7 @@ Le bouton **« Vérifier le blocage d'internet »** (en bas du menu, clique sur 
 
 **Verrou 2 : les permissions (« capabilities »).** Avec Tauri 2, l'interface n'a **aucun pouvoir** par défaut. On lui en donne au cas par cas dans `src-tauri/capabilities/default.json`. Nous n'accordons que `core:default` (gérer la fenêtre, recevoir des événements). Il n'y a **pas** de module `http` (qui permettrait à Rust de faire des requêtes pour l'interface), **pas** de module d'ouverture de liens, **pas** de mise à jour automatique.
 
-**Verrou 3 : le garde-fou de navigation** (`src-tauri/src/network_guard.rs`). Si un jour un lien vers un site web se glissait dans l'interface, la fenêtre refuserait d'y aller. Ce garde-fou a ses **tests automatiques** (section 8).
+**Verrou 3 : le garde-fou de navigation** (`src-tauri/src/network_guard.rs`). Si un jour un lien vers un site web se glissait dans l'interface, la fenêtre refuserait d'y aller. Ce garde-fou a ses **tests automatiques** (section 9).
 
 **Verrou 4 : côté Rust, aucune bibliothèque réseau.** On n'ajoute aucune « crate » qui sait contacter internet. Pas de télémétrie (statistiques envoyées à un serveur), pas de compte, pas de mise à jour.
 
@@ -402,7 +410,7 @@ Les **photos ne sont pas dans la base** : elles sont rangées à côté, dans `d
 
 ### Le schéma : les tables de Penderie
 
-Les tables sont créées par les fichiers SQL de `src-tauri/migrations/`, commentés ligne par ligne : `001_garde_robe.sql` pour la garde-robe (étape 2), `002_tenues.sql` pour les tenues et le planning (étape 4).
+Les tables sont créées par les fichiers SQL de `src-tauri/migrations/`, commentés ligne par ligne : `001_garde_robe.sql` pour la garde-robe (étape 2), `002_tenues.sql` pour les tenues et le planning (étape 4), `003_galerie.sql` pour la galerie (étape 5).
 
 | Table | Ce qu'elle contient | Une ligne = |
 |---|---|---|
@@ -416,9 +424,14 @@ Les tables sont créées par les fichiers SQL de `src-tauri/migrations/`, commen
 | `outfits` | Les tenues (section 6) | une tenue |
 | `outfit_items` | Les pièces de chaque tenue, avec leur emplacement | un couple (tenue, vêtement) |
 | `outfit_days` | Le planning : quelle tenue, quel jour, prévue ou portée | une tenue placée sur un jour |
+| `looks` | Les looks de la galerie : une tenue enregistrée, avec un nom et un cœur (section 7) | un look |
+| `occasions` | Les 4 occasions : Bureau, Soirée, Week-end, Sport | une occasion |
+| `look_occasions` | Les occasions de chaque look | un couple (look, occasion) |
+| `moodboards` | Les moodboards (« Automne 2026 »…) | un moodboard |
+| `moodboard_looks` | Quels looks dans quels moodboards | un couple (moodboard, look) |
 | `settings` | Les réglages, comme le thème clair ou sombre | un réglage |
 
-Le même schéma en image, avec les colonnes principales (`PK` = clé primaire, `FK` = clé étrangère, expliquées plus bas). Chaque trait relie deux tables et se lit : « **un** élément du côté `||` pour **zéro, un ou plusieurs** du côté `o{` ». Par exemple : une catégorie contient plusieurs vêtements, mais un vêtement n'a qu'une catégorie. La table `settings`, reliée à aucune autre, n'y figure pas ; les trois tables des tenues ont leur propre schéma, section 6.
+Le même schéma en image, avec les colonnes principales (`PK` = clé primaire, `FK` = clé étrangère, expliquées plus bas). Chaque trait relie deux tables et se lit : « **un** élément du côté `||` pour **zéro, un ou plusieurs** du côté `o{` ». Par exemple : une catégorie contient plusieurs vêtements, mais un vêtement n'a qu'une catégorie. La table `settings`, reliée à aucune autre, n'y figure pas ; les tables des tenues et celles de la galerie ont leur propre schéma, sections 6 et 7.
 
 ```mermaid
 erDiagram
@@ -537,7 +550,7 @@ Pour regarder dans la base de tes propres yeux, le logiciel libre **DB Browser f
 
 ### Les migrations : faire évoluer la base sans rien perdre
 
-La structure de la base (les tables et leurs colonnes) est créée par des **migrations** : des scripts SQL numérotés, rangés dans `src-tauri/migrations/`. Il y en a deux : `001_garde_robe.sql` (étape 2) et `002_tenues.sql` (étape 4).
+La structure de la base (les tables et leurs colonnes) est créée par des **migrations** : des scripts SQL numérotés, rangés dans `src-tauri/migrations/`. Il y en a trois : `001_garde_robe.sql` (étape 2), `002_tenues.sql` (étape 4) et `003_galerie.sql` (étape 5).
 
 La base retient le numéro de la dernière migration appliquée (dans une case spéciale de SQLite, `PRAGMA user_version`). À chaque démarrage, `src-tauri/src/db.rs` compare ce numéro au nombre de migrations connues :
 
@@ -549,7 +562,7 @@ flowchart TD
     B -- "plus grand" --> E["N'y touche pas et affiche :<br/>« données créées par une version plus récente »"]
 ```
 
-**Règle d'or :** on ne modifie **jamais** une migration déjà livrée. Elle a déjà été appliquée chez toi : la changer n'aurait aucun effet sur ta base, et les bases deviendraient différentes d'un ordinateur à l'autre. Pour faire évoluer la structure, on **ajoute** une migration, qui complète la base existante. C'est ce qui garantit qu'une mise à jour de Penderie **n'efface jamais tes données**. L'étape 4 l'a fait : `002_tenues.sql` crée les trois tables des tenues et ajoute une colonne à `garment_wears`, sans toucher aux vêtements déjà enregistrés. Au premier lancement de la version 0.4, ta base passe toute seule de la version 1 à la version 2 ; un test le vérifie (`une_ancienne_base_est_mise_a_jour_sans_perte`). Tu écriras toi-même une migration à l'exercice 3 (section 12).
+**Règle d'or :** on ne modifie **jamais** une migration déjà livrée. Elle a déjà été appliquée chez toi : la changer n'aurait aucun effet sur ta base, et les bases deviendraient différentes d'un ordinateur à l'autre. Pour faire évoluer la structure, on **ajoute** une migration, qui complète la base existante. C'est ce qui garantit qu'une mise à jour de Penderie **n'efface jamais tes données**. L'étape 4 l'a fait : `002_tenues.sql` crée les trois tables des tenues et ajoute une colonne à `garment_wears`, sans toucher aux vêtements déjà enregistrés. Au premier lancement de la version 0.4, ta base passe toute seule de la version 1 à la version 2 ; un test le vérifie (`une_ancienne_base_est_mise_a_jour_sans_perte`). L'étape 5 a recommencé avec `003_galerie.sql`, qui ajoute les tables de la galerie : au premier lancement de la version 0.5, ta base passe de la version 2 à la version 3, avec ses tenues et son planning intacts (test `une_base_de_l_etape_4_recoit_la_galerie`). Tu écriras toi-même une migration à l'exercice 3 (section 13).
 
 ### Les transactions : tout ou rien
 
@@ -588,7 +601,9 @@ Au **tout premier lancement**, si la garde-robe est vide, Penderie ajoute **13 v
 - une fois retirés, ils ne reviennent pas tout seuls (la base retient qu'ils ont déjà été proposés) ;
 - quand la garde-robe est vide, le bouton **« Charger des exemples »** les remet.
 
-Leurs images ont été dessinées pour le projet (fichiers `src-tauri/samples/sources/*.svg`), puis converties en PNG : aucune ne vient d'internet. Elles sont rangées **dans l'exécutable**, et copiées dans `data/photos/` (noms commençant par `exemple-`) quand les exemples sont chargés.
+Leurs images ont été dessinées pour le projet (fichiers `src-tauri/samples/sources/*.svg`), puis converties en PNG : aucune ne vient d'internet. Elles sont rangées **dans l'exécutable**, et copiées dans `data/photos/` (noms commençant par `exemple-`) quand les exemples sont chargés. À l'étape 5, elles ont été **recadrées** au plus près du vêtement, pour bien remplir la mise à plat de la galerie : celles déjà copiées par une version précédente sont remplacées une seule fois (jamais tes propres photos).
+
+Depuis l'étape 5, les exemples comprennent aussi **4 looks** et **1 moodboard** dans la galerie (section 7). Eux aussi sont marqués `is_sample = 1`, et partent avec « Retirer les exemples ».
 
 ### Les réglages
 
@@ -701,7 +716,7 @@ Le calcul lourd se paie aussi ailleurs :
 
 - **La première photo** prend un peu plus de temps : Penderie prépare le modèle (lecture et optimisation pour ton processeur), puis le garde en mémoire pour les suivantes.
 - **La compilation** : tract est une grosse bibliothèque. La toute première compilation de Penderie prend une dizaine de minutes (ensuite, seules les parties modifiées sont recompilées).
-- **Le mode développement** : sans optimisation, ces calculs seraient des dizaines de fois plus lents. C'est pourquoi `Cargo.toml` demande d'optimiser les bibliothèques même en mode développement (section 8).
+- **Le mode développement** : sans optimisation, ces calculs seraient des dizaines de fois plus lents. C'est pourquoi `Cargo.toml` demande d'optimiser les bibliothèques même en mode développement (section 9).
 
 ### Le nettoyage du masque
 
@@ -808,8 +823,9 @@ Une **tenue**, c'est un ensemble de vêtements portés ensemble. L'écran **Tenu
 | **« Portée aujourd'hui »** | Note la tenue dans le planning d'aujourd'hui et ajoute un « porté » au compteur de chaque pièce |
 | **« Planifier »** (à droite) | La semaine, du lundi au vendredi (« Week-end » ajoute samedi et dimanche, les flèches changent de semaine). « Planifier » prévoit la tenue affichée pour ce jour ; « Ajoutée » veut dire qu'elle y est déjà |
 | **Suggestions** | 3 tenues construites autour des pièces que tu n'as pas portées depuis longtemps. « Utiliser » les place dans les emplacements |
+| **« Ajouter à la galerie »** | Enregistre la tenue comme **look**, avec un nom, des occasions et un cœur (section 7). Si elle y est déjà, le bouton devient « Voir dans la galerie » |
 
-Deux raccourcis mènent aussi à cet écran : **« Créer une tenue avec »**, dans le panneau d'un vêtement de la garde-robe (le vêtement est placé et gardé, le reste est tiré au hasard), et **« Composer une tenue pour ce jour »**, dans le Planning (le jour choisi est mis en avant dans « Planifier »).
+Trois raccourcis mènent aussi à cet écran : **« Créer une tenue avec »**, dans le panneau d'un vêtement de la garde-robe (le vêtement est placé et gardé, le reste est tiré au hasard), **« Composer une tenue pour ce jour »**, dans le Planning (le jour choisi est mis en avant dans « Planifier »), et **« Ouvrir dans Tenues »**, dans le panneau d'un look de la galerie (ses pièces sont placées dans les emplacements).
 
 La tenue en cours est gardée en mémoire (`src/lib/composer.svelte.ts`) tant que l'application reste ouverte : tu peux aller voir la garde-robe et revenir sans la perdre.
 
@@ -867,7 +883,7 @@ Quelques règles sont écrites **dans la base elle-même**, en plus des vérific
 
 Quand tu prévois ou portes une tenue, Rust (fonction `find_or_create` dans `src-tauri/src/outfits.rs`) cherche d'abord si **exactement les mêmes vêtements** forment déjà une tenue. Si oui, il la réutilise ; sinon, il la crée. Pour comparer, il range les numéros des vêtements dans l'ordre : « pull, jean, bottines » et « bottines, pull, jean » sont la même tenue.
 
-Pourquoi ? Pour qu'un look porté trois fois soit **une** tenue avec trois jours, et pas trois tenues identiques. La galerie de l'étape 5 pourra ainsi afficher « portée 3 fois ».
+Pourquoi ? Pour qu'un look porté trois fois soit **une** tenue avec trois jours, et pas trois tenues identiques. La galerie (section 7) affiche ainsi « Porté 3 fois ».
 
 Prévoir puis porter suit la même idée : si la tenue était prévue aujourd'hui, « Portée aujourd'hui » fait passer cette ligne du planning à « portée », au lieu d'en ajouter une deuxième.
 
@@ -955,10 +971,10 @@ Chaque carte nomme sa pièce mise en avant, sous le titre « À ressortir » : p
 Quand un vêtement est supprimé, ses tenues perdent une pièce. La fonction `tidy` (« ranger », dans `outfits.rs`) remet de l'ordre, dans la même transaction que la suppression :
 
 - une tenue qui n'a plus aucune pièce est supprimée ;
-- deux tenues devenues **identiques** (le vêtement supprimé était leur seule différence) sont **fusionnées** : leurs jours sont regroupés sur la plus ancienne, et un jour où l'une était portée et l'autre prévue reste « portée » ;
-- une tenue qui ne figure plus dans aucun jour du planning est supprimée.
+- deux tenues devenues **identiques** (le vêtement supprimé était leur seule différence) sont **fusionnées** : leurs jours sont regroupés sur la plus ancienne, et un jour où l'une était portée et l'autre prévue reste « portée ». Si c'étaient des looks de la galerie, les looks sont fusionnés aussi (section 7) ;
+- une tenue qui ne figure plus dans aucun jour du planning, **et qui n'est pas un look de la galerie**, est supprimée.
 
-Ce dernier point changera à l'étape 5 : la galerie gardera les looks que tu enregistres, même sans jour.
+Depuis l'étape 5, une tenue enregistrée dans la galerie est donc gardée, même si elle n'est dans aucun jour : c'est une « idée » que tu n'as pas encore portée.
 
 ### L'écran Planning
 
@@ -971,11 +987,155 @@ Les petits calculs de dates de l'interface (le lundi d'une semaine, le mois suiv
 - **Pas de météo** : c'est voulu, tout reste hors ligne. La saison et ton historique font le travail.
 - **Les saisons suivent l'hémisphère nord, par mois entiers** : le 1er mars, c'est déjà le printemps. Tu peux toujours choisir la saison à la main.
 - **Un jour compte une fois** : deux tenues le même jour avec le même jean font un seul « porté » pour le jean.
-- **Une tenue qui n'est dans aucun jour n'est pas gardée** pour l'instant : la galerie de l'étape 5 s'en chargera.
+- **Une tenue qui n'est ni dans le planning, ni dans la galerie, n'est pas gardée** : pour garder une tenue sans la prévoir, ajoute-la à la galerie (section 7).
 
 ---
 
-## 7. La structure des dossiers
+## 7. La galerie et l'export d'une image
+
+La **galerie** rassemble tes **looks** : les tenues que tu as choisi de garder, avec un nom, des occasions (Bureau, Soirée…) et un cœur pour tes préférées. Elle est séparée de la garde-robe : la garde-robe montre des vêtements, la galerie montre des tenues, posées « à plat » comme sur une photo prise d'en haut. Les **moodboards** regroupent des looks autour d'un thème (« Automne 2026 »). Et chaque look peut être **exporté en image PNG**, pour le partager.
+
+### L'écran Galerie en un coup d'œil
+
+| Zone | Ce qu'elle fait |
+|---|---|
+| **Looks / Moodboards** (en haut à droite) | Passe de la liste des looks à celle des moodboards |
+| **Les filtres** : Tout, Favoris, Bureau, Soirée, Week-end, Sport, Idées | N'affichent que les looks concernés. Le petit nombre dit combien il y en a |
+| **Une carte** | La mise à plat du look, son nom, « Porté 2 fois » (ou « Jamais porté ») et ses occasions. Le **cœur**, à droite du nom, le met en favori ou l'en retire. Un clic sur la carte l'affiche dans le panneau de droite |
+| **Le panneau de droite** | Le look choisi, en grand : ses occasions, combien de fois il a été porté, la dernière fois, le prochain jour où il est prévu (s'il y en a un), ses pièces et ses moodboards (un clic sur un nom ouvre ce moodboard). Un look jamais porté y est présenté comme « une idée à essayer » |
+| **« Exporter en image »** | Fabrique l'image PNG du look et te demande où l'enregistrer |
+| **« Modifier »** | Change le nom, les occasions, le cœur et les moodboards du look |
+| **La corbeille** | Retire le look de la galerie, après confirmation |
+| **« Ouvrir dans Tenues »** | Remet les pièces du look dans l'écran Tenues : pour le porter, le prévoir, ou en faire une variante |
+
+Pour **ajouter** un look : compose une tenue dans l'écran Tenues, puis clique sur **« Ajouter à la galerie »**. Une fenêtre te demande son nom (« Look du 15 décembre » par défaut), ses occasions, s'il va dans tes favoris et dans quels moodboards (tu peux même en créer un au passage). Si cette tenue est déjà dans la galerie, le bouton devient « Voir dans la galerie ».
+
+Les occasions sont fixes, comme les saisons : ce sont les lignes de la table `occasions`. Un look peut en avoir plusieurs, ou aucune : il reste alors dans « Tout ». **« Idées »**, en revanche, ne se coche pas : ce filtre montre les looks **jamais portés**, ceux que tu as imaginés sans les avoir encore mis. Dès que tu portes un look (« Portée aujourd'hui »), il quitte « Idées » tout seul. Un look seulement **prévu** dans le planning reste une idée, tant que ce jour-là n'est pas noté « portée ».
+
+### Un look, c'est une tenue enregistrée
+
+La migration `src-tauri/migrations/003_galerie.sql` ajoute cinq tables :
+
+```mermaid
+erDiagram
+    outfits ||--o| looks : "enregistrée comme"
+    looks ||--o{ look_occasions : "a pour occasions"
+    occasions ||--o{ look_occasions : "concerne"
+    moodboards ||--o{ moodboard_looks : "regroupe"
+    looks ||--o{ moodboard_looks : "figure dans"
+
+    looks {
+        INTEGER id PK
+        INTEGER outfit_id FK "UNIQUE : un look par tenue au plus"
+        TEXT name "ex. Bureau chic"
+        INTEGER is_favorite "1 = cœur"
+        INTEGER is_sample "1 = look d'exemple"
+        TEXT created_at "date d'ajout à la galerie"
+    }
+    occasions {
+        TEXT code PK "office, evening, weekend, sport"
+        TEXT label "Bureau, Soirée..."
+        INTEGER sort_order "ordre des filtres"
+    }
+    look_occasions {
+        INTEGER look_id FK
+        TEXT occasion FK
+    }
+    moodboards {
+        INTEGER id PK
+        TEXT name "ex. Automne 2026"
+        INTEGER is_sample "1 = moodboard d'exemple"
+        TEXT created_at "date de création"
+    }
+    moodboard_looks {
+        INTEGER moodboard_id FK
+        INTEGER look_id FK
+        TEXT added_at "date d'ajout"
+    }
+```
+
+- **Un look ne recopie pas ses vêtements** : il pointe vers une tenue de la section 6 (colonne `outfit_id`). Le mot `UNIQUE` interdit deux looks pour la même tenue. Comme une même combinaison de vêtements n'est enregistrée qu'une fois (section 6), **le même look ne peut pas être deux fois dans la galerie** : si tu ajoutes une tenue qui y est déjà, Penderie te le dit et te propose d'aller la voir.
+- **« Porté N fois » n'est rangé nulle part.** C'est le nombre de jours où sa tenue est notée « portée » dans le planning (table `outfit_days`), comme les compteurs des vêtements (section 4). Rust le calcule en lisant les looks, avec une petite requête à l'intérieur de la grande (`SELECT COUNT(*) … WHERE worn = 1`) ; deux autres donnent le dernier jour porté et le prochain jour prévu.
+- **Les vêtements d'un look ne changent pas.** Pour une variante (le même look avec d'autres chaussures), ouvre-le dans Tenues, change ce que tu veux et enregistre un nouveau look.
+- **Un moodboard ne contient pas de copies** : la table `moodboard_looks` dit seulement quel look est dans quel moodboard. Un look peut être dans plusieurs moodboards. Deux moodboards ne peuvent pas porter le même nom, même avec des majuscules différentes : c'est le rôle de `COLLATE NOCASE` dans l'index unique sur leur nom.
+
+### Ce qui reste, ce qui part
+
+| Tu fais… | Ce qui se passe |
+|---|---|
+| **Retirer un look** de la galerie | Il quitte la galerie et ses moodboards. Le planning et les compteurs **ne bougent pas** : les jours où tu l'as porté restent comptés. Si sa tenue n'est dans aucun jour du planning, elle est oubliée (`tidy`, section 6) |
+| **Supprimer un moodboard** | Seul le regroupement disparaît : ses looks restent dans la galerie |
+| **Retirer du planning** la tenue d'un look | Le look reste dans la galerie ; s'il n'a plus aucun jour « porté », il redevient une idée |
+| **Supprimer un vêtement** (garde-robe) | Il est retiré de ses looks, comme de ses tenues. Un look qui n'a plus aucune pièce disparaît. Si deux looks deviennent identiques, ils sont **fusionnés** : on garde celui de la tenue la plus ancienne, avec son nom, et il reçoit le cœur, les occasions et les moodboards de l'autre (fonction `merge` de `src-tauri/src/looks.rs`) |
+
+### La mise à plat
+
+Dans la galerie, un look n'est pas une simple rangée de vignettes : ses pièces sont posées sur une planche, comme sur une photo prise d'en haut (en anglais, un *flat lay*). Rien n'est enregistré : la disposition est **calculée** à chaque affichage par la fonction `layoutFlatlay` (`src/lib/flatlay.ts`), en quatre temps :
+
+1. **Une taille pour chaque pièce.** Chaque type de pièce a une surface « naturelle » (une veste = 1, un bas = 0,9, un haut = 0,8, des chaussures = 0,42, un accessoire = 0,32), et la forme de sa photo donne ses proportions : un pantalon est haut et étroit, des baskets sont larges et basses. C'est pour cela que Penderie lit la taille de chaque photo, en pixels.
+2. **Deux colonnes.** À gauche, la veste, puis le bas ; à droite, le haut, les accessoires (deux par rangée) et les chaussures, en bas. Sans veste, le haut passe à gauche, au-dessus du bas.
+3. **Remplir la planche.** L'ensemble est agrandi (ou réduit) pour tenir dans une planche de 100 × 125 unités (le format 4:5 des cartes), puis centré.
+4. **Une petite inclinaison**, entre −3 et +3 degrés, pour un air « posé à la main ». Elle est calculée à partir du numéro du vêtement : un même vêtement est toujours incliné de la même façon, et la galerie ne bouge pas d'un affichage à l'autre.
+
+Cette fonction sert **deux fois** : pour afficher les looks dans la galerie (en HTML, `src/screens/gallery/Flatlay.svelte`) et pour dessiner l'image exportée. L'image que tu envoies est donc exactement ce que tu vois à l'écran.
+
+### Exporter un look en image
+
+« Exporter en image » fabrique un fichier PNG : la mise à plat sur une planche blanche, puis les occasions, le nom du look et la liste de ses pièces. Tu l'envoies ensuite toi-même, avec l'application de ton choix (messagerie, e-mail…) : **Penderie ne communique jamais**, elle se contente d'écrire un fichier sur ton disque.
+
+```mermaid
+sequenceDiagram
+    actor Toi
+    participant UI as Interface (GalleryScreen.svelte, lookImage.ts)
+    participant Rust as Cœur Rust (commands.rs, export.rs)
+    participant OS as Système (fenêtre « Enregistrer sous »)
+    Toi->>UI: clique « Exporter en image »
+    loop pour chaque pièce du look
+        UI->>Rust: invoke("garment_photo", { garmentId })
+        Rust-->>UI: les octets de la photo
+    end
+    Note over UI: dessine dans un canvas : fond, planche,<br/>pièces (mise à plat), texte, puis en fait un PNG
+    UI->>Rust: invoke("export_look_image") avec les octets du PNG
+    Note over Rust: vérifie que c'est bien un PNG<br/>(signature, 40 Mo au plus)
+    Rust->>OS: ouvre « Enregistrer sous », nom proposé : look-bureau-chic.png
+    Toi->>OS: choisis le dossier et le nom
+    OS-->>Rust: le chemin choisi (ou « annulé »)
+    Note over Rust: ajoute « .png » s'il manque, écrit un fichier<br/>temporaire, puis le renomme d'un coup
+    Rust-->>UI: le nom du fichier écrit
+    UI-->>Toi: « Image enregistrée : look-bureau-chic.png », bouton « Ouvrir le dossier »
+```
+
+Ce qu'il faut retenir :
+
+- **Le dessin est fait par l'interface**, dans un **canvas** (une zone de la page où le code dessine, `src/lib/lookImage.ts`). Le navigateur sait déjà dessiner des images, écrire du texte avec nos polices (Inter, Space Grotesk) et faire des ombres douces ; en Rust, il aurait fallu une bibliothèque de plus, rien que pour écrire du texte. Les couleurs sont celles du thème clair, même si tu utilises le thème sombre : l'image est faite pour être envoyée.
+- **Pourquoi les photos arrivent en octets.** À l'écran, les photos s'affichent par l'adresse `asset` (section 3). Pour le navigateur, c'est une autre **origine** que la page. Or un canvas qui contient une image d'une autre origine devient « marqué » : le navigateur refuse alors d'en faire un fichier. C'est une protection : une page ne doit pas pouvoir recopier en douce les images d'un autre site. Rust envoie donc les octets de chaque photo (commande `garment_photo`) ; la page en fait un **blob** (un paquet d'octets gardé en mémoire), dont l'adresse `blob:…` appartient à la page elle-même. La CSP autorisait déjà ces adresses pour les images, et seulement pour elles : elle n'a pas changé.
+- **La page ne voit jamais un chemin du disque.** C'est Rust qui ouvre la fenêtre « Enregistrer sous » du système (`src-tauri/src/file_dialog.rs`, avec la bibliothèque **rfd**), qui reçoit ta réponse et qui écrit le fichier. La page envoie l'image, et reçoit seulement le nom du fichier écrit, pour le message.
+- **Le nom proposé** est fabriqué à partir du nom du look, comme les noms des photos : « Dîner en ville » donne `look-diner-en-ville.png`. La fenêtre s'ouvre d'abord dans ton dossier **Images**, puis dans le dossier du dernier export (tant que Penderie reste ouverte).
+- **Jamais d'image à moitié écrite** : Rust écrit d'abord un fichier temporaire à côté (`….png.penderie-tmp`), puis le renomme d'un coup. Si le disque est plein ou le dossier protégé, le fichier temporaire est effacé et un message clair s'affiche, par exemple « L'image n'a pas pu être enregistrée : le disque est plein. Libère de la place, ou choisis un autre emplacement. »
+- **Un nom déjà pris** : c'est la fenêtre du système qui demande s'il faut remplacer le fichier. Si tu tapes un nom sans « .png », Penderie l'ajoute (sinon l'image ne s'ouvrirait pas d'un double-clic), et refuse si ce nouveau nom existe déjà.
+- **Rien de caché dans l'image** : le canvas ne produit que des pixels. Pas de date, pas de nom d'ordinateur, pas de position GPS.
+
+### Les moodboards
+
+Dans la vue **Moodboards**, chaque carte montre jusqu'à trois looks en éventail, le nom du moodboard et son nombre de looks. Clique sur une carte pour l'ouvrir : ses looks, du dernier ajouté au premier, et trois boutons : **« Choisir les looks »** (une fenêtre avec tous tes looks, à cocher), renommer (le crayon) et supprimer (la corbeille). « Nouveau moodboard » en crée un, vide. Tu peux aussi ranger un look dans un moodboard depuis la fenêtre du look (« Modifier » ou « Ajouter à la galerie »), et y créer un moodboard au passage.
+
+### Les looks d'exemple
+
+Au premier lancement, Penderie ajoute **4 looks d'exemple**, faits avec les vêtements d'exemple (« Bureau chic », « Balade au marché », « Dîner en ville », « Week-end au chalet »), et un moodboard, « Envies d'hiver ». Deux de ces looks ont déjà été « portés » : ces jours-là sont notés dans le planning et dans l'historique de leurs vêtements, comme si tu l'avais fait toi-même. Les deux autres sont des idées. Comme les vêtements d'exemple, ils sont marqués `is_sample = 1`. « Retirer les exemples » retire les vêtements d'exemple, et les looks d'exemple partent avec eux, avec leurs jours du planning. Le moodboard d'exemple aussi, sauf si tu y as rangé tes propres looks : il est alors gardé, et devient le tien. Si un de tes looks contient un vêtement d'exemple, ce vêtement en est retiré, comme pour toute suppression.
+
+Une garde-robe créée par une version précédente reçoit ces looks au premier lancement de la version 0.5, une seule fois, si leurs vêtements d'exemple sont encore là (test `une_garde_robe_de_l_etape_4_recoit_les_looks_d_exemple`).
+
+### Les limites à connaître
+
+- **Les vêtements d'un look sont fixes** : pour une variante, ouvre-le dans Tenues et enregistre un nouveau look.
+- **La mise à plat est automatique** : on ne déplace pas les pièces à la main. C'est un choix de simplicité : rien à enregistrer, un résultat toujours propre, identique à l'écran et dans l'image.
+- **L'image d'un look est sa mise à plat** : une photo de toi portant la tenue n'est pas prévue.
+- **Le partage passe par un fichier** : Penderie n'envoie rien elle-même (ni e-mail, ni réseau social). C'est voulu.
+- **Les occasions sont fixes** (Bureau, Soirée, Week-end, Sport) : en ajouter une demande une migration, comme la catégorie « Robes » de l'exercice 3.
+
+---
+
+## 8. La structure des dossiers
 
 ```text
 penderie/
@@ -1000,6 +1160,9 @@ penderie/
 │   │   ├── scan.ts                Outils de la numérisation : lire les fichiers déposés, proposer un nom, messages de la webcam
 │   │   ├── scanMemory.svelte.ts   Retient la catégorie et les saisons d'une photo à la suivante
 │   │   ├── composer.svelte.ts     La tenue en cours : emplacements, cadenas, saison, semaine affichée
+│   │   ├── gallery.svelte.ts      Ce que la galerie retient : vue, filtre, moodboard ouvert, look choisi
+│   │   ├── flatlay.ts             Le calcul de la mise à plat d'un look (section 7)
+│   │   ├── lookImage.ts           Le dessin de l'image PNG d'un look, dans un canvas (section 7)
 │   │   ├── days.ts                Petits calculs sur les jours : lundi de la semaine, mois suivant…
 │   │   ├── navigation.ts          La liste des écrans du menu
 │   │   ├── theme.ts               Thème clair / sombre
@@ -1032,6 +1195,15 @@ penderie/
 │   │   │   ├── OutfitThumbs.svelte    Une tenue en petites vignettes (semaine, planning)
 │   │   │   └── PieceImage.svelte      La photo d'une pièce (ou sa couleur si la photo manque)
 │   │   ├── PlanningScreen.svelte  L'écran Planning : le calendrier du mois et le détail du jour
+│   │   ├── GalleryScreen.svelte   L'écran Galerie : looks, filtres, moodboards, export d'une image
+│   │   ├── gallery/               Ses morceaux :
+│   │   │   ├── Flatlay.svelte         La mise à plat d'un look (les pièces posées sur la planche)
+│   │   │   ├── LookCard.svelte        La carte d'un look : mise à plat, nom, cœur, « Porté 2 fois »
+│   │   │   ├── LookDetail.svelte      Le panneau de droite : le look choisi, ses pièces, ses boutons
+│   │   │   ├── LookDialog.svelte      La fenêtre « Ajouter à la galerie » / « Modifier le look »
+│   │   │   ├── MoodboardCard.svelte   La carte d'un moodboard : ses looks en éventail
+│   │   │   ├── MoodboardNameDialog.svelte   Créer ou renommer un moodboard
+│   │   │   └── MoodboardLooksDialog.svelte  « Choisir les looks » d'un moodboard
 │   │   ├── ComingSoon.svelte      « Bientôt » : la place des écrans des étapes suivantes
 │   │   └── StartupError.svelte    L'écran affiché si les données n'ont pas pu être ouvertes
 │   ├── styles/
@@ -1048,8 +1220,10 @@ penderie/
 │   ├── icons/                     Icône de l'application (app-icon.svg = la source)
 │   ├── migrations/                La structure de la base de données (scripts SQL numérotés)
 │   │   ├── 001_garde_robe.sql     Création des tables de la garde-robe (étape 2)
-│   │   └── 002_tenues.sql         Les tenues et le planning (étape 4)
-│   ├── samples/                   Les images des vêtements d'exemple (PNG) et leurs dessins (sources/)
+│   │   ├── 002_tenues.sql         Les tenues et le planning (étape 4)
+│   │   └── 003_galerie.sql        Les looks, les occasions et les moodboards (étape 5)
+│   ├── samples/                   Les images des vêtements d'exemple (PNG), leurs dessins (sources/)
+│   │                              et LISEZMOI.md (d'où elles viennent, comment elles sont faites)
 │   ├── models/                    Le modèle de détourage, intégré à l'exécutable
 │   │   ├── u2netp.onnx            Le modèle (4,6 Mo)
 │   │   ├── LICENCE-u2netp-Apache-2.0.txt  Sa licence
@@ -1062,12 +1236,16 @@ penderie/
 │   │   ├── data_dir.rs            L'emplacement du dossier des données
 │   │   ├── db.rs                  Ouverture de la base et migrations (+ tests)
 │   │   ├── garments.rs            Les fiches : lire, chercher, modifier, supprimer (+ tests)
-│   │   ├── samples.rs             Les vêtements d'exemple (+ tests)
+│   │   ├── samples.rs             Les vêtements, looks et moodboard d'exemple (+ tests)
 │   │   ├── outfits.rs             Les tenues et le planning : prévue, portée, compteurs, rangement (+ tests)
+│   │   ├── looks.rs               Les looks de la galerie : enregistrer, modifier, retirer, fusionner (+ tests)
+│   │   ├── moodboards.rs          Les moodboards : créer, renommer, choisir leurs looks (+ tests)
+│   │   ├── export.rs              L'export d'une image : photos en octets, vérification, écriture (+ tests)
+│   │   ├── file_dialog.rs         La fenêtre « Enregistrer sous » du système
 │   │   ├── suggestions.rs         « Surprends-moi » et les suggestions (+ tests)
 │   │   ├── random.rs              Le générateur de hasard de « Surprends-moi » (+ tests)
 │   │   ├── dates.rs               Les jours « AAAA-MM-JJ » : aujourd'hui, vérifier une date (+ tests)
-│   │   ├── reference_data.rs      Catégories et saisons
+│   │   ├── reference_data.rs      Catégories, saisons et occasions
 │   │   ├── colors.rs              La palette de 20 couleurs nommées (+ tests)
 │   │   ├── scan/                  La numérisation (section 5)
 │   │   │   ├── mod.rs             Les brouillons en mémoire, le recadrage, l'enregistrement (+ tests)
@@ -1099,7 +1277,7 @@ Tes **données** (la base et les photos) ne sont **pas** dans le dossier du proj
 
 ---
 
-## 8. La compilation
+## 9. La compilation
 
 ### Du code source à l'exécutable
 
@@ -1184,7 +1362,7 @@ fn porter_une_tenue_met_a_jour_les_compteurs() {
 
 Les tests de la base travaillent sur une **base temporaire, en mémoire** (`open_in_memory`), qui disparaît à la fin du test : ils ne touchent jamais à tes vraies données.
 
-Il y a **71 tests** à l'étape 4 (48 à l'étape 3, 23 à l'étape 2). Leurs noms sont des phrases en français, pour être lisibles dans le résultat :
+Il y a **93 tests** à l'étape 5 (71 à l'étape 4, 48 à l'étape 3, 23 à l'étape 2). Leurs noms sont des phrases en français, pour être lisibles dans le résultat :
 
 ```text
 test colors::tests::la_palette_est_valide ... ok
@@ -1194,8 +1372,14 @@ test dates::tests::reconnait_les_vraies_dates ... ok
 test db::tests::refuse_une_base_venue_du_futur ... ok
 test db::tests::rouvrir_la_base_ne_rejoue_pas_les_migrations ... ok
 test db::tests::une_ancienne_base_est_mise_a_jour_sans_perte ... ok
+test db::tests::une_base_de_l_etape_4_recoit_la_galerie ... ok
 test db::tests::une_base_neuve_recoit_toutes_les_migrations ... ok
 test db::tests::une_tenue_n_a_qu_un_vetement_par_emplacement ... ok
+test export::tests::ajoute_l_extension_png ... ok
+test export::tests::ecrit_l_image_en_entier ... ok
+test export::tests::envoie_seulement_les_photos_du_dossier ... ok
+test export::tests::propose_un_nom_de_fichier ... ok
+test export::tests::reconnait_une_image_png ... ok
 test garments::tests::compte_les_jours_portes ... ok
 test garments::tests::creer_puis_relire_une_fiche ... ok
 test garments::tests::la_recherche_ignore_accents_et_majuscules ... ok
@@ -1203,6 +1387,18 @@ test garments::tests::modifier_une_fiche ... ok
 test garments::tests::ne_supprime_jamais_hors_du_dossier_photos ... ok
 test garments::tests::refuse_une_fiche_incomplete ... ok
 test garments::tests::supprimer_efface_aussi_historique_et_photo ... ok
+test looks::tests::deux_looks_devenus_identiques_fusionnent ... ok
+test looks::tests::enregistrer_un_look_une_seule_fois ... ok
+test looks::tests::lit_la_taille_des_photos ... ok
+test looks::tests::modifier_un_look ... ok
+test looks::tests::porte_n_fois_d_apres_le_planning ... ok
+test looks::tests::refuse_les_looks_invalides ... ok
+test looks::tests::retirer_un_look_garde_le_planning ... ok
+test looks::tests::supprimer_un_vetement_le_retire_du_look ... ok
+test looks::tests::un_look_garde_sa_tenue_hors_du_planning ... ok
+test looks::tests::un_look_rejoint_la_tenue_gardee ... ok
+test moodboards::tests::choisir_les_looks_d_un_moodboard ... ok
+test moodboards::tests::creer_renommer_et_supprimer ... ok
 test network_guard::tests::accepte_les_adresses_de_l_application ... ok
 test network_guard::tests::refuse_internet ... ok
 test network_guard::tests::serveur_de_dev_seulement_sur_le_port_1420 ... ok
@@ -1220,8 +1416,12 @@ test random::tests::les_tirages_couvrent_toutes_les_valeurs ... ok
 test random::tests::meme_graine_meme_suite ... ok
 test samples::tests::charge_les_exemples_une_seule_fois ... ok
 test samples::tests::les_compteurs_des_exemples_sont_justes ... ok
+test samples::tests::les_images_d_exemple_sont_remplacees_une_fois ... ok
+test samples::tests::les_looks_d_exemple ... ok
 test samples::tests::premier_lancement_une_seule_fois ... ok
 test samples::tests::retirer_les_exemples_ne_touche_pas_aux_vrais_vetements ... ok
+test samples::tests::retirer_les_exemples_retire_leurs_looks ... ok
+test samples::tests::une_garde_robe_de_l_etape_4_recoit_les_looks_d_exemple ... ok
 test scan::color::tests::convertit_en_lab_et_retour ... ok
 test scan::color::tests::fonctionne_meme_sans_masque_utile ... ok
 test scan::color::tests::ignore_le_fond_et_les_petits_details ... ok
@@ -1259,7 +1459,7 @@ test text::tests::fabrique_des_noms_de_fichiers_sages ... ok
 test text::tests::laisse_le_reste_intact ... ok
 test text::tests::retire_accents_et_majuscules ... ok
 
-test result: ok. 71 passed; 0 failed
+test result: ok. 93 passed; 0 failed
 ```
 
 (Dans ton Terminal, l'ordre peut changer d'une fois à l'autre : les tests tournent en même temps.)
@@ -1268,9 +1468,11 @@ Un test un peu spécial, `detoure_un_objet_sombre_sur_fond_clair` (dans `src-tau
 
 Les tests de « Surprends-moi » (dans `src-tauri/src/suggestions.rs`) choisissent leur **graine** (section 6) : le « hasard » y est le même à chaque lancement, donc le résultat aussi. `surprends_moi_respecte_la_saison` essaie ainsi 200 graines, et vérifie qu'aucune ne glisse dans une tenue d'été un vêtement qui ne se porte pas l'été (le manteau, le pull, les bottines…).
 
+Les tests de l'export (dans `src-tauri/src/export.rs`) écrivent de vrais fichiers, dans un dossier temporaire qu'ils effacent ensuite. `ecrit_l_image_en_entier` vérifie qu'aucun fichier temporaire ne traîne après l'écriture, et qu'un dossier disparu donne un message clair. `envoie_seulement_les_photos_du_dossier` vérifie qu'une fiche trafiquée (« ../penderie.db » à la place du nom d'une photo) ne permet pas de lire un autre fichier que les photos.
+
 ### Bon à savoir
 
-- **La première compilation est longue** (une dizaine de minutes depuis l'étape 3) : Cargo compile environ 450 bibliothèques, dont **tract**, le moteur du détourage, qui est grosse. Les suivantes ne recompilent que ce qui a changé (une demi-minute environ).
+- **La première compilation est longue** (une dizaine de minutes depuis l'étape 3) : Cargo compile environ 460 bibliothèques, dont **tract**, le moteur du détourage, qui est grosse. Les suivantes ne recompilent que ce qui a changé (une demi-minute environ).
 - Le dossier `src-tauri/target/` peut peser **plusieurs Go**. Pour le vider : `cargo clean` dans `src-tauri` (il sera recréé à la prochaine compilation).
 - **Debug ou release ?** En mode développement, Rust compile vite mais produit un programme plus lent (« debug »). La version finale est compilée avec toutes les optimisations (« release ») : plus long à fabriquer, plus rapide à l'usage.
 
@@ -1291,7 +1493,7 @@ Les bibliothèques ne sont compilées qu'une fois : les optimiser ne ralentit qu
 
 ---
 
-## 9. La sécurité
+## 10. La sécurité
 
 Les quatre verrous anti-internet sont décrits dans la section 3. Le reste de cette section sera complété aux étapes 7 et 8 : **signature de code**, **SmartScreen** (Windows), **Gatekeeper** (macOS), **faux positifs des antivirus**, et pourquoi le script d'installation ne demande **jamais** les droits administrateur.
 
@@ -1319,13 +1521,24 @@ Les quatre verrous anti-internet sont décrits dans la section 3. Le reste de ce
 - **Une confirmation avant de toucher aux compteurs** : retirer du planning une tenue portée demande ton accord.
 - **Le générateur de hasard ne sert qu'à choisir des vêtements** : il n'est pas fait pour des secrets, et Penderie n'en a pas.
 
+### Ce que l'étape 5 ajoute
+
+- **Aucune permission en plus pour la page** : la fenêtre « Enregistrer sous » est ouverte par Rust (bibliothèque **rfd**), pas par l'interface. `capabilities/default.json` n'accorde toujours que `core:default` : la page n'a ni module « fichiers », ni module « boîtes de dialogue ». Elle n'apprend jamais un chemin du disque : elle reçoit seulement le nom du fichier écrit, pour le message.
+- **Penderie n'écrit qu'à l'endroit que tu as choisi**, et rien d'autre : pas de copie cachée, pas de dossier « exports » créé dans ton dos.
+- **Rust vérifie l'image avant de l'écrire** : elle doit commencer par la **signature** d'un PNG (les 8 octets par lesquels commence tout fichier PNG) et peser 40 Mo au plus. Un message envoyé par une page détournée ne pourrait donc pas écrire n'importe quel fichier.
+- **Seules les photos du dossier `data/photos/`** peuvent être envoyées à la page pour dessiner une image (test `envoie_seulement_les_photos_du_dossier`).
+- **La CSP n'a pas changé** : les adresses `blob:` y étaient déjà permises, pour les images seulement.
+- **Pas de partage direct** : pas de bouton « Envoyer par e-mail » ni « Publier », qui demanderaient le réseau. Tu partages le fichier toi-même, avec l'application de ton choix.
+- **Rien de caché dans l'image** : seulement des pixels, sans date, sans nom d'ordinateur, sans position. Le fichier ne contient que les blocs ordinaires d'un PNG (vérifié sur une image exportée).
+- **« Ouvrir le dossier »**, après un export, demande au gestionnaire de fichiers du système (l'Explorateur sous Windows, le Finder sous macOS) d'ouvrir le dossier de l'image : le même mécanisme que « Ouvrir le dossier des données », depuis l'étape 2.
+
 ### La marque internet
 
 Une notion utile dès maintenant : la **« marque internet »**. Quand tu télécharges un fichier, Windows (et macOS) lui colle une **étiquette invisible** qui dit « ce fichier vient d'internet ». Grâce à elle, le système se méfie davantage : il affiche un avertissement avant d'ouvrir le fichier, ou bloque les scripts. C'est pour cela que le script de vérification se lance par « Exécuter avec PowerShell », qui autorise ce script précis pour cette fois.
 
 ---
 
-## 10. Les scripts
+## 11. Les scripts
 
 Un **script** est un fichier texte qui contient une suite de commandes, exécutées l'une après l'autre. Les scripts d'installation et de désinstallation de Penderie arriveront à l'étape 7, avec une explication ligne par ligne.
 
@@ -1347,7 +1560,7 @@ Le fichier est enregistré en **UTF-8 avec BOM** : une petite marque invisible a
 
 ---
 
-## 11. Git et GitHub
+## 12. Git et GitHub
 
 ### Git : la machine à remonter le temps du projet
 
@@ -1373,7 +1586,8 @@ gitGraph
     commit id: "Étape 2 : base de données"
     commit id: "Étape 3 : numérisation"
     commit id: "Étape 4 : tenues et planning"
-    commit id: "Étape 5 (à venir)" type: HIGHLIGHT
+    commit id: "Étape 5 : galerie et export"
+    commit id: "Étape 6 (à venir)" type: HIGHLIGHT
 ```
 
 ### Commandes utiles (dans le dossier du projet)
@@ -1392,7 +1606,7 @@ gitGraph
 
 ---
 
-## 12. « Comment je modifie X ? »
+## 13. « Comment je modifie X ? »
 
 Avant chaque exercice : lance l'application avec `npm run tauri dev` et garde-la ouverte. Pour annuler un exercice : `git restore <nom du fichier>`.
 
@@ -1422,11 +1636,11 @@ Avant chaque exercice : lance l'application avec `npm run tauri dev` et garde-la
 ### Exercice 3 : ajouter une catégorie « Robes » (base de données, SQL)
 
 - **But :** faire évoluer la base de données **sans rien perdre**, avec une migration (section 4).
-- **Fichiers :** un nouveau fichier `src-tauri/migrations/003_robes.sql`, et `src-tauri/src/db.rs`.
-- **À faire :** crée le fichier `src-tauri/migrations/003_robes.sql` avec ce contenu (les migrations n° 1 et n° 2 existent déjà : la tienne sera la n° 3) :
+- **Fichiers :** un nouveau fichier `src-tauri/migrations/004_robes.sql`, et `src-tauri/src/db.rs`.
+- **À faire :** crée le fichier `src-tauri/migrations/004_robes.sql` avec ce contenu (les migrations n° 1 à n° 3 existent déjà : la tienne sera la n° 4) :
 
 ```sql
--- Migration 3 : ajoute la catégorie « Robes ».
+-- Migration 4 : ajoute la catégorie « Robes ».
 INSERT INTO categories (code, label, label_plural, sort_order)
 VALUES ('dress', 'Robe', 'Robes', 6);
 ```
@@ -1437,7 +1651,8 @@ Puis, dans `src-tauri/src/db.rs`, ajoute ce fichier à la liste `MIGRATIONS`, qu
 const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/001_garde_robe.sql"),
     include_str!("../migrations/002_tenues.sql"),
-    include_str!("../migrations/003_robes.sql"),
+    include_str!("../migrations/003_galerie.sql"),
+    include_str!("../migrations/004_robes.sql"),
 ];
 ```
 
@@ -1446,17 +1661,17 @@ const MIGRATIONS: &[&str] = &[
 - **Remarque :** si tu lances `cargo test`, le test `une_base_neuve_recoit_toutes_les_migrations` échoue, car il vérifie qu'il y a 5 catégories. Ici, le changement est voulu : il faudrait donc mettre le test à jour (6 au lieu de 5).
 - **Et dans l'écran Tenues ?** Une robe y est rangée avec les accessoires : Penderie ne connaît que 4 emplacements principaux (`MAIN_SLOTS`, dans `src/lib/composer.svelte.ts` et `src-tauri/src/outfits.rs`). Lui donner sa vraie place (une robe remplace le haut et le bas) demanderait de modifier ces deux fichiers : un bon exercice pour plus tard.
 
-**Pour annuler** (application fermée) : supprime le fichier `003_robes.sql`, tape `git restore src-tauri/src/db.rs`, puis supprime le dossier `data` **de développement** : `%LOCALAPPDATA%\Penderie-dev\data` sous Windows, `~/Library/Application Support/Penderie-dev/data` sous macOS. Il ne contient que des données d'essai, et sera recréé avec les exemples au lancement suivant. Pourquoi ce dernier geste ? Ta base d'essai a déjà reçu la migration n° 3. Sans lui, Penderie y verrait une base « plus récente » qu'elle et refuserait d'y toucher : c'est la protection décrite à la section 4.
+**Pour annuler** (application fermée) : supprime le fichier `004_robes.sql`, tape `git restore src-tauri/src/db.rs`, puis supprime le dossier `data` **de développement** : `%LOCALAPPDATA%\Penderie-dev\data` sous Windows, `~/Library/Application Support/Penderie-dev/data` sous macOS. Il ne contient que des données d'essai, et sera recréé avec les exemples au lancement suivant. Pourquoi ce dernier geste ? Ta base d'essai a déjà reçu la migration n° 4. Sans lui, Penderie y verrait une base « plus récente » qu'elle et refuserait d'y toucher : c'est la protection décrite à la section 4.
 
 ### Exercice 4 : ajouter la taille à la fiche (toute la chaîne)
 
 - **But :** suivre le trajet complet d'une information : base de données → Rust → pont → TypeScript → écran.
 - **Durée :** compte une heure. Fais d'abord les exercices 2 et 3, et annule l'exercice 3 avant de commencer.
 
-**1. La base.** Crée `src-tauri/migrations/003_taille.sql` et ajoute-le à la fin de la liste `MIGRATIONS` de `db.rs`, comme à l'exercice 3 :
+**1. La base.** Crée `src-tauri/migrations/004_taille.sql` et ajoute-le à la fin de la liste `MIGRATIONS` de `db.rs`, comme à l'exercice 3 :
 
 ```sql
--- Migration 3 : la taille du vêtement (facultative), par exemple « M » ou « 42 ».
+-- Migration 4 : la taille du vêtement (facultative), par exemple « M » ou « 42 ».
 ALTER TABLE garments ADD COLUMN size TEXT;
 ```
 
@@ -1485,7 +1700,7 @@ Et dans `CleanInput`, sous `brand: Option<String>,`, ajoute `size: Option<String
 - Dans la fonction `insert` : ajoute `, size` à la fin de la liste des colonnes (après `is_sample`), `, ?8` à la fin de `VALUES (…)`, et `clean.size` à la fin de `params![…]` (après `is_sample`, avec une virgule).
 - Dans la fonction `update` : remplace `updated_at = datetime(…)` par `size = ?7, updated_at = datetime(…)`, et ajoute `clean.size` à la fin de `params![…]` (après `id`).
 
-**6. Suivre le compilateur.** Lance l'application : Rust signale (en rouge) chaque endroit où une `GarmentInput` est fabriquée sans taille, avec le message `` missing field `size` ``. Il y en a un dans `samples.rs`, et plusieurs dans les tests (`garments.rs`, `outfits.rs`, `samples.rs`, `scan/mod.rs`), que `cargo test` signalera. À chacun, ajoute `size: None,` sous la ligne `brand: …` (`None` = « pas de taille »). Dans `suggestions.rs`, les tests fabriquent directement des fiches `Garment` : ajoute-leur aussi `size: None,`.
+**6. Suivre le compilateur.** Lance l'application : Rust signale (en rouge) chaque endroit où une `GarmentInput` est fabriquée sans taille, avec le message `` missing field `size` ``. Il y en a un dans `samples.rs`, et plusieurs dans les tests (`garments.rs`, `outfits.rs`, `samples.rs`, `scan/mod.rs`, `looks.rs`, `moodboards.rs`, `export.rs`), que `cargo test` signalera. À chacun, ajoute `size: None,` sous la ligne `brand: …` (`None` = « pas de taille »). Dans `suggestions.rs`, les tests fabriquent directement des fiches `Garment` : ajoute-leur aussi `size: None,`.
 
 **7. TypeScript** (`src/lib/api.ts`). Sous `brand: string | null;`, qui apparaît deux fois (dans `Garment` et dans `GarmentInput`), ajoute `size: string | null;`. Lance `npm run check` : il signale le formulaire, qui n'envoie pas encore la taille.
 
@@ -1521,10 +1736,10 @@ size: size.trim() || null,
 - **Ce que tu apprends :** une information traverse quatre couches (base, Rust, pont, interface). Le compilateur Rust et `npm run check` signalent beaucoup d'oublis, mais pas tous : une colonne oubliée dans une requête SQL ne se voit qu'à l'usage. C'est pour cela qu'on écrit des tests.
 - **Pour aller plus loin :** dans `validate`, refuse une taille de plus de 10 caractères, sur le modèle de la marque.
 
-**Pour annuler** (application fermée) : supprime `003_taille.sql`, puis tape :
+**Pour annuler** (application fermée) : supprime `004_taille.sql`, puis tape :
 
 ```bash
-git restore src-tauri/src/db.rs src-tauri/src/garments.rs src-tauri/src/samples.rs src-tauri/src/outfits.rs src-tauri/src/suggestions.rs src-tauri/src/scan/mod.rs src/lib/api.ts src/screens/wardrobe/GarmentForm.svelte src/screens/wardrobe/GarmentDetail.svelte
+git restore src-tauri/src/db.rs src-tauri/src/garments.rs src-tauri/src/samples.rs src-tauri/src/outfits.rs src-tauri/src/suggestions.rs src-tauri/src/scan/mod.rs src-tauri/src/looks.rs src-tauri/src/moodboards.rs src-tauri/src/export.rs src/lib/api.ts src/screens/wardrobe/GarmentForm.svelte src/screens/wardrobe/GarmentDetail.svelte
 ```
 
 Supprime enfin le dossier `data` de développement, comme à l'exercice 3.
@@ -1559,13 +1774,38 @@ Elle se lit : « s'il n'y a aucun vêtement possible, **ou** si c'est l'emplacem
 
 **Pour annuler** : `git restore src-tauri/src/suggestions.rs`.
 
-### Exercice 7
+### Exercice 7 : changer le fond de l'image exportée (interface, une constante)
+
+- **But :** voir comment l'image d'un look est dessinée, et la personnaliser.
+- **Fichier :** `src/lib/lookImage.ts`.
+- **À faire :** en haut du fichier, la constante `COLORS` donne les couleurs de l'image :
+
+```ts
+const COLORS = {
+  background: "#F4F2EE",
+  board: "#FFFFFF",
+  border: "#DDD8CF",
+  text: "#1C1B19",
+  muted: "#6B675F",
+  accent: "#2F5D50",
+};
+```
+
+`background` est le fond de l'image, `board` la planche sur laquelle les pièces sont posées, `border` le contour de la planche. `accent` colore les occasions, `text` le nom du look et `muted` la liste des pièces. Remplace `"#F4F2EE"` par `"#E8B04B"` (le jaune du bouton « Numériser »), enregistre, puis exporte un look depuis la Galerie.
+
+- **Ce que tu dois voir :** l'image enregistrée a maintenant un cadre jaune autour de la planche blanche. La galerie, à l'écran, n'a pas changé : ces couleurs ne servent qu'à l'image.
+- **Ce que tu apprends :** l'image est **dessinée par du code**, élément par élément, dans un canvas (section 7). Des constantes bien nommées permettent de changer son apparence sans toucher au dessin lui-même.
+- **Pour aller plus loin :** `WIDTH` (1200) est la largeur de l'image, en pixels. Passe-la à 2400 : l'image est deux fois plus grande, mais le texte paraît deux fois plus petit, car la taille des polices est écrite en pixels (`LABEL_FONT`, `TITLE_FONT`, `TEXT_FONT`). Pour garder les proportions, il faudrait les doubler aussi.
+
+**Pour annuler** : `git restore src/lib/lookImage.ts`.
+
+### Exercice 8
 
 *À venir à l'étape 6 :* changer le nombre de sauvegardes conservées.
 
 ---
 
-## 13. Glossaire
+## 14. Glossaire
 
 | Terme | Définition simple |
 |---|---|
@@ -1573,11 +1813,12 @@ Elle se lit : « s'il n'y a aucun vêtement possible, **ou** si c'est l'emplacem
 | **Application de bureau** | Un programme qui s'ouvre dans sa propre fenêtre sur l'ordinateur (par opposition à un site web) |
 | **Asynchrone (`async`)** | Se dit d'une fonction qui peut attendre (le disque, la base) sans bloquer le reste du programme |
 | **Base de données** | Un ensemble d'informations rangées en tables, qu'on peut interroger rapidement. Dans Penderie : le fichier `penderie.db` |
+| **Blob** | Un paquet d'octets gardé en mémoire par la page (une photo, une image). Son adresse `blob:…` appartient à la page elle-même (section 7) |
 | **Brouillon (numérisation)** | Une photo déjà analysée, gardée en mémoire par Rust en attendant « Enregistrer ». Rien n'est écrit sur le disque avant |
 | **Build Tools (C++)** | Outils de Microsoft nécessaires pour fabriquer un `.exe` sous Windows (dont l'éditeur de liens) |
 | **Cadenas (emplacement gardé)** | Le bouton qui « garde » un emplacement de la tenue : « Surprends-moi » n'y touche pas |
 | **Canal alpha** | La quatrième valeur d'un pixel, après le rouge, le vert et le bleu : son opacité (0 = transparent, 255 = opaque) |
-| **Canvas** | Une zone de la page où le code dessine pixel par pixel. L'éditeur de contour en utilise un |
+| **Canvas** | Une zone de la page où le code dessine pixel par pixel. L'éditeur de contour en utilise un, et l'image d'un look y est dessinée avant d'être enregistrée (section 7) |
 | **Capability (permission)** | Dans Tauri, un droit précis accordé à l'interface. Sans permission, l'interface ne peut rien demander au système |
 | **Cargo** | Le gestionnaire de projets de Rust : il télécharge les bibliothèques, compile, lance les tests |
 | **CDN** | Un serveur sur internet qui distribue des fichiers (polices, scripts). Penderie n'en utilise **aucun** |
@@ -1602,13 +1843,17 @@ Elle se lit : « s'il n'y a aucun vêtement possible, **ou** si c'est l'emplacem
 | **État partagé** | Une valeur surveillée (`$state`) rangée dans un fichier `.svelte.ts`, que plusieurs écrans utilisent : la tenue en cours, par exemple (`composer.svelte.ts`) |
 | **Exécutable** | Un fichier qui contient un programme prêt à lancer (`.exe` sous Windows) |
 | **EXIF** | Les informations cachées dans une photo : date, modèle de l'appareil, sens de la photo, parfois position GPS. Penderie lit le sens et ne recopie rien |
+| **Export** | Fabriquer un fichier à partir de tes données (ici, l'image PNG d'un look) pour l'emporter ou le partager. Penderie n'envoie jamais rien elle-même : c'est toi qui envoies le fichier |
+| **Favori** | Un look marqué d'un cœur. Le filtre « Favoris » de la galerie ne montre que ceux-là |
 | **Fenêtre modale** | Une fenêtre qui s'ouvre par-dessus l'écran et qu'il faut fermer pour continuer (par exemple « Modifier la fiche ») |
+| **Fichier temporaire** | Un fichier écrit à côté du vrai, puis renommé d'un coup quand tout est écrit : jamais de fichier à moitié écrit, même si le disque est plein |
 | **Framework** | Une boîte à outils qui impose une façon d'organiser le code (Svelte en est un) |
 | **getUserMedia** | La fonction standard des navigateurs (et des WebViews) pour utiliser une caméra, avec autorisation |
 | **Graine** | Le nombre de départ d'un générateur pseudo-aléatoire. Même graine, même suite de nombres : pratique pour les tests |
 | **HEIC** | Le format de photo des iPhone. Penderie ne sait pas le lire (section 5) : régler l'iPhone sur « Le plus compatible » |
 | **HTML** | Le langage qui décrit la structure d'une page : titres, textes, boutons |
 | **IA (intelligence artificielle)** | Ici : un programme qui a appris à partir d'exemples, au lieu de suivre des règles écrites à la main |
+| **Idée (look)** | Un look jamais porté : imaginé, pas encore essayé. Le filtre « Idées » de la galerie les rassemble |
 | **Index (base de données)** | Un sommaire qui permet à la base de retrouver vite certaines lignes, comme l'index d'un livre. Un index *unique* interdit en plus deux lignes identiques ; *partiel*, il ne concerne que certaines lignes (`WHERE …`) |
 | **Inférence** | Faire tourner un modèle d'IA déjà entraîné pour obtenir une réponse. *Locale* : sur ton ordinateur, sans internet |
 | **Injection SQL** | Une attaque où un texte tapé est pris pour un ordre SQL. Évitée par les requêtes paramétrées |
@@ -1619,17 +1864,22 @@ Elle se lit : « s'il n'y a aucun vêtement possible, **ou** si c'est l'emplacem
 | **k-moyennes (k-means)** | Une méthode qui range des valeurs (ici des couleurs) en *k* groupes de valeurs voisines |
 | **Lab** | Un espace de couleurs construit pour imiter la vision humaine : `L` = clarté, `a` = du vert au rouge, `b` = du bleu au jaune |
 | **Licence** | Le texte qui dit ce qu'on a le droit de faire avec un logiciel, une police ou un modèle |
+| **Look** | Une tenue que tu as enregistrée dans la galerie, avec un nom, des occasions et peut-être un cœur (table `looks`, section 7) |
 | **Markdown** | Un format de texte simple avec mise en forme (`#` titre, `**gras**`) ; ce document en est un |
 | **Marque internet** | Étiquette invisible posée par le système sur les fichiers téléchargés (*Mark of the Web* sous Windows, *quarantine* sous macOS) |
 | **Masque** | Une image en niveaux de gris qui dit, pour chaque pixel, s'il appartient au vêtement (blanc) ou au fond (noir) |
 | **Migration** | Un script SQL numéroté qui fait évoluer la structure de la base. Chacun n'est appliqué qu'une seule fois |
+| **Mise à plat (flat lay)** | La présentation d'un look comme sur une photo prise d'en haut : les pièces posées côte à côte sur une planche. Calculée par `src/lib/flatlay.ts` |
 | **Modèle (d'IA)** | Un fichier qui contient une très grande formule mathématique et ses poids, réglés pendant l'entraînement. Celui de Penderie : u2netp |
+| **Moodboard** | Une planche d'inspiration : ici, un groupe de looks autour d'un thème (« Automne 2026 ») |
 | **Mutex (verrou)** | En Rust, un verrou qui garantit qu'une seule tâche à la fois utilise une ressource (ici, la connexion à la base) |
 | **Node.js** | Un programme qui exécute du JavaScript en dehors d'un navigateur ; il fait tourner Vite |
 | **npm** | Le gestionnaire de paquets de Node.js : il télécharge les bibliothèques JavaScript |
+| **Occasion** | Ce pour quoi un look est fait : Bureau, Soirée, Week-end, Sport. Un look peut en avoir plusieurs, ou aucune |
 | **OFL** | *SIL Open Font License* : licence libre des polices Inter et Space Grotesk (usage et redistribution gratuits) |
 | **ONNX** | Un format de fichier standard pour les modèles d'IA, lisible par différents moteurs (comme le PDF pour les documents) |
 | **Option / Result** | En Rust, `Option` = « une valeur, ou rien » ; `Result` = « un résultat, ou une erreur » |
+| **Origine (web)** | D'où vient une page ou une image, pour le navigateur (le début de son adresse). Une page n'a pas le droit de recopier les images d'une autre origine : c'est pourquoi les photos d'un look sont envoyées en octets (section 7) |
 | **Planning** | Les tenues placées sur des jours, prévues ou portées (table `outfit_days`) |
 | **PNG** | Un format d'image qui peut contenir des zones transparentes |
 | **Poids (d'un modèle)** | Les nombres réglés pendant l'entraînement d'un modèle d'IA. u2netp en a 1,1 million |
@@ -1642,11 +1892,13 @@ Elle se lit : « s'il n'y a aucun vêtement possible, **ou** si c'est l'emplacem
 | **Release / debug** | Deux façons de compiler : *debug* (rapide à fabriquer, pour tester) et *release* (optimisée, pour livrer) |
 | **Requête (SQL)** | Une phrase en SQL qui demande quelque chose à la base : lire, ajouter, modifier ou supprimer des lignes |
 | **Requête paramétrée** | Une requête avec des cases à remplir (`?1`, `?2`…) dans lesquelles la base place elle-même les valeurs |
+| **rfd** | *Rusty File Dialog* : la bibliothèque Rust qui ouvre la fenêtre « Enregistrer sous » du système |
 | **Rune (Svelte)** | Un mot spécial de Svelte 5 qui commence par `$` : `$state`, `$derived`, `$props`, `$effect` |
 | **Rust** | Le langage du cœur de l'application : compilé, rapide et très strict |
 | **rustup** | L'installateur et le gestionnaire de versions de Rust |
 | **Script** | Un fichier texte contenant une suite de commandes à exécuter |
 | **SDK** | *Software Development Kit* : un ensemble d'outils et de bibliothèques pour programmer sur un système |
+| **Signature (d'un fichier)** | Les premiers octets d'un fichier, qui disent son format quel que soit son nom : un PNG commence toujours par les mêmes 8 octets |
 | **SIMD** | Des instructions du processeur qui font plusieurs calculs identiques d'un coup (8 ou 16 multiplications à la fois) |
 | **Snippet (Svelte)** | Un morceau de HTML nommé qu'un composant transmet à un autre (par exemple, les boutons en bas d'une fenêtre) |
 | **SQL** | Le langage pour créer et interroger une base de données (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) |
@@ -1655,7 +1907,7 @@ Elle se lit : « s'il n'y a aucun vêtement possible, **ou** si c'est l'emplacem
 | **Svelte** | Le framework de l'interface : il permet d'écrire HTML, CSS et TypeScript dans un même fichier `.svelte` |
 | **Table** | Un tableau de la base de données : des colonnes fixes, une ligne par élément |
 | **Tauri** | La boîte à outils qui assemble l'interface web et le cœur Rust en application de bureau |
-| **Tenue** | Un ensemble de vêtements portés ensemble. Une même combinaison n'est enregistrée qu'une fois, même portée plusieurs jours |
+| **Tenue** | Un ensemble de vêtements portés ensemble. Une même combinaison n'est enregistrée qu'une fois, même portée plusieurs jours. Enregistrée dans la galerie, elle devient un look |
 | **Test automatique** | Un petit programme qui vérifie qu'un morceau de code fait ce qu'on attend |
 | **Toast** | Un petit message temporaire en bas de l'écran (« Fiche enregistrée »), qui disparaît tout seul |
 | **TOML** | Un format de fichier de réglages (utilisé par `Cargo.toml`) |
@@ -1697,12 +1949,18 @@ Elle se lit : « s'il n'y a aucun vêtement possible, **ou** si c'est l'emplacem
 | **tract** pour exécuter le modèle (bibliothèque en pur Rust) | Compilé dans l'exécutable : aucune bibliothèque à livrer à côté, rien de téléchargé, binaire universel Mac sans difficulté | ONNX Runtime : plus rapide sur les gros modèles, mais un fichier `.dll` / `.dylib` à livrer, téléchargé pendant la compilation |
 | **Couleur par k-moyennes et vote, dans l'espace Lab** | Simple, rapide (une fraction de seconde), sans IA, toujours le même résultat pour la même photo | La moyenne de tous les pixels : faussée par les ombres et les détails ; un modèle d'IA des couleurs : lourd pour peu de gain |
 | **Photos enregistrées en PNG transparent, 1 024 pixels au plus** | Transparence conservée, qualité suffisante pour l'écran, dossier des données léger | JPEG : pas de transparence ; la photo en pleine taille : 10 à 30 fois plus lourde |
-| **Bibliothèques optimisées même en mode développement** (`Cargo.toml`) | Le détourage reste rapide pendant les essais ; seule la première compilation est plus longue | Tout compiler sans optimisation : détourage et enregistrement beaucoup plus lents (section 8) |
+| **Bibliothèques optimisées même en mode développement** (`Cargo.toml`) | Le détourage reste rapide pendant les essais ; seule la première compilation est plus longue | Tout compiler sans optimisation : détourage et enregistrement beaucoup plus lents (section 9) |
 | **Webcam par la WebView** (`getUserMedia`) | Une fonction standard : rien à ajouter, la WebView et le système gèrent les autorisations | Une bibliothèque Rust de caméra : du code différent pour chaque système |
 | **Glisser-déposer géré par la page** (`dragDropEnabled: false` dans `tauri.conf.json`) | La page reçoit le contenu des fichiers, comme dans un navigateur, sans connaître leur chemin | Le glisser-déposer de Tauri : donne les chemins des fichiers, qu'il aurait fallu autoriser à lire |
-| **Une tenue = un ensemble unique de vêtements** | Un look porté trois fois est une seule tenue avec trois jours : la galerie (étape 5) pourra dire « portée 3 fois » | Une nouvelle tenue à chaque fois : des doublons partout |
+| **Une tenue = un ensemble unique de vêtements** | Un look porté trois fois est une seule tenue avec trois jours : la galerie dit « Porté 3 fois » | Une nouvelle tenue à chaque fois : des doublons partout |
 | **La saison du mois** (hémisphère nord, mois entiers), modifiable à la main | Simple, prévisible, et hors ligne | La météo du jour : il faudrait internet |
 | **« Surprends-moi » et suggestions calculés par Rust** | Les mêmes règles partout, vérifiées par des tests (avec des graines fixes) | Un tirage fait dans l'interface : plus difficile à tester |
 | **Un générateur de hasard écrit pour le projet** (SplitMix64, une quinzaine de lignes) | Pas de bibliothèque de plus pour un besoin minuscule ; résultats reproductibles dans les tests | La bibliothèque `rand` : très bien faite, mais beaucoup de code pour choisir un pull |
 | **« Aujourd'hui » demandé à SQLite** (`date('now', 'localtime')`) | La date de l'ordinateur, sans bibliothèque de dates | La bibliothèque `chrono` : une dépendance de plus |
 | **Les jours portés marqués selon leur origine** (colonne `from_outfit`) | Annuler une tenue n'efface jamais un jour noté autrement (historique des exemples, et demain un import) | Effacer le jour pour toutes les pièces : on pourrait perdre un « porté » qui ne venait pas de la tenue |
+| **Un look = une tenue enregistrée** (la table `looks` pointe vers la tenue) | Rien n'est recopié : « Porté N fois » se lit dans le planning, la suppression d'un vêtement se répercute partout, et une même tenue n'est jamais deux fois dans la galerie | Recopier la liste des vêtements dans chaque look : des doublons, et des compteurs à tenir à jour à la main |
+| **« Idées » = les looks jamais portés** | Calculé, donc toujours juste : un look porté quitte « Idées » tout seul | Une case « idée » à cocher : il faudrait penser à la décocher |
+| **Mise à plat calculée** (`src/lib/flatlay.ts`), sans placement à la main | Rien à enregistrer ; un résultat toujours propre, identique à l'écran et dans l'image exportée | Déplacer les pièces à la souris : beaucoup de code, et des positions à garder dans la base |
+| **Image dessinée par l'interface (canvas), écrite par Rust** | Le navigateur sait déjà dessiner, écrire avec nos polices et faire des ombres ; Rust garde la main sur le disque | Dessiner l'image en Rust : une bibliothèque de plus, rien que pour écrire du texte |
+| **Photos envoyées en octets pour l'export** | Le canvas n'est pas « marqué » par l'origine `asset`, sans élargir la CSP ni les permissions | Dessiner les photos affichées par `asset` : le navigateur refuserait d'en faire un fichier |
+| **Fenêtre « Enregistrer sous » ouverte par Rust** (bibliothèque `rfd`) | Aucune permission en plus pour la page, qui ne voit jamais un chemin du disque | Les modules `dialog` et `fs` de Tauri : il aurait fallu donner à la page le droit d'écrire des fichiers. Un dossier d'export fixe : il aurait fallu ensuite retrouver le fichier |

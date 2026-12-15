@@ -235,7 +235,7 @@ pub fn delete_photo_quietly(photos_dir: &Path, file_name: &str) {
 }
 
 /// Vrai si `name` est un simple nom de fichier, sans dossier (« a.png », pas « ../a.png »).
-fn is_plain_file_name(name: &str) -> bool {
+pub(crate) fn is_plain_file_name(name: &str) -> bool {
     !name.is_empty()
         && !name.contains(['/', '\\'])
         && Path::new(name).file_name().is_some_and(|file| file == name)

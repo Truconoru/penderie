@@ -13,6 +13,7 @@
   import Toasts from "./components/Toasts.svelte";
   import Icon from "./components/Icon.svelte";
   import ComingSoon from "./screens/ComingSoon.svelte";
+  import GalleryScreen from "./screens/GalleryScreen.svelte";
   import OutfitsScreen from "./screens/OutfitsScreen.svelte";
   import PlanningScreen from "./screens/PlanningScreen.svelte";
   import ScanScreen from "./screens/ScanScreen.svelte";
@@ -20,6 +21,7 @@
   import WardrobeScreen from "./screens/WardrobeScreen.svelte";
   import { api, errorMessage, type AppInfo } from "./lib/api";
   import { composer, showWeekOf } from "./lib/composer.svelte";
+  import { gallery } from "./lib/gallery.svelte";
   import { screenInfo, type ScreenId } from "./lib/navigation";
   import { droppedFiles, isDraggingFiles } from "./lib/scan";
   import { applyTheme, onSystemThemeChange, parseThemeChoice, type ThemeChoice } from "./lib/theme";
@@ -137,7 +139,26 @@
           }}
         />
       {:else if screen === "outfits"}
-        <OutfitsScreen onscan={() => (screen = "scan")} />
+        <OutfitsScreen
+          onscan={() => (screen = "scan")}
+          onshowlook={(id) => {
+            // « Voir dans la galerie » : la galerie s'ouvre sur ce look.
+            gallery.focusLookId = id;
+            screen = "gallery";
+          }}
+        />
+      {:else if screen === "gallery"}
+        <GalleryScreen
+          onopen={(garmentIds) => {
+            // « Ouvrir dans Tenues » : l'écran Tenues affiche les pièces du look.
+            composer.request = { kind: "open", garmentIds };
+            screen = "outfits";
+          }}
+          oncompose={() => {
+            composer.request = null;
+            screen = "outfits";
+          }}
+        />
       {:else if screen === "planning"}
         <PlanningScreen
           onopen={(entry) => {

@@ -39,12 +39,13 @@
     {:else}
       <p class="empty-text">{emptyText}</p>
     {/if}
+    <!-- En bas de la photo : en haut, la place manque à côté de « Chaussures ». -->
+    {#if outOfSeason}<span class="warning">Hors saison</span>{/if}
   </div>
 
   <!-- Le nom de l'emplacement et les petits boutons, posés sur le haut de la photo. -->
   <header>
     <h3>{label}</h3>
-    {#if outOfSeason}<span class="warning">Hors saison</span>{/if}
     <button
       type="button"
       class="tool"
@@ -130,7 +131,9 @@
   }
 
   .warning {
-    margin-right: 4px;
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
     padding: 3px 8px;
     border-radius: 999px;
     /* Jaune léger posé sur un fond opaque : lisible même sur la photo. */

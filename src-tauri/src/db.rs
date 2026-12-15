@@ -17,6 +17,7 @@ use crate::error::AppError;
 const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/001_garde_robe.sql"),
     include_str!("../migrations/002_tenues.sql"),
+    include_str!("../migrations/003_galerie.sql"),
 ];
 
 /// Ouvre (ou crée) la base de données, puis applique les migrations qui manquent.
@@ -139,6 +140,44 @@ mod tests {
             .unwrap();
         assert_eq!(count("garment_wears"), 1);
         assert_eq!(from_outfit, 0);
+    }
+
+    #[test]
+    fn une_base_de_l_etape_4_recoit_la_galerie() {
+        // Une base comme celle de l'étape 4 : migrations n° 1 et 2, avec une
+        // tenue portée le 1er décembre.
+        let connection = Connection::open_in_memory().unwrap();
+        connection.execute_batch(MIGRATIONS[0]).unwrap();
+        connection.execute_batch(MIGRATIONS[1]).unwrap();
+        connection.pragma_update(None, "user_version", 2).unwrap();
+        connection
+            .execute_batch(
+                "INSERT INTO garments (id, name, category, color_name, color_hex)
+                 VALUES (1, 'Jean', 'bottom', 'Bleu marine', '#1F2A44');
+                 INSERT INTO outfits (id) VALUES (1);
+                 INSERT INTO outfit_items (outfit_id, garment_id, slot) VALUES (1, 1, 'bottom');
+                 INSERT INTO outfit_days (day, outfit_id, worn) VALUES ('2026-12-01', 1, 1);",
+            )
+            .unwrap();
+
+        prepare(&connection).unwrap();
+        assert_eq!(
+            schema_version(&connection).unwrap(),
+            MIGRATIONS.len() as i64
+        );
+        let count = |table: &str| -> i64 {
+            connection
+                .query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |row| {
+                    row.get(0)
+                })
+                .unwrap()
+        };
+        // La tenue et son jour sont intacts ; la galerie est vide, prête à servir.
+        assert_eq!(count("outfits"), 1);
+        assert_eq!(count("outfit_days"), 1);
+        assert_eq!(count("looks"), 0);
+        assert_eq!(count("moodboards"), 0);
+        assert_eq!(count("occasions"), 4);
     }
 
     #[test]

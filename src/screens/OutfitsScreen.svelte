@@ -1,7 +1,7 @@
 <!--
   L'écran « Tenues » : composer une tenue (Veste, Haut, Bas, Chaussures et
-  accessoires), se laisser surprendre, la planifier dans la semaine, ou la
-  noter comme portée aujourd'hui.
+  accessoires), se laisser surprendre, la planifier dans la semaine, la
+  noter comme portée aujourd'hui, ou l'ajouter à la galerie (un « look »).
 -->
 <script lang="ts">
   import { onMount } from "svelte";
@@ -11,12 +11,15 @@
   import SlotCard from "./outfits/SlotCard.svelte";
   import SuggestionList from "./outfits/SuggestionList.svelte";
   import WeekPlanner from "./outfits/WeekPlanner.svelte";
+  import LookDialog from "./gallery/LookDialog.svelte";
   import {
     api,
     errorMessage,
     type CalendarEntry,
     type Category,
     type Garment,
+    type Look,
+    type LookInput,
     type Season,
     type Suggestion,
   } from "../lib/api";
@@ -36,10 +39,17 @@
     type Slot,
   } from "../lib/composer.svelte";
   import { mondayOf, todayDay } from "../lib/days";
-  import { dayTitle, plural } from "../lib/format";
+  import { dayTitle, defaultLookName, plural } from "../lib/format";
   import { showToast } from "../lib/toasts.svelte";
 
-  let { onscan }: { onscan: () => void } = $props();
+  let {
+    onscan,
+    onshowlook,
+  }: {
+    onscan: () => void;
+    /** « Voir dans la galerie » : ouvrir la galerie sur ce look. */
+    onshowlook: (lookId: number) => void;
+  } = $props();
 
   /** Les textes propres à chaque emplacement (le genre des mots change). */
   const SLOT_TEXTS: Record<Slot, { choose: string; empty: string; none: string }> = {
@@ -65,6 +75,10 @@
   let categories = $state<Category[]>([]);
   let seasons = $state<Season[]>([]);
   let wardrobe = $state<Garment[]>([]);
+  /** Les looks de la galerie (pour savoir si la tenue affichée en est déjà un). */
+  let looks = $state<Look[]>([]);
+  /** La fenêtre « Ajouter à la galerie » est ouverte. */
+  let addingLook = $state(false);
   let suggestions = $state<Suggestion[] | null>(null);
   let loading = $state(true);
   let loadError = $state<string | null>(null);
@@ -84,13 +98,25 @@
   /** Les vêtements de la tenue composée. */
   const pieces = $derived(composedIds());
   const week = $derived(composer.week ?? mondayOf(todayDay()));
+  /** Le look de la galerie formé exactement par ces vêtements, s'il existe. */
+  const currentLook = $derived(
+    pieces.length === 0
+      ? null
+      : (looks.find((look) =>
+          samePieces(
+            look.pieces.map((piece) => piece.garmentId),
+            pieces,
+          ),
+        ) ?? null),
+  );
 
   onMount(async () => {
     try {
-      [categories, seasons, wardrobe] = await Promise.all([
+      [categories, seasons, wardrobe, looks] = await Promise.all([
         api.listCategories(),
         api.listSeasons(),
         api.listGarments(),
+        api.listLooks(),
       ]);
       // Un vêtement supprimé entre-temps quitte la tenue.
       setComposition(composedIds(), wardrobe);
@@ -113,7 +139,7 @@
       setComposition(request.garmentIds, wardrobe);
       composer.locked = [];
       composer.targetDay = null;
-      showWeekOf(request.day);
+      if (request.day) showWeekOf(request.day);
       return;
     }
 
@@ -278,11 +304,27 @@
     }
   }
 
-  /** Les compteurs ont changé : on relit la garde-robe, les suggestions et la semaine. */
+  /** Les compteurs ont changé : on relit la garde-robe, les looks, les suggestions et la semaine. */
   async function afterWear() {
     calendarVersion++;
-    wardrobe = await api.listGarments();
+    [wardrobe, looks] = await Promise.all([api.listGarments(), api.listLooks()]);
     await loadSuggestions();
+  }
+
+  // --- Galerie ---------------------------------------------------------------
+
+  /** « Ajouter à la galerie » : la tenue devient un look (nom, occasions…). */
+  async function saveLook(input: LookInput) {
+    // En cas d'erreur, l'exception remonte jusqu'à la fenêtre, qui l'affiche.
+    const saved = await api.saveLook(composedIds(), input);
+    addingLook = false;
+    looks = await api.listLooks();
+    const look = saved.look;
+    showToast(
+      saved.created ? `« ${look.name} » a été ajouté à la galerie.` : `Cette tenue est déjà dans la galerie : « ${look.name} ».`,
+      "info",
+      { label: "Voir", run: () => onshowlook(look.id) },
+    );
   }
 
   function openEntry(entry: CalendarEntry) {
@@ -448,14 +490,39 @@
       </div>
 
       <footer class="actions">
-        <button type="button" class="button primary" disabled={busy || pieces.length === 0} onclick={wearToday}>
-          <Icon name="check" />
-          Portée aujourd'hui
-        </button>
-        <p class="hint">Ajoute un « porté » au compteur de chaque pièce.</p>
-        <button type="button" class="button ghost" disabled={busy || pieces.length === 0} onclick={clearAll}>
-          Tout retirer
-        </button>
+        <div class="action-row">
+          <button type="button" class="button primary" disabled={busy || pieces.length === 0} onclick={wearToday}>
+            <Icon name="check" />
+            Portée aujourd'hui
+          </button>
+          {#if currentLook}
+            {@const look = currentLook}
+            <button type="button" class="button secondary" onclick={() => onshowlook(look.id)}>
+              <Icon name="gallery" />
+              Voir dans la galerie
+            </button>
+          {:else}
+            <button
+              type="button"
+              class="button secondary"
+              disabled={busy || pieces.length === 0}
+              onclick={() => (addingLook = true)}
+            >
+              <Icon name="gallery" />
+              Ajouter à la galerie
+            </button>
+          {/if}
+          <button type="button" class="button ghost clear" disabled={busy || pieces.length === 0} onclick={clearAll}>
+            Tout retirer
+          </button>
+        </div>
+        <p class="hint">
+          {#if currentLook}
+            Cette tenue est dans ta galerie : « {currentLook.name} ».
+          {:else}
+            « Portée aujourd'hui » ajoute un « porté » au compteur de chaque pièce.
+          {/if}
+        </p>
       </footer>
     {/if}
   </section>
@@ -485,6 +552,17 @@
     </aside>
   {/if}
 </div>
+
+{#if addingLook}
+  <LookDialog
+    title="Ajouter à la galerie"
+    submitLabel="Ajouter à la galerie"
+    pieces={pieces.map((id) => byId.get(id)).filter((garment) => garment !== undefined)}
+    initial={{ name: defaultLookName(todayDay()), occasions: [], isFavorite: false, moodboardIds: [] }}
+    onsave={saveLook}
+    onclose={() => (addingLook = false)}
+  />
+{/if}
 
 {#if picking}
   {@const slot = picking.slot}
@@ -730,13 +808,24 @@
 
   .actions {
     display: flex;
-    align-items: center;
-    gap: 14px;
+    flex-direction: column;
+    gap: 6px;
     margin-top: 14px;
   }
 
+  /* Les boutons passent à la ligne si la place manque ; « Tout retirer » reste à droite. */
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .clear {
+    margin-left: auto;
+  }
+
   .hint {
-    flex: 1;
     color: var(--color-text-muted);
     font-size: 13px;
   }

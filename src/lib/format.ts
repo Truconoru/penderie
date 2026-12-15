@@ -99,3 +99,17 @@ export function seasonsLabel(codes: string[], seasons: Season[], separator = " �
 export function plural(count: number, singular: string, pluralForm = `${singular}s`): string {
   return `${count} ${count > 1 ? pluralForm : singular}`;
 }
+
+/** « Porté 1 fois », « Porté 12 fois », « Jamais porté » (un look de la galerie). */
+export function lookWearLabel(count: number): string {
+  return count === 0 ? "Jamais porté" : `Porté ${count} fois`;
+}
+
+const DAY_MONTH = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long" });
+
+/** Le nom proposé pour un nouveau look : « Look du 15 décembre », « Look du 1er mai ». */
+export function defaultLookName(day: string): string {
+  const date = parseDay(day);
+  const text = DAY_MONTH.format(date); // « 1 mai », « 15 décembre »
+  return `Look du ${date.getDate() === 1 ? text.replace(/^1(?=\s)/, "1er") : text}`;
+}
