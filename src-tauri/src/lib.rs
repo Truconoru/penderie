@@ -10,6 +10,10 @@
 //! - data_dir.rs       : l'emplacement du dossier des données ;
 //! - db.rs             : l'ouverture de la base et ses migrations ;
 //! - garments.rs       : les fiches des vêtements (lire, chercher, modifier, supprimer) ;
+//! - outfits.rs        : les tenues et le planning (prévue, portée, compteurs) ;
+//! - suggestions.rs    : « Surprends-moi » et les suggestions de tenues ;
+//! - random.rs         : le petit générateur de hasard de « Surprends-moi » ;
+//! - dates.rs          : la date du jour et la vérification des dates ;
 //! - scan/             : la numérisation (lecture des photos, détourage, couleur) ;
 //! - samples.rs        : les vêtements d'exemple ;
 //! - reference_data.rs : catégories et saisons ;
@@ -22,15 +26,19 @@
 mod colors;
 mod commands;
 mod data_dir;
+mod dates;
 mod db;
 mod error;
 mod garments;
 mod network_guard;
+mod outfits;
+mod random;
 mod reference_data;
 mod samples;
 mod scan;
 mod settings;
 mod state;
+mod suggestions;
 mod text;
 
 use tauri::webview::{PermissionKind, PermissionResponse};
@@ -73,6 +81,12 @@ pub fn run() {
             commands::get_settings,
             commands::set_setting,
             commands::open_data_folder,
+            commands::surprise_outfit,
+            commands::suggest_outfits,
+            commands::list_calendar,
+            commands::add_to_calendar,
+            commands::set_calendar_worn,
+            commands::remove_from_calendar,
             commands::scan_photo,
             commands::scan_pixels,
             commands::scan_set_mask,

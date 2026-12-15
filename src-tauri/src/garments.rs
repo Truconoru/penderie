@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::colors;
 use crate::error::AppError;
+use crate::outfits;
 use crate::reference_data;
 use crate::text::fold;
 
@@ -198,9 +199,11 @@ pub fn delete(connection: &Connection, photos_dir: &Path, id: i64) -> Result<(),
 
     let transaction = connection.unchecked_transaction()?;
     // Grâce à « ON DELETE CASCADE », les saisons, étiquettes et jours portés
-    // de ce vêtement sont supprimés en même temps.
+    // de ce vêtement sont supprimés en même temps, et il quitte ses tenues.
     transaction.execute("DELETE FROM garments WHERE id = ?1", [id])?;
     remove_unused_tags(&transaction)?;
+    // Les tenues qui le contenaient sont rangées (tenue vide supprimée, etc.).
+    outfits::tidy(&transaction)?;
     transaction.commit()?;
 
     // La fiche n'existe plus : on supprime aussi le fichier photo.
@@ -210,15 +213,9 @@ pub fn delete(connection: &Connection, photos_dir: &Path, id: i64) -> Result<(),
     Ok(())
 }
 
-/// Note qu'un vêtement a été porté tel jour (« AAAA-MM-JJ »).
-/// Le même jour n'est compté qu'une fois.
-#[allow(dead_code)] // utilisée par le planning (étape 4) et par les tests
-pub fn record_wear(connection: &Connection, id: i64, day: &str) -> Result<(), AppError> {
-    connection.execute(
-        "INSERT OR IGNORE INTO garment_wears (garment_id, worn_on) VALUES (?1, ?2)",
-        params![id, day],
-    )?;
-    Ok(())
+/// Le chemin complet d'une photo du dossier des photos.
+pub(crate) fn photo_path(photos_dir: &Path, file_name: &str) -> String {
+    photos_dir.join(file_name).to_string_lossy().into_owned()
 }
 
 /// Supprime un fichier photo, seulement s'il est bien DANS le dossier des photos.
@@ -260,7 +257,7 @@ fn read_row(row: &Row<'_>, photos_dir: &Path) -> rusqlite::Result<Garment> {
         color_hex: row.get("color_hex")?,
         seasons: Vec::new(),
         tags: Vec::new(),
-        photo_path: photo_file.map(|file| photos_dir.join(file).to_string_lossy().into_owned()),
+        photo_path: photo_file.map(|file| photo_path(photos_dir, &file)),
         wear_count: row.get("wear_count")?,
         last_worn_on: row.get("last_worn_on")?,
         is_sample: row.get("is_sample")?,
@@ -550,13 +547,26 @@ mod tests {
         ));
     }
 
+    /// Note un jour porté directement dans la table (les tenues le font dans outfits.rs).
+    /// Renvoie faux si ce jour était déjà noté.
+    fn wear(connection: &Connection, id: i64, day: &str) -> bool {
+        let added = connection
+            .execute(
+                "INSERT OR IGNORE INTO garment_wears (garment_id, worn_on) VALUES (?1, ?2)",
+                params![id, day],
+            )
+            .unwrap();
+        added == 1
+    }
+
     #[test]
     fn compte_les_jours_portes() {
         let connection = db::open_in_memory().unwrap();
         let id = create(&connection, &input("Jean", "bottom", &[], &[]), None).unwrap();
-        record_wear(&connection, id, "2026-12-01").unwrap();
-        record_wear(&connection, id, "2026-12-10").unwrap();
-        record_wear(&connection, id, "2026-12-10").unwrap(); // même jour : compté une fois
+        assert!(wear(&connection, id, "2026-12-01"));
+        assert!(wear(&connection, id, "2026-12-10"));
+        // Même jour : compté une seule fois (règle UNIQUE de la table).
+        assert!(!wear(&connection, id, "2026-12-10"));
         let garment = get(&connection, photos(), id).unwrap();
         assert_eq!(garment.wear_count, 2);
         assert_eq!(garment.last_worn_on.as_deref(), Some("2026-12-10"));
@@ -643,7 +653,7 @@ mod tests {
             Some("veste.png"),
         )
         .unwrap();
-        record_wear(&connection, id, "2026-11-30").unwrap();
+        wear(&connection, id, "2026-11-30");
         delete(&connection, &folder, id).unwrap();
 
         assert!(matches!(

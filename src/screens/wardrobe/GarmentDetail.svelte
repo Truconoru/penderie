@@ -11,12 +11,14 @@
     garment,
     categories,
     seasons,
+    oncompose,
     onedit,
     ondelete,
   }: {
     garment: Garment;
     categories: Category[];
     seasons: Season[];
+    oncompose: () => void;
     onedit: () => void;
     ondelete: () => void;
   } = $props();
@@ -81,11 +83,10 @@
   </section>
 
   <div class="actions">
-    <button type="button" class="button primary" disabled aria-describedby="outfit-hint">
-      <Icon name="plus" />
+    <button type="button" class="button primary" onclick={oncompose}>
+      <Icon name="outfit" />
       Créer une tenue avec
     </button>
-    <p id="outfit-hint" class="hint">Disponible à l'étape 4 (Tenues).</p>
     <div class="row">
       <button type="button" class="button secondary edit" onclick={onedit}>
         <Icon name="edit" />
@@ -286,10 +287,4 @@
     border-color: var(--color-danger);
   }
 
-  .hint {
-    margin: -4px 0 4px;
-    color: var(--color-text-muted);
-    font-size: 12.5px;
-    text-align: center;
-  }
 </style>

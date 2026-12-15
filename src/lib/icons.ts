@@ -48,6 +48,13 @@ export const ICONS = {
   expand: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
   arrowLeft: "M19 12H5M11 6l-6 6 6 6",
   arrowRight: "M5 12h14M13 6l6 6-6 6",
+  chevronLeft: "M14.5 6l-6 6 6 6",
+  chevronRight: "M9.5 6l6 6-6 6",
+  unlock:
+    "M7.5 10.5h9A2.5 2.5 0 0 1 19 13v5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 18v-5a2.5 2.5 0 0 1 2.5-2.5ZM8 10.5V8a4 4 0 0 1 7.7-1.6",
+  shuffle:
+    "M3 7.5h3c2.3 0 3.6 1.1 4.8 3.2l2.4 4.1c1.2 2.1 2.5 3.2 4.8 3.2H21M18.5 15.5 21 18l-2.5 2.5M3 16.5h3c1.4 0 2.4-.4 3.2-1.2M14.8 8.7c.8-.8 1.8-1.2 3.2-1.2H21M18.5 5 21 7.5 18.5 10",
+  bulb: "M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.7 10.7c.8.7 1.2 1.5 1.2 2.6V17h5v-.7c0-1.1.4-1.9 1.2-2.6A6 6 0 0 0 12 3Z",
 } as const;
 
 export type IconName = keyof typeof ICONS;

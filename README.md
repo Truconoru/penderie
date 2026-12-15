@@ -3,7 +3,7 @@
 Application de bureau pour **photographier, cataloguer et combiner ses vêtements**.
 100 % locale et hors ligne : aucune connexion internet, aucun compte, aucune télémétrie.
 
-> **État : étape 3 sur 9** (numérisation). On peut parcourir, chercher, modifier et supprimer ses vêtements (11 exemples au premier lancement), et **numériser** les siens : photo par webcam, glisser-déposer ou fichiers (plusieurs à la fois), fond retiré automatiquement sur l'ordinateur, retouche du contour, fiche pré-remplie avec la couleur détectée. Les tenues et le planning arrivent à l'étape 4.
+> **État : étape 4 sur 9** (tenues et planning). On peut parcourir, chercher, modifier et supprimer ses vêtements (13 exemples au premier lancement), **numériser** les siens (photo par webcam, glisser-déposer ou fichiers, fond retiré automatiquement sur l'ordinateur, fiche pré-remplie), **composer des tenues** (« Surprends-moi » de saison, suggestions autour des pièces délaissées), les **prévoir** dans la semaine et les noter **portées** (compteurs mis à jour), et retrouver le tout dans le **Planning** du mois. La galerie de looks et l'export en image arrivent à l'étape 5.
 
 ## Où sont mes données ?
 

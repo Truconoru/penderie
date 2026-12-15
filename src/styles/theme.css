@@ -25,6 +25,7 @@
   --color-scan-hover: #dca23a;
   --color-on-scan: #1c1b19; /* Texte posé sur le jaune */
   --color-photo-bg: #f6f4f0; /* Fond derrière les photos détourées */
+  --color-label-bg: rgba(255, 255, 255, 0.85); /* Fond d'une étiquette posée sur une photo */
   --color-hover: rgba(28, 27, 25, 0.05); /* Survol d'un élément clair */
   --color-danger: #a3392b; /* Suppression, erreurs */
   --color-danger-soft: #f8e7e4;
@@ -70,6 +71,7 @@
   --color-accent-soft: #1e3530;
   --color-scan-hover: #f0bf62;
   --color-photo-bg: #2a2925;
+  --color-label-bg: rgba(32, 31, 28, 0.85);
   --color-hover: rgba(255, 255, 255, 0.05);
   --color-danger: #e08a7d;
   --color-danger-soft: #3a221e;

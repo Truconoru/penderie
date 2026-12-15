@@ -13,13 +13,17 @@ use tauri::ipc::{InvokeBody, Request, Response};
 use tauri::{AppHandle, State};
 
 use crate::colors::{self, NamedColor};
+use crate::dates;
 use crate::error::AppError;
 use crate::garments::{self, Garment, GarmentInput};
+use crate::outfits::{self, Calendar, CalendarChange};
+use crate::random::Random;
 use crate::reference_data::{self, Category, Season};
 use crate::samples;
 use crate::scan::{self, ColorSuggestions, Drafts, ScanResult};
 use crate::settings;
 use crate::state::AppState;
+use crate::suggestions::{self, Suggestion, SurpriseRequest};
 
 /// Informations générales, affichées dans la fenêtre « Tes données ».
 #[derive(Serialize)]
@@ -121,6 +125,102 @@ pub async fn set_setting(
     value: String,
 ) -> Result<(), AppError> {
     state.with_db(|connection, _| settings::set(connection, &key, &value))
+}
+
+// ---------------------------------------------------------------------------
+// Tenues et planning (voir outfits.rs et suggestions.rs)
+// ---------------------------------------------------------------------------
+
+/// « Surprends-moi » : une tenue tirée au hasard (les numéros de ses vêtements).
+#[tauri::command]
+pub async fn surprise_outfit(
+    state: State<'_, AppState>,
+    request: SurpriseRequest,
+) -> Result<Vec<i64>, AppError> {
+    state.with_db(|connection, data| {
+        suggestions::check_season(connection, &request.season)?;
+        let wardrobe = garments::list(connection, &data.photos_dir(), None)?;
+        Ok(suggestions::surprise(
+            &wardrobe,
+            &request,
+            &mut Random::from_clock(),
+        ))
+    })
+}
+
+/// Des tenues construites autour des pièces délaissées de la saison.
+#[tauri::command]
+pub async fn suggest_outfits(
+    state: State<'_, AppState>,
+    season: String,
+) -> Result<Vec<Suggestion>, AppError> {
+    state.with_db(|connection, data| {
+        suggestions::check_season(connection, &season)?;
+        let wardrobe = garments::list(connection, &data.photos_dir(), None)?;
+        Ok(suggestions::suggest(
+            &wardrobe,
+            &season,
+            suggestions::SUGGESTION_COUNT,
+        ))
+    })
+}
+
+/// Le planning entre deux jours (inclus), avec la date du jour.
+#[tauri::command]
+pub async fn list_calendar(
+    state: State<'_, AppState>,
+    from: String,
+    to: String,
+) -> Result<Calendar, AppError> {
+    state.with_db(|connection, data| {
+        Ok(Calendar {
+            today: dates::today(connection)?,
+            entries: outfits::calendar(connection, &data.photos_dir(), &from, &to)?,
+        })
+    })
+}
+
+/// Prévoit une tenue pour un jour (`worn` faux), ou la note comme portée (`worn` vrai).
+#[tauri::command]
+pub async fn add_to_calendar(
+    state: State<'_, AppState>,
+    garment_ids: Vec<i64>,
+    day: String,
+    worn: bool,
+) -> Result<CalendarChange, AppError> {
+    state.with_db(|connection, data| {
+        let today = dates::today(connection)?;
+        outfits::add_to_calendar(
+            connection,
+            &data.photos_dir(),
+            &garment_ids,
+            &day,
+            worn,
+            &today,
+        )
+    })
+}
+
+/// Note une tenue du planning comme portée, ou annule.
+#[tauri::command]
+pub async fn set_calendar_worn(
+    state: State<'_, AppState>,
+    entry_id: i64,
+    worn: bool,
+) -> Result<CalendarChange, AppError> {
+    state.with_db(|connection, data| {
+        let today = dates::today(connection)?;
+        outfits::set_worn(connection, &data.photos_dir(), entry_id, worn, &today)
+    })
+}
+
+/// Retire une tenue du planning (renvoie le nombre de compteurs corrigés).
+#[tauri::command]
+pub async fn remove_from_calendar(
+    state: State<'_, AppState>,
+    entry_id: i64,
+) -> Result<usize, AppError> {
+    state.with_db(|connection, _| outfits::remove_from_calendar(connection, entry_id))
 }
 
 // ---------------------------------------------------------------------------

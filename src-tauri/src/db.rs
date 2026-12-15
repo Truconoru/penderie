@@ -14,7 +14,10 @@ use crate::error::AppError;
 /// Les migrations, dans l'ordre : la première de la liste est la n° 1.
 /// `include_str!` copie le texte du fichier SQL dans l'exécutable.
 /// Pour faire évoluer la base, on AJOUTE une migration à la fin de la liste.
-const MIGRATIONS: &[&str] = &[include_str!("../migrations/001_garde_robe.sql")];
+const MIGRATIONS: &[&str] = &[
+    include_str!("../migrations/001_garde_robe.sql"),
+    include_str!("../migrations/002_tenues.sql"),
+];
 
 /// Ouvre (ou crée) la base de données, puis applique les migrations qui manquent.
 pub fn open(path: &Path) -> Result<Connection, AppError> {
@@ -95,6 +98,72 @@ mod tests {
             schema_version(&connection).unwrap(),
             MIGRATIONS.len() as i64
         );
+    }
+
+    #[test]
+    fn une_ancienne_base_est_mise_a_jour_sans_perte() {
+        // Une base comme celle de l'étape 2 : seulement la migration n° 1.
+        let connection = Connection::open_in_memory().unwrap();
+        connection.execute_batch(MIGRATIONS[0]).unwrap();
+        connection.pragma_update(None, "user_version", 1).unwrap();
+        connection
+            .execute_batch(
+                "INSERT INTO garments (id, name, category, color_name, color_hex)
+                 VALUES (1, 'Jean', 'bottom', 'Bleu marine', '#1F2A44');
+                 INSERT INTO garment_wears (garment_id, worn_on) VALUES (1, '2026-12-01');",
+            )
+            .unwrap();
+
+        // À l'ouverture, les migrations suivantes s'appliquent…
+        prepare(&connection).unwrap();
+        assert_eq!(
+            schema_version(&connection).unwrap(),
+            MIGRATIONS.len() as i64
+        );
+        // …et le vêtement est toujours là, à côté des nouvelles tables.
+        let count = |table: &str| -> i64 {
+            connection
+                .query_row(&format!("SELECT COUNT(*) FROM {table}"), [], |row| {
+                    row.get(0)
+                })
+                .unwrap()
+        };
+        assert_eq!(count("garments"), 1);
+        assert_eq!(count("outfits"), 0);
+        // Son historique aussi, marqué « noté sans tenue » (from_outfit = 0) :
+        // annuler une tenue ne pourra jamais l'effacer.
+        let from_outfit: i64 = connection
+            .query_row("SELECT from_outfit FROM garment_wears", [], |row| {
+                row.get(0)
+            })
+            .unwrap();
+        assert_eq!(count("garment_wears"), 1);
+        assert_eq!(from_outfit, 0);
+    }
+
+    #[test]
+    fn une_tenue_n_a_qu_un_vetement_par_emplacement() {
+        // Garde-fou de la base elle-même, en plus des vérifications de outfits.rs.
+        let connection = open_in_memory().unwrap();
+        connection
+            .execute_batch(
+                "INSERT INTO garments (id, name, category, color_name, color_hex) VALUES
+                     (1, 'Pull', 'top', 'Vert sapin', '#2F5D50'),
+                     (2, 'Chemise', 'top', 'Blanc', '#F5F5F0'),
+                     (3, 'Écharpe', 'accessory', 'Jaune moutarde', '#D4A017'),
+                     (4, 'Sac', 'accessory', 'Camel', '#C19A6B');
+                 INSERT INTO outfits (id) VALUES (1);
+                 INSERT INTO outfit_items (outfit_id, garment_id, slot) VALUES
+                     (1, 1, 'top'), (1, 3, 'accessory'), (1, 4, 'accessory');",
+            )
+            .unwrap();
+        // Deux accessoires : permis (ci-dessus). Un deuxième haut : refusé.
+        assert!(connection
+            .execute(
+                "INSERT INTO outfit_items (outfit_id, garment_id, slot) VALUES (1, 2, 'top')",
+                [],
+            )
+            .is_err());
     }
 
     #[test]

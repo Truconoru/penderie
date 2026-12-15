@@ -6,7 +6,7 @@
 
 [package]
 name = "penderie"
-version = "0.3.0"
+version = "0.4.0"
 description = "Penderie : numériser, cataloguer et combiner ses vêtements, 100 % hors ligne."
 edition = "2021"
 

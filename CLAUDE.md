@@ -45,21 +45,20 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 | Identifiant de l'app | `fr.penderie.garderobe` |
 | Structure de la base (étape 2) | Migrations SQL numérotées dans `src-tauri/migrations/`, version dans `PRAGMA user_version` (`db.rs`). **Ne jamais modifier une migration livrée** : en ajouter une. Base plus récente que l'app → on n'y touche pas (`DatabaseTooNew`). Compteurs « porté » calculés depuis `garment_wears` (jamais stockés). |
 | Recherche (étape 2) | Faite en Rust (`garments::list` + `keep_matching`) : sans accents ni majuscules (`text::fold`), tous les mots doivent correspondre ; nom, marque, couleur, catégorie (sing. + plur.), saisons, étiquettes. |
-| Vêtements d'exemple (étape 2) | 11 fiches, images dessinées pour le projet (`src-tauri/samples/`, sources SVG, PNG compressés avec pngquant). Ajoutées **une seule fois**, au premier lancement, si la garde-robe est vide (clé interne `samples_offered` dans `settings`). Marquées `is_sample = 1` : « Retirer les exemples » ne touche jamais aux vrais vêtements. Rechargeables depuis l'état vide. |
+| Vêtements d'exemple (étape 2) | 11 fiches (13 depuis l'étape 4 : « Manteau en laine » et « Pantalon en velours », pour l'hiver), images dessinées pour le projet (`src-tauri/samples/`, sources SVG, PNG compressés avec pngquant). Ajoutées **une seule fois**, au premier lancement, si la garde-robe est vide (clé interne `samples_offered` dans `settings`). Marquées `is_sample = 1` : « Retirer les exemples » ne touche jamais aux vrais vêtements. Rechargeables depuis l'état vide. `samples::load` ne fait rien si des exemples existent : une garde-robe qui a déjà les 11 ne reçoit pas les 2 nouveaux. |
 | Photos (étape 2) | Fichiers dans `data/photos/`, la base garde le nom du fichier. Affichées par le protocole `asset` : `scope` vide dans `tauri.conf.json`, `state.rs` n'autorise que `data/photos/` au démarrage. CSP `img-src` : `'self' asset: http://asset.localhost data: blob:`. Suppression de fichier seulement si nom simple (`is_plain_file_name`). |
 | Thème (étape 2) | `light` / `dark` / `system` ; suit le système tant que l'utilisateur n'a pas cliqué ; choix enregistré dans `settings` (clé `theme`). |
 | Dossier en mode dev | `Penderie-dev` (`penderie-dev` sous Linux) en compilation debug, pour ne jamais toucher aux vraies données. |
-| **Détourage** (étape 3, proposé, à confirmer par l'utilisateur à la validation) | Modèle **u2netp** (4,6 Mo, Apache 2.0, fichiers et licence dans `src-tauri/models/`), intégré à l'exécutable (`include_bytes!`), exécuté par **tract 0.23** (pur Rust, `multithread-mm`, 8 fils au plus). Entrée 320 × 320, normalisation identique à rembg. Nettoyage : min-max, courbe en S 0,25 → 0,75, îlots < 1/10 du plus grand effacés. IS-Net (179 Mo, 5× plus lent) et RMBG (non commercial) écartés ; planche de comparaison montrée à l'utilisateur. ONNX Runtime écarté (DLL à livrer, téléchargée à la compilation). |
+| **Détourage** (étape 3, confirmé par l'utilisateur le 14/12/2026 en validant l'étape) | Modèle **u2netp** (4,6 Mo, Apache 2.0, fichiers et licence dans `src-tauri/models/`), intégré à l'exécutable (`include_bytes!`), exécuté par **tract 0.23** (pur Rust, `multithread-mm`, 8 fils au plus). Entrée 320 × 320, normalisation identique à rembg. Nettoyage : min-max, courbe en S 0,25 → 0,75, îlots < 1/10 du plus grand effacés. IS-Net (179 Mo, 5× plus lent) et RMBG (non commercial) écartés ; planche de comparaison montrée à l'utilisateur. ONNX Runtime écarté (DLL à livrer, téléchargée à la compilation). |
 | Numérisation (étape 3) | Tout le traitement en Rust (`src-tauri/src/scan/`) : `photo.rs` (JPEG, PNG, WebP ; HEIC et AVIF refusés avec explication ; 50 Mo et 20 000 px max ; orientation EXIF ; réduction à 1 280 px), `cutout.rs`, `color.rs` (Lab, k-moyennes k = 5 initialisées par quantiles de clarté, vote ΔE94 textile, 2 alternatives), `mod.rs` (brouillons **en mémoire**, 3 max, rien d'écrit avant « Enregistrer » ; PNG recadré, 1 024 px max, sans EXIF ; nom `slug-AAAAMMJJ-HHMMSS.png`, jamais d'écrasement ; fichier supprimé si la fiche échoue). Photos et masques passent par l'**IPC binaire** (`tauri::ipc::Request` / `Response`, en-tête `draft-id`). |
 | Webcam et glisser-déposer (étape 3) | `getUserMedia` dans la WebView. `on_permission_request` (`lib.rs`) n'accorde que `Camera`. Linux : `enable_media_stream` de WebKitGTK activé au démarrage. `dragDropEnabled: false` (fenêtre) pour que le glisser-déposer HTML5 marche (WebView2) : la page reçoit le contenu, jamais les chemins. |
 | Profils Cargo (étape 3) | `[profile.dev] opt-level = 1` (notre code) et `[profile.dev.package."*"] opt-level = 3, debug = false` (bibliothèques) : sans ça, détourage et PNG 3 à 10 fois plus lents en mode dev et binaire de près de 1 Go. Première compilation ≈ 10 min. |
+| **Tenues** (étape 4) | Migration `002_tenues.sql` : `outfits`, `outfit_items` (`slot` = code de catégorie ; index unique partiel « un vêtement par emplacement sauf `accessory` » ; 4 accessoires max, vérifié en Rust), `outfit_days` (`worn` 0/1, `UNIQUE (day, outfit_id)`), et colonne `garment_wears.from_outfit`. **Une tenue = un ensemble unique de vêtements** (`find_or_create`, ids triés) : un look porté 3 fois = 1 tenue, 3 jours. Prévoir : aujourd'hui ou plus tard ; porter : aujourd'hui ou avant (refusé sinon). Porter écrit `from_outfit = 1` (`INSERT OR IGNORE … SELECT`) ; annuler / retirer ne supprime que ces jours-là, et pas ceux d'une autre tenue portée le même jour. `garments::record_wear` supprimé. `tidy` (dans la transaction de suppression d'un vêtement) : tenue vide supprimée, tenues devenues identiques fusionnées (« portée » l'emporte), tenue sans jour supprimée. |
+| **Saison et hasard** (étape 4) | Pas de météo (hors ligne). Saison = mois entiers, hémisphère nord (`seasonOfDay`), modifiable ; vêtement sans saison = toutes ; hors saison permis mais signalé. `surprise` et `suggest` en Rust (`suggestions.rs`) : emplacements non verrouillés tirés parmi les vêtements de saison, accessoire 1 chance sur 2, 20 essais pour ne pas redonner la tenue affichée ; 3 suggestions autour des pièces délaissées (jamais portées, puis date la plus ancienne, puis moins portées), haut + bas obligatoires. Générateur **SplitMix64 maison** (`random.rs`, pas de crate `rand`), graine = horloge, graines fixes dans les tests. « Aujourd'hui » = `date('now', 'localtime')` de SQLite (`dates.rs`, pas de `chrono`). |
+| Écrans Tenues et Planning (étape 4) | État partagé `src/lib/composer.svelte.ts` (emplacements, verrous, saison, `targetDay`), gardé tant que l'app est ouverte. « Créer une tenue avec » (garde-robe) place et verrouille le vêtement, passe à sa saison la plus proche (`nearestSeason`) et tire le reste. Semaine lun-ven (+ week-end). Planning : grille du mois (cadre plein = portée, pointillés = prévue, « +N »), détail du jour, confirmation avant de retirer une tenue portée. Étiquettes posées sur les photos : fond `--color-label-bg` (lisibles sur une vraie photo). |
 
 ## À décider plus tard
 
-- **Étape 3, modèle de détourage.** u2netp intégré ; l'utilisateur a vu la planche de comparaison
-  (u2netp / IS-Net) et doit confirmer son choix en validant l'étape 3. Passer à IS-Net = changer le
-  fichier dans `src-tauri/models/`, `INPUT_SIZE` (1024), la normalisation (moyenne 0,5, écart 1)
-  dans `cutout.rs`, la doc et les licences ; le zip grossit de ~175 Mo.
 - **Étape 8, macOS.** `setup.command` sera lui-même bloqué par Gatekeeper au premier
   lancement : l'expliquer dans le LISEZMOI. Prévenir qu'il ne faut pas recompresser le zip
   Mac sous Windows (perte des droits d'exécution). Caméra : `NSCameraUsageDescription`
@@ -78,13 +77,17 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
   thème sombre, fenêtre « Tes données » (chemin + test du blocage d'internet), écran d'erreur
   au démarrage. 23 tests Rust. Testé sous Linux (Xvfb) seulement.
   **Validée par l'utilisateur** le 14/12/2026.
-  La vérification Windows (étapes 1 à 3) reste à faire : pas d'accès au PC depuis la session cloud.
+  La vérification Windows (étapes 1 à 4) reste à faire : pas d'accès au PC depuis la session cloud.
 - [x] **Étape 3, numérisation** : assistant Photo → Détourage → Fiche (webcam, glisser-déposer,
   fichiers, import en lot ; détourage u2netp + retouche gomme / pinceau ; couleur détectée
   + 2 alternatives ; catégorie et saisons retenues pendant une série). Testé sous Linux (Xvfb)
-  et webcam simulée dans Chromium. **Livrée, en attente de validation** (et de la confirmation
-  du modèle u2netp).
-- [ ] Étapes 4 à 9 : voir le cahier des charges.
+  et webcam simulée dans Chromium. **Validée par l'utilisateur** le 14/12/2026 (modèle u2netp conservé).
+- [x] **Étape 4, tenues + planning** : écran Tenues (4 emplacements + accessoires, « Changer », cadenas,
+  saisons, « Surprends-moi », 3 suggestions, semaine à planifier, « Portée aujourd'hui »), écran Planning
+  (mois, détail du jour, marquer / annuler / retirer), « Créer une tenue avec » branché, 2 exemples d'hiver.
+  71 tests Rust. Testé sous Linux (Xvfb) seulement, avec la migration d'une base de l'étape 3.
+  **Livrée, en attente de validation.**
+- [ ] Étapes 5 à 9 : voir le cahier des charges.
 
 ## Notes pour les étapes suivantes
 
@@ -92,13 +95,18 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
   `scan::save`. Après « Enregistrer », l'app revient à la garde-robe sur le nouveau vêtement
   (`WardrobeScreen` prop `focusId`). Les PNG enregistrés sont recadrés et transparents : prêts à
   être composés dans une tenue (étapes 4 et 5).
-- **Étape 4** : `garments::record_wear(conn, id, "AAAA-MM-JJ")` existe (un jour = une fois).
-  Le bouton « Créer une tenue avec » du panneau de détail est désactivé en attendant.
+- **Étape 4 (fait)** : les jours portés passent uniquement par les tenues (`outfits::add_to_calendar`,
+  `set_calendar_worn`, `remove_from_calendar`). Les commandes renvoient `counters_changed` (le nombre
+  de compteurs vraiment modifiés) pour les messages.
+- **Étape 5** (galerie) : aujourd'hui `tidy` supprime les tenues sans jour : il faudra une notion de
+  « look enregistré » (migration 003, par ex. colonne ou table) et adapter `tidy` pour la garder.
+  Les tenues ont déjà tout pour « portée N fois » (jours `worn = 1`) et « Idées » (jamais portées).
 - **Étape 5** (export PNG d'un look) : les images servies par le protocole `asset` ont une autre
   origine que la page ; à vérifier qu'elles ne « salissent » pas un canvas (sinon composer le PNG
   côté Rust, ou passer les octets de l'image).
 - **Étape 6** : l'écran d'erreur dit « Restaure une sauvegarde » quand la base est abîmée :
-  la sauvegarde auto et la façon de restaurer doivent être documentées.
+  la sauvegarde auto et la façon de restaurer doivent être documentées. L'export / import des
+  données doit garder les tenues, le planning **et** la colonne `garment_wears.from_outfit`.
 - **Étape 7** (scripts) : la WebView crée aussi un dossier à part, nommé d'après l'identifiant :
   `%LOCALAPPDATA%\fr.penderie.garderobe` (WebView2) sous Windows, `~/.local/share/fr.penderie.garderobe`
   sous Linux (macOS : à vérifier à l'étape 8). Le script de désinstallation doit le retirer.
@@ -118,7 +126,7 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 
 - `npm install`, `npm run tauri dev`, `npm run check` (dossier du projet)
 - `cargo test`, `cargo clippy --all-targets`, `cargo fmt --check` (dossier `src-tauri`) :
-  aucun avertissement à la fin des étapes 2 et 3, à garder ainsi. Le test
+  aucun avertissement à la fin des étapes 2, 3 et 4 (71 tests), à garder ainsi. Le test
   `cutout::tests::detoure_un_objet_sombre_sur_fond_clair` fait tourner le vrai modèle.
 - Le script PowerShell doit rester en UTF-8 **avec BOM** (sinon Windows PowerShell 5.1
   affiche mal les accents) et sans syntaxe propre à PowerShell 7.

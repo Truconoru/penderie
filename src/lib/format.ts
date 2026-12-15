@@ -1,17 +1,21 @@
 // Petites fonctions de mise en forme des textes affichés (dates, saisons…).
 
 import type { Season } from "./api";
+import { parseDay } from "./days";
 
 const LONG_DATE = new Intl.DateTimeFormat("fr-FR", {
   day: "numeric",
   month: "long",
   year: "numeric",
 });
+const DAY_TITLE = new Intl.DateTimeFormat("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+const WEEKDAY_SHORT = new Intl.DateTimeFormat("fr-FR", { weekday: "short" });
+const DAY_MONTH_SHORT = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
+const MONTH_YEAR = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" });
 
-/** Transforme "2026-12-14" en date locale (sans décalage de fuseau horaire). */
-function parseDay(day: string): Date {
-  const [year, month, date] = day.split("-").map(Number);
-  return new Date(year, month - 1, date);
+/** Met la première lettre en majuscule (« lundi » -> « Lundi »). */
+export function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** Nombre de jours entre la date donnée et aujourd'hui. */
@@ -23,6 +27,41 @@ export function daysAgo(day: string, today: Date = new Date()): number {
 /** « 14 décembre 2026 » */
 export function longDate(day: string): string {
   return LONG_DATE.format(parseDay(day));
+}
+
+/** « lundi 14 décembre » */
+export function dayTitle(day: string): string {
+  return DAY_TITLE.format(parseDay(day));
+}
+
+/** « lun. » */
+export function weekdayShort(day: string): string {
+  return WEEKDAY_SHORT.format(parseDay(day));
+}
+
+/** « 14 déc. » */
+export function dayMonthShort(day: string): string {
+  return DAY_MONTH_SHORT.format(parseDay(day));
+}
+
+/** « Décembre 2026 » */
+export function monthTitle(day: string): string {
+  return capitalize(MONTH_YEAR.format(parseDay(day)));
+}
+
+/** « 14 – 18 déc. », ou « 29 déc. – 2 janv. » quand la semaine change de mois. */
+export function dayRange(first: string, last: string): string {
+  if (first.slice(0, 7) === last.slice(0, 7)) {
+    return `${parseDay(first).getDate()} – ${dayMonthShort(last)}`;
+  }
+  return `${dayMonthShort(first)} – ${dayMonthShort(last)}`;
+}
+
+/** « Jamais porté », « Porté aujourd'hui », « Porté il y a 3 semaines »… */
+export function lastWornLabel(lastWornOn: string | null, today?: Date): string {
+  if (!lastWornOn) return "Jamais porté";
+  const when = relativeDay(lastWornOn, today); // « Hier », « Il y a 3 jours »…
+  return `Porté ${when.charAt(0).toLowerCase()}${when.slice(1)}`;
 }
 
 /** « Aujourd'hui », « Hier », « Il y a 3 jours », « Il y a 2 mois »… */

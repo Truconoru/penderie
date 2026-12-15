@@ -1,4 +1,4 @@
-//! Les vêtements d'exemple : 11 fiches pour découvrir l'application avant
+//! Les vêtements d'exemple : 13 fiches pour découvrir l'application avant
 //! d'avoir numérisé ses propres vêtements.
 //!
 //! - Ils sont ajoutés automatiquement au tout premier lancement (une seule fois).
@@ -14,6 +14,7 @@ use rusqlite::{params, Connection};
 use crate::colors;
 use crate::error::AppError;
 use crate::garments::{self, GarmentInput};
+use crate::outfits;
 
 /// La description d'un vêtement d'exemple.
 struct Sample {
@@ -54,7 +55,7 @@ const SAMPLES: &[Sample] = &[
         name: "Chemise en jean",
         category: "top",
         color: "Bleu jean",
-        seasons: &["spring", "autumn"],
+        seasons: &["spring", "autumn", "winter"],
         tags: &["décontracté", "denim"],
         wears: 7,
         last_worn_days_ago: 9,
@@ -93,6 +94,17 @@ const SAMPLES: &[Sample] = &[
         last_worn_days_ago: 45,
     },
     Sample {
+        file: "pantalon-velours",
+        image: include_bytes!("../samples/pantalon-velours.png"),
+        name: "Pantalon en velours",
+        category: "bottom",
+        color: "Bordeaux",
+        seasons: &["autumn", "winter"],
+        tags: &["velours", "chaud"],
+        wears: 3,
+        last_worn_days_ago: 20,
+    },
+    Sample {
         file: "blazer-gris",
         image: include_bytes!("../samples/blazer-gris.png"),
         name: "Blazer gris",
@@ -113,6 +125,17 @@ const SAMPLES: &[Sample] = &[
         tags: &["pluie"],
         wears: 8,
         last_worn_days_ago: 30,
+    },
+    Sample {
+        file: "manteau-camel",
+        image: include_bytes!("../samples/manteau-camel.png"),
+        name: "Manteau en laine",
+        category: "outerwear",
+        color: "Camel",
+        seasons: &["autumn", "winter"],
+        tags: &["laine", "chaud"],
+        wears: 10,
+        last_worn_days_ago: 1,
     },
     Sample {
         file: "baskets-blanches",
@@ -222,6 +245,8 @@ pub fn remove(connection: &Connection, photos_dir: &Path) -> Result<usize, AppEr
     let transaction = connection.unchecked_transaction()?;
     let removed = transaction.execute("DELETE FROM garments WHERE is_sample = 1", [])?;
     garments::remove_unused_tags(&transaction)?;
+    // Les tenues qui contenaient des exemples sont rangées (voir outfits::tidy).
+    outfits::tidy(&transaction)?;
     transaction.commit()?;
 
     for file_name in photo_files {

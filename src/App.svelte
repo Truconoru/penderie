@@ -13,10 +13,13 @@
   import Toasts from "./components/Toasts.svelte";
   import Icon from "./components/Icon.svelte";
   import ComingSoon from "./screens/ComingSoon.svelte";
+  import OutfitsScreen from "./screens/OutfitsScreen.svelte";
+  import PlanningScreen from "./screens/PlanningScreen.svelte";
   import ScanScreen from "./screens/ScanScreen.svelte";
   import StartupError from "./screens/StartupError.svelte";
   import WardrobeScreen from "./screens/WardrobeScreen.svelte";
   import { api, errorMessage, type AppInfo } from "./lib/api";
+  import { composer, showWeekOf } from "./lib/composer.svelte";
   import { screenInfo, type ScreenId } from "./lib/navigation";
   import { droppedFiles, isDraggingFiles } from "./lib/scan";
   import { applyTheme, onSystemThemeChange, parseThemeChoice, type ThemeChoice } from "./lib/theme";
@@ -124,7 +127,37 @@
     />
     <main class="content">
       {#if screen === "wardrobe"}
-        <WardrobeScreen focusId={focusGarmentId} onscan={() => (screen = "scan")} />
+        <WardrobeScreen
+          focusId={focusGarmentId}
+          onscan={() => (screen = "scan")}
+          oncompose={(garment) => {
+            // « Créer une tenue avec » : l'écran Tenues part de ce vêtement.
+            composer.request = { kind: "start", garmentId: garment.id };
+            screen = "outfits";
+          }}
+        />
+      {:else if screen === "outfits"}
+        <OutfitsScreen onscan={() => (screen = "scan")} />
+      {:else if screen === "planning"}
+        <PlanningScreen
+          onopen={(entry) => {
+            // « Ouvrir dans Tenues » : l'écran Tenues affiche cette tenue.
+            composer.request = {
+              kind: "open",
+              garmentIds: entry.pieces.map((piece) => piece.garmentId),
+              day: entry.day,
+            };
+            screen = "outfits";
+          }}
+          oncompose={(day) => {
+            // « Composer une tenue pour ce jour » : Tenues, sur la bonne semaine,
+            // avec ce jour mis en avant dans « Planifier ».
+            composer.request = null;
+            composer.targetDay = day;
+            showWeekOf(day);
+            screen = "outfits";
+          }}
+        />
       {:else if screen === "scan"}
         <ScanScreen
           os={info.os}

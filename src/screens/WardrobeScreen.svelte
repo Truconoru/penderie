@@ -24,10 +24,13 @@
   let {
     focusId = null,
     onscan,
+    oncompose,
   }: {
     /** Le vêtement à sélectionner en arrivant (par exemple, celui qu'on vient de numériser). */
     focusId?: number | null;
     onscan: () => void;
+    /** « Créer une tenue avec » ce vêtement. */
+    oncompose: (garment: Garment) => void;
   } = $props();
 
   // --- Les données affichées ---
@@ -327,6 +330,7 @@
       garment={selected}
       {categories}
       {seasons}
+      oncompose={() => selected && oncompose(selected)}
       onedit={() => (editing = selected)}
       ondelete={() => (deleting = selected)}
     />
@@ -347,7 +351,7 @@
 {#if deleting}
   <ConfirmDialog
     title="Supprimer ce vêtement ?"
-    message="« {deleting.name} » sera supprimé de ta garde-robe, avec sa photo et son historique."
+    message="« {deleting.name} » sera supprimé de ta garde-robe, avec sa photo et son historique. Il sera aussi retiré des tenues du planning."
     detail="Cette action est définitive."
     confirmLabel="Supprimer"
     onconfirm={deleteGarment}

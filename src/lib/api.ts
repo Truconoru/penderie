@@ -77,6 +77,53 @@ export type ScanResult = {
   colors: ColorSuggestions;
 };
 
+/** Un vêtement d'une tenue du planning (voir src-tauri/src/outfits.rs). */
+export type OutfitPiece = {
+  garmentId: number;
+  /** L'emplacement dans la tenue : "outerwear", "top", "bottom", "shoes" ou "accessory". */
+  slot: string;
+  name: string;
+  colorHex: string;
+  photoPath: string | null;
+};
+
+/** Une tenue placée sur un jour du planning. */
+export type CalendarEntry = {
+  id: number;
+  /** "AAAA-MM-JJ" */
+  day: string;
+  outfitId: number;
+  /** Vrai : portée. Faux : seulement prévue. */
+  worn: boolean;
+  pieces: OutfitPiece[];
+};
+
+export type Calendar = {
+  /** La date du jour selon l'ordinateur, "AAAA-MM-JJ". */
+  today: string;
+  entries: CalendarEntry[];
+};
+
+/** Le résultat d'une modification du planning. */
+export type CalendarChange = {
+  entry: CalendarEntry;
+  /** Nombre de vêtements dont le compteur « porté » a changé. */
+  countersChanged: number;
+  /** Vrai si rien n'a changé (la tenue était déjà dans cet état). */
+  unchanged: boolean;
+};
+
+/** Une tenue proposée autour d'une pièce délaissée (voir src-tauri/src/suggestions.rs). */
+export type Suggestion = { pieces: number[]; highlight: number };
+
+export type SurpriseRequest = {
+  season: string;
+  /** Les vêtements de la tenue affichée. */
+  current: number[];
+  /** Les emplacements à ne pas changer. */
+  locked: string[];
+};
+
 export const api = {
   appInfo: () => invoke<AppInfo>("app_info"),
   listCategories: () => invoke<Category[]>("list_categories"),
@@ -91,6 +138,17 @@ export const api = {
   getSettings: () => invoke<Record<string, string>>("get_settings"),
   setSetting: (key: string, value: string) => invoke<void>("set_setting", { key, value }),
   openDataFolder: () => invoke<void>("open_data_folder"),
+
+  // Tenues et planning
+  surpriseOutfit: (request: SurpriseRequest) => invoke<number[]>("surprise_outfit", { request }),
+  suggestOutfits: (season: string) => invoke<Suggestion[]>("suggest_outfits", { season }),
+  listCalendar: (from: string, to: string) => invoke<Calendar>("list_calendar", { from, to }),
+  /** Prévoit la tenue pour ce jour (`worn` faux), ou la note comme portée (`worn` vrai). */
+  addToCalendar: (garmentIds: number[], day: string, worn: boolean) =>
+    invoke<CalendarChange>("add_to_calendar", { garmentIds, day, worn }),
+  setCalendarWorn: (entryId: number, worn: boolean) =>
+    invoke<CalendarChange>("set_calendar_worn", { entryId, worn }),
+  removeFromCalendar: (entryId: number) => invoke<number>("remove_from_calendar", { entryId }),
 
   // Numériser : la photo et le contour retouché sont envoyés en octets bruts
   // (bien plus rapide que du texte JSON pour des millions de pixels).
