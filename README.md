@@ -3,7 +3,15 @@
 Application de bureau pour **photographier, cataloguer et combiner ses vêtements**.
 100 % locale et hors ligne : aucune connexion internet, aucun compte, aucune télémétrie.
 
-> **État : étape 6 sur 9** (statistiques et sauvegardes). On peut parcourir, chercher, modifier et supprimer ses vêtements (13 exemples au premier lancement), **numériser** les siens (photo par webcam, glisser-déposer ou fichiers, fond retiré automatiquement sur l'ordinateur, fiche pré-remplie), **composer des tenues** (« Surprends-moi » de saison, suggestions autour des pièces délaissées), les **prévoir** dans la semaine et les noter **portées** (compteurs mis à jour), et retrouver le tout dans le **Planning** du mois. La **Galerie** garde les tenues réussies comme **looks** (mise à plat, filtres par occasion, favoris, idées jamais portées, « porté N fois »), les range en **moodboards**, et **exporte un look en image PNG** pour le partager soi-même. Les **Statistiques** montrent les pièces les plus et les moins portées, la répartition par catégorie et par couleur, et celles qui dorment depuis 1, 3, 6 ou 12 mois. L'écran **Tes données** **exporte** toute la garde-robe dans un fichier zip, l'**importe** sur un autre ordinateur (avec un aperçu avant de remplacer quoi que ce soit) et fait une **sauvegarde automatique** par jour au démarrage (les 5 dernières gardées, réglable). Le paquet à décompresser pour Windows arrive à l'étape 7.
+> **État : étape 7 sur 9** (version Windows à livrer). On peut parcourir, chercher, modifier et supprimer ses vêtements (13 exemples au premier lancement), **numériser** les siens (photo par webcam, glisser-déposer ou fichiers, fond retiré automatiquement sur l'ordinateur, fiche pré-remplie), **composer des tenues** (« Surprends-moi » de saison, suggestions autour des pièces délaissées), les **prévoir** dans la semaine et les noter **portées** (compteurs mis à jour), et retrouver le tout dans le **Planning** du mois. La **Galerie** garde les tenues réussies comme **looks** (mise à plat, filtres par occasion, favoris, idées jamais portées, « porté N fois »), les range en **moodboards**, et **exporte un look en image PNG** pour le partager soi-même. Les **Statistiques** montrent les pièces les plus et les moins portées, la répartition par catégorie et par couleur, et celles qui dorment depuis 1, 3, 6 ou 12 mois. L'écran **Tes données** **exporte** toute la garde-robe dans un fichier zip, l'**importe** sur un autre ordinateur (avec un aperçu avant de remplacer quoi que ce soit) et fait une **sauvegarde automatique** par jour au démarrage (les 5 dernières gardées, réglable). Sous Windows, Penderie se livre dans un **zip** : on l'extrait, on double-clique sur « Installer Penderie », sans droits administrateur. La version Mac arrive à l'étape 8.
+
+## Installer Penderie (Windows 10 ou 11)
+
+1. Clic droit sur le zip `Penderie-…-windows-x64.zip`, **Extraire tout…**, puis **Extraire**.
+2. Dans le dossier extrait, double-clic sur **Installer Penderie**. Si Windows affiche « Windows a protégé votre ordinateur » : **Informations complémentaires**, puis **Exécuter quand même** (Penderie n'a pas de certificat de signature payant).
+3. Penderie est copiée dans `%LOCALAPPDATA%\Programs\Penderie`, avec une icône sur le Bureau et dans le menu Démarrer, et une ligne dans Paramètres > Applications pour la désinstaller. La désinstallation garde les données et les sauvegardes.
+
+Le mode d'emploi complet, écrit pour quelqu'un qui débute, est le `LISEZMOI.md` du zip (source : [`packaging/LISEZMOI.md`](packaging/LISEZMOI.md)).
 
 ## Où sont mes données ?
 
@@ -50,11 +58,19 @@ npm run check
 cd src-tauri && cargo test
 ```
 
+Fabriquer le zip Windows (sur le PC Windows) : double-clic sur `outils\fabriquer-zip-windows.cmd`. Le zip arrive dans `livraison\` (détails dans [`docs/INSTALLER_LES_OUTILS_WINDOWS.md`](docs/INSTALLER_LES_OUTILS_WINDOWS.md), section 7). Après l'ajout ou la mise à jour d'une bibliothèque, refaire les listes de licences jointes au zip :
+
+```bash
+node outils/generer-licences.mjs
+```
+
 ## Technologies
 
 Tauri 2 (Rust) · Svelte 5 · TypeScript · Vite.
 
 ## Licences des éléments tiers
+
+Les licences de toutes les bibliothèques compilées dans Penderie sont dans [`packaging/licences/`](packaging/licences/) et jointes au zip. En particulier :
 
 - Polices **Inter** et **Space Grotesk** : SIL Open Font License 1.1 (textes dans `src/assets/fonts/`).
 - Images des vêtements d'exemple : dessinées pour ce projet (sources SVG dans `src-tauri/samples/sources/`).

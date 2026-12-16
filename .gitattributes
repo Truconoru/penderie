@@ -5,6 +5,7 @@
 * text=auto
 # Scripts Windows : fins de ligne Windows.
 *.ps1 text eol=crlf
+*.cmd text eol=crlf
 # Scripts macOS / Linux : fins de ligne Unix, sinon ils ne s'exécutent pas.
 *.sh text eol=lf
 *.command text eol=lf

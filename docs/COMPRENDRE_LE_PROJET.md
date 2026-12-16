@@ -2,7 +2,7 @@
 
 Ce document explique **comment Penderie est construite**, pour apprendre les bases de l'informatique à travers un vrai projet. Il grandit avec l'application : il est complété à chaque étape.
 
-> **État actuel : étape 6 sur 9, les statistiques et la sauvegarde.** Penderie range les vêtements dans une base de données sur ton ordinateur et affiche la garde-robe (grille, filtres, recherche, fiche, modification, suppression). L'écran **Numériser** (étape 3) ajoute tes propres vêtements : photo, **détourage automatique** par un petit modèle d'IA qui tourne sur ton ordinateur, retouche du contour, fiche pré-remplie. Depuis l'étape 4, l'écran **Tenues** compose une tenue (Veste, Haut, Bas, Chaussures et accessoires), en tire une au hasard avec « Surprends-moi », propose des tenues autour des pièces délaissées, la prévoit dans la semaine ou la note « portée aujourd'hui » ; l'écran **Planning** montre le mois, avec les tenues portées et prévues. Depuis l'étape 5, l'écran **Galerie** rassemble tes **looks** (les tenues que tu enregistres), posés « à plat » comme sur une photo prise d'en haut, avec des filtres par occasion, un cœur pour les favoris, des **moodboards** pour les regrouper par thème, et l'**export d'un look en image PNG** pour le partager. Depuis l'étape 6, l'écran **Statistiques** montre les pièces les plus et les moins portées, la répartition par catégorie et par couleur, et celles que tu n'as pas mises depuis des mois ; l'écran **Tes données** exporte toute la garde-robe dans un fichier zip (pour la sauvegarder ou la donner à quelqu'un), l'importe, et garde des **sauvegardes** datées, dont une automatique par jour. Il reste à préparer les versions à livrer (étapes 7 et 8).
+> **État actuel : étape 7 sur 9, la version Windows à livrer.** Penderie range les vêtements dans une base de données sur ton ordinateur et affiche la garde-robe (grille, filtres, recherche, fiche, modification, suppression). L'écran **Numériser** (étape 3) ajoute tes propres vêtements : photo, **détourage automatique** par un petit modèle d'IA qui tourne sur ton ordinateur, retouche du contour, fiche pré-remplie. Depuis l'étape 4, l'écran **Tenues** compose une tenue (Veste, Haut, Bas, Chaussures et accessoires), en tire une au hasard avec « Surprends-moi », propose des tenues autour des pièces délaissées, la prévoit dans la semaine ou la note « portée aujourd'hui » ; l'écran **Planning** montre le mois, avec les tenues portées et prévues. Depuis l'étape 5, l'écran **Galerie** rassemble tes **looks** (les tenues que tu enregistres), posés « à plat » comme sur une photo prise d'en haut, avec des filtres par occasion, un cœur pour les favoris, des **moodboards** pour les regrouper par thème, et l'**export d'un look en image PNG** pour le partager. Depuis l'étape 6, l'écran **Statistiques** montre les pièces les plus et les moins portées, la répartition par catégorie et par couleur, et celles que tu n'as pas mises depuis des mois ; l'écran **Tes données** exporte toute la garde-robe dans un fichier zip (pour la sauvegarder ou la donner à quelqu'un), l'importe, et garde des **sauvegardes** datées, dont une automatique par jour. Depuis l'étape 7, Penderie se livre sous Windows dans un simple **fichier zip** : on le décompresse, on double-clique sur **« Installer Penderie »**, et elle apparaît sur le Bureau et dans le menu Démarrer, sans droits administrateur ; la désinstallation garde tes données. Il reste la version Mac (étape 8) et la relecture finale (étape 9).
 
 **Comment le lire :**
 
@@ -21,6 +21,7 @@ Ce document explique **comment Penderie est construite**, pour apprendre les bas
 | 4. Tenues et planning | Écran Tenues : 4 emplacements + accessoires, « Changer », cadenas, saisons, « Surprends-moi » (tirage au hasard de saison), 3 suggestions autour des pièces délaissées, semaine à planifier, « Portée aujourd'hui » (compteurs mis à jour). Écran Planning : calendrier du mois, tenues portées et prévues, détail du jour. 2 vêtements d'exemple d'hiver | 1, 2, **4**, **6** (nouvelle), 9, 10, 11, 13, 14, 15 et l'annexe |
 | 5. Galerie de mode et export | Écran Galerie : les looks (tenues enregistrées) en « mise à plat », filtres Tout, Favoris, Bureau, Soirée, Week-end, Sport et Idées (looks jamais portés), cœur des favoris, « porté N fois », panneau de détail. Moodboards : créer, renommer, choisir les looks, supprimer. « Ajouter à la galerie » depuis l'écran Tenues. Export d'un look en image PNG, avec la fenêtre « Enregistrer sous » du système. 4 looks et 1 moodboard d'exemple, images d'exemple recadrées | 1, 2, 3, 4, 6, **7** (nouvelle), 9, 10, 11, 13, 14, 15 et l'annexe |
 | 6. Statistiques et sauvegardes | Écran Statistiques : pièces les plus et les moins portées, répartition par catégorie et par couleur, pièces pas portées depuis 1, 3, 6 ou 12 mois (avec « Créer une tenue »). Écran Tes données : export de toutes les données dans un fichier zip, import avec aperçu et confirmation (copie de sécurité juste avant), sauvegardes datées (automatique une fois par jour au démarrage, manuelle, nombre gardé réglable, restaurer, supprimer). Restauration possible depuis l'écran d'erreur si la base est abîmée. Les messages temporaires restent affichés tant que la souris est dessus | 1, 2, 3, 4, **8** (nouvelle), 9, 10, 11, 12, 13, 14, 15 et l'annexe |
+| 7. Packaging Windows | Le zip à donner : `Penderie.exe`, « Installer Penderie » et « Desinstaller Penderie » (un double-clic, sans ouvrir PowerShell), les scripts `setup.ps1` et `uninstall.ps1` commentés ligne par ligne, un LISEZMOI pour une personne qui ne connaît pas l'informatique, et les licences. L'installation copie Penderie dans ton compte (`%LOCALAPPDATA%\Programs\Penderie`), crée les raccourcis du Bureau et du menu Démarrer et l'ajoute à Paramètres > Applications ; la désinstallation retire tout cela et garde tes données et tes sauvegardes. Un double-clic sur `outils\fabriquer-zip-windows.cmd` compile Penderie et fabrique le zip | 2, 3, 4, 9, 10, **11**, **12**, 13, 14, 15 et l'annexe |
 
 Les numéros de la dernière colonne sont ceux d'aujourd'hui : l'étape 4 a inséré la section 6, l'étape 5 la section 7, l'étape 6 la section 8, et les sections suivantes ont avancé d'un cran à chaque fois.
 
@@ -234,11 +235,13 @@ Les deux descriptions (TypeScript et Rust) doivent rester **identiques** : si tu
 | **JSON** | `package.json`, `tauri.conf.json` | Des réglages rangés en paires `"nom": valeur` |
 | **TOML** | `Cargo.toml` | La même idée, avec une syntaxe différente, côté Rust |
 | **Markdown** | ce document, `README.md` | Du texte avec une mise en forme simple (`#` = titre, `**gras**`) |
-| **PowerShell** | `outils/*.ps1` | Des scripts pour Windows |
+| **PowerShell** | `packaging/windows/*.ps1`, `outils/*.ps1` | Des scripts pour Windows : l'installation, la désinstallation, la fabrication du zip (section 12) |
+| **Fichier de commandes** (`.cmd`) | `packaging/windows/*.cmd`, `outils/*.cmd` | Le plus ancien langage de script de Windows, qu'un double-clic lance. Ceux de Penderie ne font qu'une chose : lancer un script PowerShell avec les bonnes options (section 12) |
+| **JavaScript pour Node.js** (`.mjs`) | `outils/generer-licences.mjs` | Un script lancé par Node.js, en dehors de l'application : il refait les listes de licences (section 10) |
 | **SQL** | `src-tauri/migrations/*.sql`, et des requêtes dans `src-tauri/src/*.rs` | Le langage pour créer et interroger la base de données (section 4) |
 | **SVG** | les icônes (`src/lib/icons.ts`), les dessins des exemples (`src-tauri/samples/sources/`) | Un dessin décrit par du texte (des traits, des courbes) |
 | **PNG** | `src-tauri/samples/*.png` | Une image qui peut avoir des zones transparentes : le fond autour du vêtement |
-| **ZIP** | les exports et les sauvegardes de tes données (section 8) | Plusieurs fichiers rangés et compressés dans un seul, que tous les systèmes savent ouvrir |
+| **ZIP** | les exports et les sauvegardes de tes données (section 8), la version de Penderie à donner (section 12) | Plusieurs fichiers rangés et compressés dans un seul, que tous les systèmes savent ouvrir |
 
 ### Une convention de nommage
 
@@ -346,17 +349,18 @@ Cette porte est **limitée au seul dossier des photos**. Dans `tauri.conf.json`,
 
 | | Mode développement | Version finale |
 |---|---|---|
-| Commande | `npm run tauri dev` | `npm run tauri build` *(étape 7)* |
+| Commande | `npm run tauri dev` | Double-clic sur `outils\fabriquer-zip-windows.cmd`, qui lance `tauri build` (section 10) |
 | D'où vient l'interface | Du serveur de **Vite**, à l'adresse `http://127.0.0.1:1420` (`127.0.0.1` = « cet ordinateur uniquement ») | De l'intérieur de l'exécutable |
 | Modifications | Visibles **tout de suite** (rechargement à chaud) | Il faut refabriquer l'application |
 | Vitesse | Plus lent, mais pratique pour tester | Optimisé |
+| Résultat | Une fenêtre ouverte depuis le Terminal | `Penderie.exe`, rangé avec les scripts dans un zip à donner (`livraison\`) |
 
 ### Le fichier `tauri.conf.json`, clé par clé
 
 | Clé | Valeur | Rôle |
 |---|---|---|
 | `productName` | `Penderie` | Le nom affiché de l'application |
-| `version` | `0.6.0` | Le numéro de version (augmenté à chaque étape : 0.6.0 pour l'étape 6). Il est écrit dans chaque sauvegarde (section 8) |
+| `version` | `0.7.0` | Le numéro de version (augmenté à chaque étape : 0.7.0 pour l'étape 7). Il est écrit dans chaque sauvegarde (section 8), dans le nom du zip et dans `Penderie.exe` (Propriétés > Détails), où le script d'installation le lit (section 12) |
 | `identifier` | `fr.penderie.garderobe` | L'identifiant unique de l'application, utilisé par macOS (sous forme de « nom de domaine à l'envers ») |
 | `build.devUrl` | `http://127.0.0.1:1420` | Où trouver l'interface en mode développement |
 | `build.frontendDist` | `../dist` | Où trouver l'interface fabriquée par Vite, pour l'embarquer |
@@ -365,7 +369,9 @@ Cette porte est **limitée au seul dossier des photos**. Dans `tauri.conf.json`,
 | `app.security.csp` / `devCsp` | voir le tableau plus haut | Les règles de sécurité (version finale / développement) |
 | `app.security.freezePrototype` | `true` | Une protection de plus contre certaines attaques en JavaScript |
 | `app.security.assetProtocol` | `enable: true`, `scope: []` | Active l'adresse `asset` pour afficher les photos ; la liste des dossiers permis est vide au départ (Rust n'y ajoute que `data/photos/`) |
-| `bundle.active` | `false` | Pas d'installateur : on livrera un simple zip (étapes 7 et 8) |
+| `bundle.active` | `false` | Pas d'installateur : `tauri build` fabrique seulement le programme, et notre script le range dans un zip (section 10) |
+| `bundle.publisher` | `Penderie (projet personnel)` | Le nom de l'éditeur, écrit dans les informations cachées de `Penderie.exe` (les antivirus les lisent). Le script d'installation affiche le même texte dans Paramètres > Applications |
+| `bundle.copyright` | `Penderie, projet personnel, 2026` | La mention « Copyright » écrite dans `Penderie.exe` (Propriétés > Détails) |
 | `bundle.icon` | `icons/...` | Les icônes de l'application, à toutes les tailles |
 
 ---
@@ -393,6 +399,8 @@ Penderie/
 ```
 
 Mettre à jour l'application ne touche **jamais** à ce dossier : l'application et tes données vivent à deux endroits différents.
+
+Depuis l'étape 7, c'est vrai aussi pour l'installation. Sous Windows, le programme est copié dans un **autre** dossier, `%LOCALAPPDATA%\Programs\Penderie`. Installer une nouvelle version remplace ce dossier-là ; désinstaller Penderie le supprime, mais **garde** le dossier `Penderie` de tes données et de tes sauvegardes (section 12).
 
 Les **sauvegardes** sont rangées **à côté** de `data/`, pas dedans : sinon, chaque sauvegarde contiendrait toutes les précédentes, et grossirait à chaque fois.
 
@@ -1272,7 +1280,7 @@ sequenceDiagram
     UI->>Rust: invoke("choose_import_file")
     Note over Rust: fenêtre « Ouvrir » du système :<br/>tu choisis le fichier
     Rust->>Disque: décompresse dans import-en-cours/
-    Note over Rust: vérifie la base (lisible, faite par Penderie,<br/>pas par une version plus récente) ;<br/>met la COPIE à jour si elle est ancienne
+    Note over Rust: vérifie la base (lisible, faite par Penderie,<br/>pas par une version plus récente),<br/>puis met la COPIE à jour si elle est ancienne
     Rust-->>UI: ce que contient le zip, et tes données actuelles
     UI-->>Toi: « Importer ces données ? » (curseur sur « Annuler »)
     Toi->>UI: « Remplacer mes données »
@@ -1338,7 +1346,7 @@ penderie/
 ├── vite.config.ts                 Réglages de Vite (port 1420, navigateurs visés)
 ├── svelte.config.js               Réglages de Svelte (TypeScript dans les fichiers .svelte)
 ├── tsconfig.json                  Réglages de TypeScript (niveau d'exigence des vérifications)
-├── .gitignore                     Fichiers que Git doit ignorer (node_modules, dist…)
+├── .gitignore                     Fichiers que Git doit ignorer (node_modules, dist, livraison…)
 ├── .gitattributes                 Règles de fins de ligne pour Windows / macOS / Linux
 ├── .vscode/extensions.json        Extensions recommandées pour VS Code
 │
@@ -1412,7 +1420,7 @@ penderie/
 │   ├── Cargo.toml                 Fiche du cœur : bibliothèques Rust utilisées
 │   ├── Cargo.lock                 Versions exactes des bibliothèques (généré, ne pas modifier)
 │   ├── build.rs                   Petit programme lancé avant la compilation
-│   ├── tauri.conf.json            Réglages de Tauri : fenêtre, sécurité (CSP), icônes
+│   ├── tauri.conf.json            Réglages de Tauri : fenêtre, sécurité (CSP), icônes, version
 │   ├── capabilities/default.json  Permissions accordées à l'interface (le strict minimum)
 │   ├── icons/                     Icône de l'application (app-icon.svg = la source)
 │   ├── migrations/                La structure de la base de données (scripts SQL numérotés)
@@ -1465,9 +1473,28 @@ penderie/
 │   ├── CAHIER_DES_CHARGES.md      La demande initiale, complète (ce que l'application doit faire)
 │   └── INSTALLER_LES_OUTILS_WINDOWS.md  Préparer ton PC pour développer
 │
-├── outils/
-│   └── verifier-environnement-windows.ps1  Vérifie que ton PC a les bons outils (lecture seule)
+├── outils/                        LES OUTILS DU DÉVELOPPEUR (ils ne sont pas livrés)
+│   ├── verifier-environnement-windows.cmd  Double-clic : lance la vérification ci-dessous
+│   ├── verifier-environnement-windows.ps1  Vérifie que ton PC a les bons outils (lecture seule)
+│   ├── fabriquer-zip-windows.cmd  Double-clic : lance la fabrication ci-dessous
+│   ├── fabriquer-zip-windows.ps1  Compile Penderie et fabrique le zip Windows dans livraison\
+│   └── generer-licences.mjs       Refait les listes de licences (après un changement de bibliothèques)
 │
+├── packaging/                     CE QUI EST LIVRÉ AVEC LE PROGRAMME (section 12)
+│   ├── LISEZMOI.md                Le mode d'emploi joint au zip, écrit pour quelqu'un qui débute
+│   ├── windows/                   Les scripts du zip Windows
+│   │   ├── Installer Penderie.cmd     Double-clic : lance setup.ps1
+│   │   ├── Desinstaller Penderie.cmd  Double-clic : lance uninstall.ps1
+│   │   ├── setup.ps1                  L'installation : copie, raccourcis, Paramètres > Applications
+│   │   └── uninstall.ps1              La désinstallation : retire ce que setup.ps1 a créé, garde les données
+│   └── licences/                  Les licences des bibliothèques utilisées (section 10)
+│       ├── about.toml                 Les réglages de cargo-about (licences acceptées)
+│       ├── bibliotheques-rust-windows.txt  (et -macos, -linux) les bibliothèques Rust de chaque système
+│       ├── bibliotheques-javascript.txt    Les bibliothèques JavaScript embarquées dans l'interface
+│       ├── microsoft-webview2-sdk.txt      La licence du chargeur WebView2 de Microsoft (Windows)
+│       └── empreinte-des-dependances.txt   Permet de savoir si les listes sont à jour
+│
+├── livraison/                     (créé par fabriquer-zip-windows, ignoré par Git) : le zip à donner
 ├── node_modules/                  (créé par npm install, ignoré par Git)
 └── dist/                          (créé par Vite, ignoré par Git)
 ```
@@ -1518,7 +1545,8 @@ Comme tu n'as pas de Mac, la version Mac sera fabriquée par **GitHub Actions** 
 | `cargo test` | dossier `src-tauri` | Lance les tests automatiques du cœur Rust |
 | `cargo clippy` | dossier `src-tauri` | Relit le code Rust et signale les maladresses, comme un correcteur de style |
 | `cargo fmt` | dossier `src-tauri` | Remet en forme le code Rust (retraits, espaces) selon les règles communes |
-| `npm run tauri build` | dossier du projet | Fabrique la version finale *(étape 7)* |
+| `outils\fabriquer-zip-windows.cmd` | double-clic dans l'Explorateur | Fabrique la version finale et le zip Windows (voir plus bas) |
+| `node outils/generer-licences.mjs` | dossier du projet | Refait les listes de licences, après l'ajout ou la mise à jour d'une bibliothèque (voir plus bas) |
 
 ### Les tests automatiques
 
@@ -1715,11 +1743,76 @@ debug = false              # sans informations de débogage : exécutable de 150
 
 Les bibliothèques ne sont compilées qu'une fois : les optimiser ne ralentit que la toute première compilation. Résultat, sur la même photo : environ 1,5 seconde pour l'analyse et 0,4 seconde pour l'enregistrement en mode développement, et environ 1 seconde au total dans la version finale.
 
+### La version finale et le zip Windows (étape 7)
+
+Pour donner Penderie à quelqu'un, il faut la **version finale** : compilée en mode *release* (optimisée), avec l'interface rangée à l'intérieur de l'exécutable. Sur ton PC, un **double-clic sur `outils\fabriquer-zip-windows.cmd`** s'occupe de tout. Ce petit fichier lance le script `outils\fabriquer-zip-windows.ps1`, qui :
+
+1. **vérifie** les outils (Node.js, npm, Cargo), le numéro de version (le même dans `tauri.conf.json`, `package.json` et `Cargo.toml`), l'encodage des scripts livrés (section 12) et les listes de licences (voir plus bas) ;
+2. **installe** les bibliothèques JavaScript si le dossier `node_modules` manque (`npm ci`, qui reprend exactement les versions de `package-lock.json`) ;
+3. **compile** avec `tauri build --no-bundle` : Vite prépare l'interface (`npm run build`), puis Cargo compile le Rust en mode release. `--no-bundle` veut dire « pas d'installateur, seulement le programme » : `src-tauri\target\release\penderie.exe`. Le script vérifie ensuite que la version inscrite dans le programme est la bonne ;
+4. **rassemble** les fichiers à livrer dans `livraison\Penderie-0.7.0-windows-x64\` ;
+5. **fabrique** `livraison\Penderie-0.7.0-windows-x64.zip`, puis affiche sa taille et son **empreinte SHA-256**.
+
+La première fois, la compilation release prend **10 minutes ou plus** : c'est une compilation à part, qui ne réutilise pas celle du mode développement. Les fois suivantes, seul ce qui a changé est recompilé. Le dossier `livraison\` est ignoré par Git (`.gitignore`) : on le refabrique quand on veut.
+
+Le zip contient 13 fichiers :
+
+| Dans le zip | D'où il vient | À quoi il sert |
+|---|---|---|
+| `Penderie.exe` | `src-tauri\target\release\penderie.exe` | Le programme |
+| `Installer Penderie.cmd` | `packaging\windows\` | Double-clic : installe Penderie (section 12) |
+| `Desinstaller Penderie.cmd` | `packaging\windows\` | Double-clic : désinstalle Penderie |
+| `setup.ps1` et `uninstall.ps1` | `packaging\windows\` | Les scripts qui font le travail, commentés ligne par ligne |
+| `LISEZMOI.md` | `packaging\` | Le mode d'emploi, pour une personne qui ne connaît pas l'informatique |
+| `licences\bibliotheques-rust.txt` | `packaging\licences\bibliotheques-rust-windows.txt` | Les licences des bibliothèques Rust compilées dans le programme |
+| `licences\bibliotheques-javascript.txt` | `packaging\licences\` | Celles des bibliothèques JavaScript de l'interface |
+| `licences\microsoft-webview2-sdk.txt` | `packaging\licences\` | Celle du chargeur WebView2 de Microsoft (voir plus bas) |
+| `licences\police-inter-OFL.txt`, `licences\police-space-grotesk-OFL.txt` | `src\assets\fonts\` | Celles des polices |
+| `licences\modele-u2netp-Apache-2.0.txt`, `licences\modele-u2netp-LISEZMOI.md` | `src-tauri\models\` | Celle du modèle de détourage, avec ses auteurs |
+
+Quelques choix :
+
+- **Les fichiers sont à la racine du zip**, sans dossier autour : « Extraire tout » crée déjà un dossier du nom du zip. Un dossier de plus obligerait à le chercher.
+- **Les noms de fichiers n'ont pas d'accents** (« Desinstaller ») : certains outils de décompression abîment les accents des noms.
+- **Le zip est fabriqué avec la bibliothèque de compression de .NET**, fournie avec Windows, et chaque chemin y est écrit avec `/`, comme le veut le format zip. La commande toute faite `Compress-Archive` de Windows PowerShell 5.1 écrit des `\` : sur un Mac, `licences\bibliotheques-rust.txt` deviendrait un fichier au nom bizarre au lieu d'un fichier rangé dans un dossier.
+- **L'empreinte SHA-256** est un long nombre (64 caractères) calculé à partir de chaque octet du zip. Si tu la notes, tu pourras vérifier plus tard qu'un zip est bien celui que tu as fabriqué : le moindre octet changé donne une empreinte complètement différente. Elle change à chaque fabrication, même sans modification du code, car le zip contient aussi la date de chaque fichier.
+
+### Ce que contient `Penderie.exe`
+
+Le programme pèse **une cinquantaine de Mo** (le zip, compressé, une vingtaine). C'est beaucoup pour une application, mais tout est dedans : l'interface, le moteur de base de données SQLite, les décodeurs d'images, le moteur de détourage tract et son modèle (4,6 Mo), et le **chargeur de WebView2**, un petit morceau de code fourni par Microsoft qui trouve le WebView2 de Windows et l'ouvre. Il n'y a **aucun fichier à livrer à côté** du `.exe`, et rien n'est téléchargé au lancement.
+
+En revanche, le WebView2 lui-même (le moteur d'affichage, qui pèse plus de 100 Mo) n'est **pas** dans le zip : il est déjà installé sur Windows 10 et 11, et Microsoft le met à jour tout seul, comme le navigateur Edge. Le script d'installation vérifie qu'il est là.
+
+Tauri inscrit aussi dans le programme des **informations** que Windows affiche : clic droit sur `Penderie.exe`, **Propriétés**, onglet **Détails** : description (« Penderie »), version (0.7.0), nom du produit, copyright. Le script d'installation y lit la version, pour savoir si c'est une mise à jour (section 12).
+
+Le programme n'est **ni compressé, ni brouillé, ni signé** : il est livré tel que le compilateur le produit. La section 11 explique pourquoi.
+
+> **Sous Windows, la compilation utilise aussi `ml64.exe`.** La bibliothèque de calcul de tract contient des morceaux écrits en *assembleur* (le langage du processeur, à peine plus lisible que du binaire), pour que le détourage aille vite. Pour les traduire, Cargo appelle `ml64.exe`, l'assembleur de Microsoft, fourni avec les outils C++ (déjà installés pour le mode développement). Si la compilation s'arrête sur « Could not find ml64.exe », c'est que ces outils sont incomplets : voir `docs/INSTALLER_LES_OUTILS_WINDOWS.md`.
+
+### Les licences jointes au zip
+
+Penderie utilise près de 300 bibliothèques écrites par d'autres. Leurs **licences** (section 15, glossaire) permettent de les utiliser et de les redistribuer gratuitement, à une condition : **joindre leur texte** au programme qu'on distribue. C'est le rôle du dossier `licences` du zip.
+
+Écrire cette liste à la main serait impossible sans oubli. Deux outils la fabriquent :
+
+- **cargo-about** lit `Cargo.lock` et rassemble la licence de chaque bibliothèque Rust **vraiment compilée** pour le système visé : la liste de Windows n'est pas celle du Mac (la fenêtre, par exemple, ne se demande pas avec les mêmes bibliothèques). Le fichier `packaging/licences/about.toml` dit quelles licences sont acceptées (MIT, Apache 2.0, BSD…) : une bibliothèque sous une autre licence arrêterait la génération, le temps de vérifier qu'on a le droit de la livrer.
+- Pour le JavaScript, le script fait **une compilation de l'interface en mémoire** (avec Vite) et note les bibliothèques qui finissent vraiment dans le programme : seulement **2** (`svelte` et `@tauri-apps/api`) sur plus de 100 installées dans `node_modules`. Les autres sont des outils qui servent à fabriquer, pas à faire tourner.
+
+Les deux sont lancés par **`node outils/generer-licences.mjs`** (une minute environ, à lancer dans le dossier du projet). Il faut avoir installé cargo-about une fois : `cargo install cargo-about --locked --features cli`. On le relance après avoir ajouté ou mis à jour une bibliothèque (une nouvelle ligne dans `Cargo.toml` ou `package.json`, un `cargo update`…).
+
+Pour ne pas l'oublier, le script range une **empreinte** de la liste des bibliothèques et de leurs versions dans `packaging/licences/empreinte-des-dependances.txt`. `node outils/generer-licences.mjs --check` recalcule cette empreinte, sans rien écrire, et dit si les listes sont « à jour ». Le script de fabrication du zip fait cette vérification et t'avertit (en jaune) si ce n'est pas le cas ; il fabrique quand même le zip.
+
+La licence du **chargeur WebView2** (`microsoft-webview2-sdk.txt`) est à part : ce morceau de code de Microsoft est compilé dans `Penderie.exe` sous Windows, et sa licence (de type BSD) demande, elle aussi, que son texte accompagne le programme.
+
+### Vérifier sans Windows : la compilation croisée
+
+Le projet a été préparé sur un ordinateur Linux, sans Windows. Pour vérifier quand même la version Windows avant tes essais, Rust sait faire une **compilation croisée** : fabriquer, sous Linux, un `.exe` pour Windows. Ce `.exe` d'essai a permis de vérifier que tout compile, que les informations de Propriétés > Détails sont bien inscrites, et de fabriquer un vrai zip pour tester les scripts (section 12). Il n'est pas livré : la version que tu donneras est celle que tu compiles sur ton PC, avec les outils de Microsoft.
+
 ---
 
 ## 11. La sécurité
 
-Les quatre verrous anti-internet sont décrits dans la section 3. Le reste de cette section sera complété aux étapes 7 et 8 : **signature de code**, **SmartScreen** (Windows), **Gatekeeper** (macOS), **faux positifs des antivirus**, et pourquoi le script d'installation ne demande **jamais** les droits administrateur.
+Les quatre verrous anti-internet sont décrits dans la section 3. Cette section rassemble ce que chaque étape ajoute pour protéger tes données, puis ce qui se passe quand on **donne** l'application à quelqu'un (étape 7) : la **signature de code**, **SmartScreen**, la **marque internet**, les **faux positifs des antivirus**, et pourquoi l'installation ne demande **jamais** les droits administrateur. **Gatekeeper**, l'équivalent de SmartScreen sur Mac, arrivera à l'étape 8.
 
 ### Ce que l'étape 2 ajoute
 
@@ -1765,19 +1858,105 @@ Les quatre verrous anti-internet sont décrits dans la section 3. Le reste de ce
 - **Penderie n'efface que ses propres fichiers** : seules les sauvegardes automatiques sont élaguées, et seulement les fichiers dont le nom suit le modèle `penderie-AAAA-MM-JJ-HHhMM-auto.zip`. Un fichier que tu aurais rangé toi-même dans `sauvegardes/` n'est ni listé, ni effacé. Supprimer une sauvegarde de la liste demande confirmation, et Rust refuse tout nom qui ne désigne pas une sauvegarde de ce dossier.
 - **Les sauvegardes restent sur ton ordinateur** : pas de copie dans le cloud. C'est voulu (cahier des charges), mais cela veut dire qu'elles disparaîtraient avec l'ordinateur : l'export sur une clé USB est là pour ça.
 
+### Ce que l'étape 7 ajoute
+
+- **L'installation ne demande jamais les droits administrateur**, n'installe ni service ni tâche planifiée, et ne fait pas démarrer Penderie avec Windows (voir plus bas).
+- **Les scripts n'utilisent pas internet** : rien n'est téléchargé, ni pendant l'installation, ni après. Si WebView2 manque, le script le dit, sans aller le chercher.
+- **Les scripts sont lisibles** : du texte en clair, commenté ligne par ligne, sans commande cachée ni « encodée ».
+- **La désinstallation ne retire que ce que l'installation a créé.** Un raccourci n'est supprimé que s'il ouvre bien la Penderie installée : un autre raccourci du Bureau ne risque rien. Tes données et tes sauvegardes sont gardées.
+- **Le programme est livré tel que le compilateur le produit** : ni compressé, ni brouillé.
+- **Ses informations sont remplies** (nom, description, version, éditeur, copyright) : c'est la carte d'identité que lisent Windows et les antivirus.
+- **Une version plus ancienne ne remplace pas une plus récente sans ton accord** : elle pourrait refuser d'ouvrir des données enregistrées par la plus récente (section 4). Le script le signale et demande confirmation, « non » par défaut.
+
+### La signature de code
+
+Quand tu télécharges le programme d'un grand éditeur, il est **signé** : une marque numérique attachée au fichier prouve qui l'a fabriqué, et qu'il n'a pas été modifié depuis (une seule lettre changée, et la signature ne correspond plus). Pour signer, il faut un **certificat**, délivré par une entreprise spécialisée après vérification de l'identité, et payé chaque année (souvent plusieurs centaines d'euros).
+
+Penderie n'est **pas signée** : pour un projet personnel, le coût n'en vaut pas la peine, et le cahier des charges l'exclut. Windows ne sait donc pas qui l'a fabriquée, et le dit (« Éditeur inconnu »). Le texte « Penderie (projet personnel) » inscrit dans le programme n'y change rien : n'importe qui peut écrire n'importe quoi dans ces informations ; seule une signature le prouverait.
+
+Même signé, un programme tout nouveau peut déclencher des alertes au début : Windows tient aussi compte de sa **réputation**, c'est-à-dire du nombre de personnes qui l'ont déjà lancé sans problème.
+
+### SmartScreen et le Contrôle intelligent des applications
+
+**SmartScreen** est la protection de Windows qui se méfie des fichiers téléchargés. Quand tu ouvres un programme qui porte la marque internet (voir plus bas), Windows demande à Microsoft si ce fichier est connu ; il envoie pour cela son **empreinte** (section 10), pas le fichier. Un programme inconnu et non signé, comme Penderie, déclenche la fenêtre bleue **« Windows a protégé votre ordinateur »**. Le bouton pour continuer est caché exprès : il faut cliquer sur **« Informations complémentaires »**, puis sur **« Exécuter quand même »**. Windows peut aussi demander « Voulez-vous exécuter ce fichier ? » : on répond **« Exécuter »**.
+
+Pour Penderie, l'alerte apparaît au double-clic sur « Installer Penderie », qui vient du zip téléchargé. Une fois l'installation faite, elle ne revient plus : le script a retiré la marque internet du programme installé.
+
+C'est une alerte **utile** : elle arrête beaucoup de programmes piégés envoyés par courriel. La bonne règle, écrite dans le LISEZMOI : ne cliquer sur « Exécuter quand même » que pour un fichier reçu d'une personne de confiance, quand on s'attendait à le recevoir.
+
+Le **Contrôle intelligent des applications** (*Smart App Control*) est une protection plus stricte de Windows 11, activée sur certains ordinateurs neufs. Elle bloque les programmes qu'elle ne connaît pas et qui ne sont pas signés, **sans bouton pour passer outre**. Si elle bloque Penderie, la seule solution est de la désactiver (Sécurité Windows, « Contrôle des applications et du navigateur ») ; selon la version de Windows 11, elle ne peut parfois plus être réactivée ensuite. C'est une décision à prendre en connaissance de cause : le LISEZMOI l'explique sans la conseiller.
+
 ### La marque internet
 
-Une notion utile dès maintenant : la **« marque internet »**. Quand tu télécharges un fichier, Windows (et macOS) lui colle une **étiquette invisible** qui dit « ce fichier vient d'internet ». Grâce à elle, le système se méfie davantage : il affiche un avertissement avant d'ouvrir le fichier, ou bloque les scripts. C'est pour cela que le script de vérification se lance par « Exécuter avec PowerShell », qui autorise ce script précis pour cette fois.
+Quand tu télécharges un fichier, Windows lui colle une **étiquette invisible** qui dit « ce fichier vient d'internet » : un petit fichier caché, attaché au fichier, nommé `Zone.Identifier` (on parle de *Mark of the Web*, la « marque du web »). macOS fait pareil, avec l'étiquette `com.apple.quarantine` (étape 8). C'est cette marque qui déclenche SmartScreen. Quand on décompresse un zip marqué avec « Extraire tout », Windows recopie la marque sur **chaque** fichier extrait.
+
+Pour la voir : clic droit sur un fichier téléchargé, **Propriétés**. En bas de l'onglet Général, une case **« Débloquer »** apparaît, avec la phrase « Ce fichier provient d'un autre ordinateur et peut être bloqué pour protéger cet ordinateur ».
+
+Le script d'installation la retire avec la commande **`Unblock-File`** (l'équivalent de cocher « Débloquer »), sur les fichiers du zip puis sur ceux qu'il a installés : ouvrir Penderie ne déclenche donc plus d'alerte. Il ne la retire que des fichiers de Penderie, jamais ailleurs.
+
+Les scripts PowerShell portent eux aussi la marque, et Windows refuse normalement de lancer un script marqué. Les fichiers `.cmd` lancent donc nos scripts avec l'option `-ExecutionPolicy Bypass` : voir « La politique d'exécution », plus bas.
+
+### Les faux positifs des antivirus
+
+Un antivirus ne connaît pas tous les programmes du monde. Pour repérer un virus nouveau, il cherche aussi des **comportements suspects** : un programme qui se cache, qui télécharge du code, qui s'installe pour démarrer tout seul… Un programme honnête qui fait l'une de ces choses risque d'être pris pour un virus : c'est un **faux positif**.
+
+Ce que Penderie évite, pour ne pas ressembler à un virus :
+
+| Ce que font souvent les logiciels malveillants | Ce que fait Penderie |
+|---|---|
+| Compresser le programme (avec UPX par exemple) pour cacher son contenu | Programme livré tel que le compilateur le produit |
+| Brouiller le code (*obfuscation*) pour qu'on ne puisse pas le lire | Code lisible ; scripts commentés ligne par ligne |
+| Cacher des commandes PowerShell en base64 (`-EncodedCommand`) | Scripts en texte clair, lancés avec `-File` |
+| Télécharger la suite au lancement | Rien n'est téléchargé, jamais |
+| Demander les droits administrateur | Jamais |
+| S'installer pour démarrer avec Windows (service, tâche planifiée, clé « Run » du registre) | Rien de tout cela : Penderie ne démarre que quand tu l'ouvres |
+| Pas d'icône, pas de nom, pas de version | Icône, nom, version, éditeur et copyright inscrits dans le programme |
+
+Ça ne garantit rien : un antivirus peut quand même se méfier d'un programme récent, non signé, que peu de gens ont lancé. Si cela arrive, le LISEZMOI explique comment récupérer le fichier (Sécurité Windows, « Historique de protection »). On peut aussi signaler la fausse alerte à l'éditeur de l'antivirus : Microsoft propose un formulaire pour cela sur son site.
+
+Attention : certaines commandes de nos scripts (`Unblock-File`, `-ExecutionPolicy Bypass`) sont aussi utilisées par des logiciels malveillants. C'est une raison de plus pour que les scripts soient courts, en clair et commentés : toi, une autre personne ou un antivirus pouvez vérifier ce qu'ils font.
+
+### La politique d'exécution de PowerShell
+
+Par défaut, Windows refuse de lancer les scripts PowerShell (`.ps1`) : c'est la **politique d'exécution**. Sur ton PC de développement, tu l'as assouplie pour ton compte (`RemoteSigned`, voir `docs/INSTALLER_LES_OUTILS_WINDOWS.md`). La personne qui reçoit Penderie, elle, ne l'a pas fait, et ne doit pas avoir à le faire.
+
+Les fichiers `.cmd` du zip lancent donc PowerShell avec l'option **`-ExecutionPolicy Bypass`** : « pour ce lancement seulement, ne bloque pas ce script ». Le réglage de Windows n'est **pas** modifié : le prochain script téléchargé sera bloqué comme avant.
+
+Ce n'est pas une faille : Microsoft explique lui-même que la politique d'exécution **n'est pas une protection** contre les programmes malveillants (n'importe quel programme peut lancer PowerShell avec cette option), mais un garde-fou contre les lancements **par erreur**. Ici, le lancement est voulu : tu as double-cliqué sur « Installer Penderie », après l'alerte SmartScreen. L'autre solution, te demander de changer le réglage de Windows (`Set-ExecutionPolicy`), modifierait ton système durablement : c'est pire.
+
+Sur un ordinateur d'entreprise ou d'école, l'administrateur peut interdire les scripts pour de bon ; aucune option ne passe outre. Le LISEZMOI conseille alors d'installer Penderie sur un ordinateur personnel.
+
+### Pourquoi l'installation ne demande jamais les droits administrateur
+
+Sous Windows, certaines actions demandent les **droits administrateur** : écrire dans `C:\Program Files`, changer les réglages de tous les comptes, installer un service. Windows les accorde par la fenêtre « Voulez-vous autoriser cette application à apporter des modifications à votre appareil ? » : c'est le **Contrôle de compte d'utilisateur** (*UAC*).
+
+L'installation de Penderie n'en a pas besoin, parce qu'elle n'écrit que dans des endroits qui **appartiennent à ton compte** :
+
+| Ce qui est créé | Où | Pourquoi c'est permis sans droits administrateur |
+|---|---|---|
+| Le programme | `%LOCALAPPDATA%\Programs\Penderie` | Un dossier de ton compte, prévu par Windows pour les applications installées pour un seul utilisateur |
+| Le raccourci du menu Démarrer | ton menu Démarrer (`%APPDATA%\Microsoft\Windows\Start Menu\Programs`) | Chaque compte a son propre menu Démarrer |
+| Le raccourci du Bureau | ton Bureau | Chaque compte a son propre Bureau |
+| La ligne de Paramètres > Applications | dans le registre, `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Uninstall\fr.penderie.garderobe` | `HKEY_CURRENT_USER` (« HKCU ») est la partie du registre propre à ton compte |
+
+Pourquoi c'est mieux :
+
+- **Un script lancé en administrateur peut tout faire** sur l'ordinateur : il faudrait lui faire une confiance aveugle. Sans ces droits, même un script mal écrit ne pourrait abîmer que ton compte, pas Windows.
+- **L'installation marche aussi sur un compte « standard »**, sans droits administrateur (plus prudent au quotidien).
+- **Les antivirus s'en méfient moins.**
+- Une conséquence à connaître : Penderie est installée **pour ton compte seulement**. Une autre personne qui utilise le même PC avec son propre compte l'installe de son côté, et a ses propres données.
+
+Si « Installer Penderie » est quand même lancé en administrateur (clic droit, « Exécuter en tant qu'administrateur »), le script le signale et demande s'il doit continuer. Il prévient d'un piège : si Windows a demandé le mot de passe d'**un autre compte**, `%LOCALAPPDATA%` est celui de cet autre compte, et Penderie serait installée chez lui. Il ne propose pas non plus d'ouvrir Penderie à la fin : ouverte en administrateur, elle refuserait les fichiers glissés depuis l'Explorateur (Windows interdit à une fenêtre ordinaire de déposer quelque chose dans une fenêtre administrateur).
 
 ---
 
 ## 12. Les scripts
 
-Un **script** est un fichier texte qui contient une suite de commandes, exécutées l'une après l'autre. Les scripts d'installation et de désinstallation de Penderie arriveront à l'étape 7, avec une explication ligne par ligne. Il faudra alors décider ensemble si la désinstallation garde tes données et tes sauvegardes (les dossiers `data/` et `sauvegardes/`, section 8), et ce qu'elle fait d'un éventuel dossier `data-mis-de-cote-…` laissé par un import.
+Un **script** est un fichier texte qui contient une suite de commandes, exécutées l'une après l'autre. Penderie en a trois sortes : le script qui **vérifie** ton PC de développement (étape 1), les scripts d'**installation** et de **désinstallation** livrés dans le zip (étape 7), et le script qui **fabrique** le zip (section 10). Les scripts du zip sont expliqués ici ligne par ligne pour les lanceurs `.cmd`, et bloc par bloc pour les scripts PowerShell, dont chaque ligne est déjà commentée dans le fichier lui-même : ouvre-les à côté de ce texte.
 
 ### Le script de vérification (`outils/verifier-environnement-windows.ps1`)
 
-Il est écrit en **PowerShell**, le langage de script de Windows. Il **lit** seulement : il ne modifie rien, ne demande pas les droits administrateur et n'utilise pas internet. Chaque ligne y est commentée ; voici les notions qu'il utilise :
+Pour le lancer : double-clic sur `outils\verifier-environnement-windows.cmd`, juste à côté. Il est écrit en **PowerShell**, le langage de script de Windows. Il **lit** seulement : il ne modifie rien, ne demande pas les droits administrateur et n'utilise pas internet. Chaque ligne y est commentée ; voici les notions qu'il utilise :
 
 | Notion | Exemple dans le script | Explication |
 |---|---|---|
@@ -1789,7 +1968,284 @@ Il est écrit en **PowerShell**, le langage de script de Windows. Il **lit** seu
 | Tuyau | `… \| Select-Object -First 1` | Le résultat de la commande de gauche est envoyé à celle de droite |
 | Registre | `Get-ItemProperty -Path "HKLM:\…"` | La base de réglages de Windows, où les logiciels notent leur version |
 
-Le fichier est enregistré en **UTF-8 avec BOM** : une petite marque invisible au début du fichier, sans laquelle Windows PowerShell afficherait mal les accents.
+### Du zip à Penderie installée
+
+```mermaid
+flowchart TD
+    Z["Penderie-0.7.0-windows-x64.zip<br/>reçu, avec la marque internet"] -- "clic droit, Extraire tout" --> D["Dossier extrait<br/>par exemple dans Téléchargements"]
+    D -- "double-clic" --> CMD["Installer Penderie.cmd"]
+    CMD -- "lance PowerShell" --> SETUP["setup.ps1"]
+    SETUP --> P["%LOCALAPPDATA%\Programs\Penderie<br/>Penderie.exe, uninstall.ps1, LISEZMOI, licences"]
+    SETUP --> R["Raccourcis Penderie<br/>Bureau et menu Démarrer"]
+    SETUP --> K["Ligne Penderie de<br/>Paramètres, Applications"]
+    R -- "double-clic" --> APP["Penderie.exe"]
+    APP --> DATA[("%LOCALAPPDATA%\Penderie<br/>data et sauvegardes")]
+```
+
+En texte : on extrait le zip, on double-clique sur « Installer Penderie » ; ce lanceur démarre `setup.ps1`, qui copie le programme dans ton compte, crée les raccourcis et ajoute Penderie à Paramètres > Applications. Ensuite, on ouvre Penderie par ses raccourcis, et c'est elle qui crée le dossier de tes données. Le dossier extrait du zip ne sert plus.
+
+Après l'installation, voici **ce qui est où**, et ce qu'en fait la désinstallation :
+
+| Quoi | Où | Créé par | La désinstallation… |
+|---|---|---|---|
+| Le programme (`Penderie.exe`, `uninstall.ps1`, `LISEZMOI.md`, `licences\`) | `%LOCALAPPDATA%\Programs\Penderie` | `setup.ps1` | le supprime |
+| Les raccourcis « Penderie » | ton menu Démarrer et ton Bureau | `setup.ps1` | les supprime (ceux qui ouvrent Penderie, même renommés) |
+| La ligne de Paramètres > Applications | registre, `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\fr.penderie.garderobe` | `setup.ps1` | la supprime |
+| Le cache d'affichage | `%LOCALAPPDATA%\fr.penderie.garderobe` | WebView2, à la première ouverture de Penderie | le supprime (il ne contient aucun vêtement) |
+| **Tes données et tes sauvegardes** | `%LOCALAPPDATA%\Penderie` (`data\`, `sauvegardes\`…) | Penderie, à sa première ouverture | **les garde** |
+
+Tout le dossier `%LOCALAPPDATA%\Penderie` est gardé, y compris un éventuel `data-mis-de-cote-…` laissé par un import (section 8). *(Choix de l'étape 7.)* Si tu réinstalles Penderie, tu retrouves tout. Pour effacer tes données aussi, supprime ce dossier toi-même : la désinstallation affiche son chemin.
+
+### Les lanceurs `.cmd`, ligne par ligne
+
+Un double-clic sur un fichier `.ps1` ne le lance pas : Windows l'ouvre dans le Bloc-notes, par sécurité. Le menu « Exécuter avec PowerShell » existe, mais il est rangé sous « Afficher d'autres options » dans Windows 11, et il se heurte à la politique d'exécution (section 11). D'où les deux **lanceurs** : des fichiers de commandes `.cmd`, le plus ancien type de script de Windows, qu'un double-clic exécute. Leur seul travail : lancer le script PowerShell avec les bonnes options. *(Demandé à l'étape 7 : tu ne dois jamais avoir à ouvrir PowerShell toi-même.)*
+
+Voici l'essentiel d'« Installer Penderie.cmd », sans ses lignes de commentaire (`rem`) et avec des messages raccourcis :
+
+```bat
+@echo off
+setlocal
+title Installer Penderie
+if not exist "%~dp0setup.ps1" goto missing
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%~dp0setup.ps1"
+if errorlevel 1 if not errorlevel 2 goto failed
+exit /b %errorlevel%
+
+:missing
+echo   Le fichier setup.ps1 manque dans ce dossier.
+echo   Il faut d'abord extraire tout le zip : clic droit sur le zip, puis Extraire tout.
+pause
+exit /b 1
+
+:failed
+echo   PowerShell n'a pas pu lancer setup.ps1 : lis le message ci-dessus.
+pause
+exit /b 1
+```
+
+| Ligne | Ce qu'elle fait |
+|---|---|
+| `@echo off` | N'affiche pas chaque commande avant de l'exécuter (le `@` cache aussi celle-ci) : la fenêtre ne montre que les messages |
+| `rem …` | Une ligne de commentaire (*remark*), ignorée |
+| `setlocal` | Les variables créées par ce fichier disparaîtront à la fin |
+| `title Installer Penderie` | Le titre de la fenêtre noire |
+| `%~dp0` | Le dossier où se trouve ce fichier `.cmd`, avec un `\` à la fin. Le script est cherché **à côté**, quel que soit le dossier d'où l'on lance |
+| `if not exist "%~dp0setup.ps1" goto missing` | Si `setup.ps1` n'est pas à côté (le zip n'a pas été extrait), saute à l'étiquette `:missing`, qui explique quoi faire |
+| `"%SystemRoot%\…\powershell.exe"` | Le Windows PowerShell fourni avec Windows, désigné par son **chemin complet** : un autre fichier nommé `powershell.exe` posé dans le dossier ne pourrait pas prendre sa place |
+| `-NoProfile` | Sans les réglages personnels de PowerShell (un « profil » pourrait changer le comportement du script) |
+| `-ExecutionPolicy Bypass` | Autorise ce script pour ce lancement seulement (section 11) |
+| `-File "%~dp0setup.ps1"` | Le script à exécuter. Les guillemets protègent les espaces du chemin |
+| `if errorlevel 1 if not errorlevel 2 goto failed` | `errorlevel` est le **code de sortie** du programme précédent. `if errorlevel 1` veut dire « 1 ou plus » : la ligne se lit donc « si le code vaut exactement 1 ». C'est le code de PowerShell quand il n'a pas pu lancer le script ; `setup.ps1`, lui, répond 0 (réussi ou annulé) ou 2 (problème déjà expliqué) |
+| `exit /b %errorlevel%` | Termine en gardant le code du script |
+| `:missing`, `:failed` | Des **étiquettes** : les endroits où sautent les `goto` |
+| `echo …` | Affiche un message (`echo.` : une ligne vide) |
+| `pause` | « Appuyez sur une touche pour continuer… » : laisse le temps de lire avant que la fenêtre se ferme |
+| `exit /b 1` | Termine avec le code 1 (« échec ») |
+
+« Desinstaller Penderie.cmd » est presque le même fichier, avec `uninstall.ps1`. Quelques précautions d'écriture :
+
+- **Pas d'accents dans les messages `echo`** : `cmd.exe` lit le fichier avec un ancien jeu de caractères, et afficherait « Ã© » à la place de « é ». Les accents restent permis dans les commentaires `rem`, qui ne sont jamais affichés.
+- **Des `goto` plutôt que des blocs entre parenthèses** : dans un bloc `( … )`, une parenthèse venue d'un chemin (un dossier « Penderie (1) », par exemple) pourrait fermer le bloc trop tôt. Les sauts vers des étiquettes n'ont pas ce piège.
+- **L'encodage et les fins de ligne** sont imposés : voir « L'encodage des scripts », plus bas.
+
+### `setup.ps1`, bloc par bloc
+
+Ouvre `packaging/windows/setup.ps1` à côté de ce texte : chaque ligne y est précédée d'un commentaire qui l'explique. Voici son plan, puis ses moments importants.
+
+```text
+En-tête            ce que fait le script, et ce qu'il ne fait jamais
+param(...)         deux options pour les essais : -NoPause, -NoLaunch
+Réglages           toute erreur arrête le script
+Petites fonctions  afficher, poser une question, trouver un dossier, créer un raccourci…
+try {
+  1. Vérifications : Windows, fichiers du zip, versions, WebView2, Penderie fermée
+  2. Retrait de la marque internet
+  3. Copie du programme
+  4. Raccourcis (menu Démarrer, Bureau)
+  5. Ajout à Paramètres > Applications
+  Fin : résumé, puis « Ouvrir Penderie maintenant ? »
+} catch {
+  message d'erreur en rouge, causes fréquentes
+}
+```
+
+**Les réglages du début**
+
+```powershell
+param(
+    [switch]$NoPause,
+    [switch]$NoLaunch
+)
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version 2.0
+```
+
+- `param(...)` déclare les **options** que le script accepte. Un `[switch]` est un interrupteur : présent (`-NoPause`), il vaut vrai ; absent, faux. Le double-clic ne passe aucune option : elles servent aux essais (voir « Comment ces scripts ont été vérifiés »).
+- `$ErrorActionPreference = 'Stop'` : par défaut, PowerShell affiche une erreur puis **continue** avec la commande suivante. Pour une installation, continuer à moitié serait dangereux : avec `Stop`, la moindre erreur saute directement au bloc `catch` de la fin.
+- `Set-StrictMode -Version 2.0` : PowerShell signale une variable jamais remplie (une faute de frappe dans son nom), au lieu de faire comme si elle était vide.
+
+**Les petites fonctions**
+
+| Fonction | Ce qu'elle fait |
+|---|---|
+| `Write-Step`, `Write-Info`, `Write-Done`, `Write-Caution` | Affichent un titre (en bleu), une information, ce qui est fait (`[OK]`, en vert), un avertissement (`[!]`, en jaune) |
+| `Read-YesNo` | Pose une question oui / non. Entrée donne la réponse par défaut, écrite en majuscule : `(O/n)` veut dire « oui par défaut » |
+| `Exit-Setup` | Attend la touche Entrée (le temps de lire), puis termine avec un code de sortie |
+| `Assert-SupportedWindows` | S'arrête si ce n'est pas Windows 10 ou 11 en 64 bits |
+| `Test-Elevated` | Dit si le script tourne en administrateur |
+| `Get-KnownFolder` | Demande à Windows où est un dossier « connu » (Bureau, menu Démarrer…), même déplacé, par exemple vers OneDrive |
+| `Get-ExeVersion` | Lit la version inscrite dans un programme (Propriétés > Détails) |
+| `Test-OlderVersion` | Compare deux versions : `0.6.0` est plus ancienne que `0.7.0` |
+| `Get-WebView2Version` | Cherche WebView2 dans le registre |
+| `Wait-PenderieClosed` | Attend que Penderie soit fermée : on ne peut pas remplacer un programme ouvert |
+| `Remove-FolderWithRetry` | Supprime un dossier, en réessayant jusqu'à 10 fois : juste après la fermeture de Penderie, Windows ou l'antivirus peuvent garder un fichier ouvert un instant |
+| `New-PenderieShortcut` | Crée un raccourci |
+| `Set-RegistryValue`, `Register-Uninstaller` | Écrivent dans le registre la ligne de Paramètres > Applications |
+
+**1. Vérifications**
+
+```powershell
+$sourceDir = $PSScriptRoot
+$sourceExe = Join-Path $sourceDir 'Penderie.exe'
+if (-not (Test-Path -LiteralPath $sourceExe)) {
+    throw ("Penderie.exe est introuvable dans le dossier de ce script : …")
+}
+```
+
+`$PSScriptRoot` est le dossier du script lui-même : le dossier extrait du zip. `Join-Path` colle deux morceaux de chemin avec le bon séparateur. `Test-Path` dit si un fichier existe, et `-not` inverse la réponse. `throw` déclenche une erreur avec un message : le script saute au `catch`, qui l'affiche. Si `Penderie.exe` manque, c'est presque toujours que le zip n'a pas été extrait (ou que l'antivirus l'a mis de côté) : le message le dit.
+
+```powershell
+$localAppData = Get-KnownFolder 'LocalApplicationData'
+$installDir = Join-Path $localAppData 'Programs\Penderie'
+$uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\fr.penderie.garderobe'
+```
+
+Les emplacements utilisés ensuite (voir le tableau « Ce qui est où »). `HKCU:` est le registre de ton compte, que PowerShell parcourt comme un disque.
+
+Viennent ensuite, dans l'ordre : le zip a-t-il été extrait **dans** le dossier d'installation (refusé : remplacer l'ancienne version effacerait le script en pleine installation) ; quelle version est installée et laquelle arrive (« Mise à jour de Penderie : 0.6.0 -> 0.7.0 ») ; une version **plus ancienne** demande confirmation, « non » par défaut ; WebView2 est-il là (sinon, un avertissement) ; le script tourne-t-il en administrateur (section 11) ; Penderie est-elle ouverte (alors : « Ferme sa fenêtre », puis Entrée).
+
+**2. La marque internet**
+
+```powershell
+Get-ChildItem -LiteralPath $sourceDir -Recurse -File | Unblock-File -ErrorAction SilentlyContinue
+```
+
+Une seule ligne, en deux temps reliés par le **tuyau** `|` : `Get-ChildItem` liste les fichiers du dossier extrait (`-Recurse` : sous-dossiers compris), et `Unblock-File` retire la marque internet de chacun (section 11). `-ErrorAction SilentlyContinue` : un échec ici n'est pas grave (Windows redemanderait seulement une confirmation), il ne doit pas arrêter l'installation.
+
+**3. La copie du programme**
+
+```powershell
+Remove-FolderWithRetry $installDir
+New-Item -ItemType Directory -Path $installDir -Force | Out-Null
+Copy-Item -LiteralPath $sourceExe -Destination $installDir
+```
+
+L'ancienne version est supprimée **en entier** avant la copie : un fichier qui n'existe plus dans la nouvelle version ne traîne pas. Ce dossier ne contient que le programme : tes données sont ailleurs. `| Out-Null` jette le compte rendu de `New-Item`, qui encombrerait l'écran. Les fichiers copiés sont ensuite débloqués eux aussi, par précaution.
+
+**4. Les raccourcis**
+
+```powershell
+$shell = New-Object -ComObject WScript.Shell
+$shortcut = $shell.CreateShortcut($ShortcutPath)
+$shortcut.TargetPath = $ExePath
+$shortcut.IconLocation = "$ExePath,0"
+$shortcut.Description = 'Penderie : ta garde-robe, sur ton ordinateur'
+$shortcut.Save()
+```
+
+PowerShell ne sait pas fabriquer un raccourci tout seul. Il emprunte un **objet COM** : un composant de Windows, utilisable par n'importe quel programme, ici `WScript.Shell`. `CreateShortcut` prépare le raccourci en mémoire ; on règle sa cible, son icône (la première, numéro 0, contenue dans `Penderie.exe`) et le texte qui s'affiche quand la souris passe dessus ; `Save()` écrit le fichier `Penderie.lnk`.
+
+Le raccourci du menu Démarrer est **obligatoire** : s'il échoue, l'installation s'arrête. Celui du Bureau est un **plus** : il est créé dans un `try { … } catch { … }` à lui, qui transforme une erreur en simple avertissement. (Le Bureau peut être protégé par l'« Accès contrôlé aux dossiers » de Windows, une protection contre les rançongiciels.)
+
+**5. Paramètres > Applications**
+
+```powershell
+$command = '"{0}" -NoProfile -ExecutionPolicy Bypass -File "{1}"' -f $powershell, $uninstallScript
+Set-RegistryValue $Key 'DisplayName' 'Penderie' 'String'
+Set-RegistryValue $Key 'UninstallString' $command 'String'
+```
+
+Windows remplit sa liste d'applications à partir de clés du registre, une par application. Le script en crée une dans `HKCU`, la partie de ton compte : `DisplayName` (le nom affiché), `DisplayVersion`, `Publisher`, `DisplayIcon`, `EstimatedSize` (la taille, en Ko) et surtout `UninstallString`, la commande lancée par le bouton **Désinstaller** : la même que dans « Desinstaller Penderie.cmd », vers le `uninstall.ps1` copié avec le programme. L'opérateur `-f` remplit les cases `{0}` et `{1}` d'un texte modèle.
+
+**La fin, et le bloc `catch`**
+
+Le script affiche un résumé (où est le programme, où sont tes données), propose « Ouvrir Penderie maintenant ? (O/n) » et termine avec le code 0. `Start-Process` ouvre Penderie **à part** : fermer la fenêtre noire ne la ferme pas.
+
+```powershell
+} catch {
+    Write-Host "L'installation n'a pas pu se terminer." -ForegroundColor Red
+    foreach ($line in ($_.Exception.Message -split "`n")) { Write-Host "  $line" -ForegroundColor Red }
+    # … rappel : tes données ne sont pas touchées ; causes fréquentes
+    Exit-Setup 2
+}
+```
+
+Si une erreur survient n'importe où dans le `try`, le script saute ici. `$_` est l'erreur attrapée, et `$_.Exception.Message` son message, découpé en lignes (`` `n `` est le retour à la ligne en PowerShell). Le script rappelle que tes données ne sont pas touchées, donne les causes fréquentes, et termine avec le code **2** (« problème expliqué ») : le lanceur `.cmd` sait alors qu'il n'a rien à ajouter.
+
+Relancer l'installation, avec le même zip ou celui d'une nouvelle version, est sans risque : c'est d'ailleurs la façon de **mettre à jour** Penderie.
+
+### `uninstall.ps1`, bloc par bloc
+
+Le script de désinstallation reprend les mêmes réglages et les mêmes petites fonctions. Son déroulé :
+
+1. Il **affiche ce qui va être retiré** et ce qui sera **gardé** (tes données et tes sauvegardes, avec leur chemin), puis demande **« Désinstaller Penderie ? (o/N) »**. La réponse par défaut est **non** : un appui trop rapide sur Entrée n'efface rien.
+2. Il se place dans ton dossier personnel (`Set-Location`) : Windows refuse de supprimer un dossier dans lequel un programme « se trouve », et le script peut avoir été lancé depuis le dossier du programme. Puis il attend que Penderie soit fermée.
+3. **Raccourcis** : il passe en revue les `.lnk` du menu Démarrer et du Bureau, lit la cible de chacun, et ne supprime que ceux qui ouvrent **la Penderie installée**, même si tu les as renommés. Un raccourci vers autre chose n'est jamais touché :
+
+    ```powershell
+    $target = Get-ShortcutTarget $file.FullName
+    if ($target -and ($target -ieq $ExePath)) {
+        Remove-Item -LiteralPath $file.FullName -Force
+    }
+    ```
+
+    `-ieq` compare deux textes **sans tenir compte des majuscules** : sous Windows, `C:\Users` et `c:\users` désignent le même dossier.
+4. **Programme** : le dossier `%LOCALAPPDATA%\Programs\Penderie` est supprimé, `uninstall.ps1` compris. Ce n'est pas un problème : PowerShell a lu le script en entier avant de commencer, il continue sans lui.
+5. **Paramètres > Applications** : la clé du registre est supprimée, et la ligne disparaît de la liste. Elle passe **après** le programme : si la suppression du programme échoue, la ligne reste là, pour relancer la désinstallation.
+6. **Cache d'affichage** : le dossier `%LOCALAPPDATA%\fr.penderie.garderobe` de WebView2 est supprimé. S'il résiste (un fichier encore ouvert), ce n'est qu'un avertissement, avec le chemin à supprimer plus tard : il ne contient aucun vêtement.
+7. **Fin** : « Penderie est désinstallée. », le rappel du dossier de tes données (gardé), et un conseil pour l'icône épinglée à la barre des tâches, qu'un script ne peut pas retirer proprement. Si rien n'était installé, le script le dit, au lieu de prétendre avoir désinstallé quelque chose.
+
+Relancer la désinstallation après un échec est sans risque : chaque étape vérifie d'abord s'il reste quelque chose à faire.
+
+### Les notions des scripts d'installation
+
+| Notion | Exemple | Explication |
+|---|---|---|
+| Option d'un script | `param([switch]$NoPause)` | Ce que le script accepte quand on le lance ; un `[switch]` est vrai s'il est présent |
+| Erreur et rattrapage | `try { … } catch { … }` | Si une commande du `try` échoue, on saute au `catch`, qui explique |
+| Déclencher une erreur | `throw 'Penderie.exe est introuvable…'` | Arrête le déroulé normal avec un message, que le `catch` affiche |
+| Code de sortie | `exit 2` | Le nombre que le script renvoie en se terminant : 0 = tout va bien, autre chose = un problème. Le `.cmd` le lit dans `errorlevel` |
+| Dossier du script | `$PSScriptRoot` | Le dossier où se trouve le script en cours d'exécution |
+| Chemin exact | `Test-Path -LiteralPath $path` | Prend le chemin tel quel. Sans `-LiteralPath`, PowerShell traiterait `[` et `]` comme des jokers : un dossier « Photos [2024] » serait mal compris |
+| Liste garantie | `@(Get-Process …)` | Fait toujours une liste, même avec 0 ou 1 résultat, pour pouvoir compter (`.Count`) |
+| Comparer sans majuscules | `$a -ieq $b` | Égalité qui ignore majuscules et minuscules |
+| Objet COM | `New-Object -ComObject WScript.Shell` | Un composant de Windows utilisable par un script, ici pour les raccourcis |
+| Registre de ton compte | `HKCU:\Software\…` | La partie du registre propre à ton compte : modifiable sans droits administrateur |
+| Remplir un modèle | `'"{0}" -File "{1}"' -f $a, $b` | Remplace `{0}` et `{1}` par les valeurs données |
+| Jeter un résultat | `… \| Out-Null` | Le compte rendu de la commande n'est pas affiché |
+| Arrêt sur erreur | `$ErrorActionPreference = 'Stop'` | Toute erreur arrête le script, au lieu de le laisser continuer à moitié |
+| Mode strict | `Set-StrictMode -Version 2.0` | Une variable jamais remplie (faute de frappe) est signalée |
+
+### L'encodage des scripts
+
+Un fichier texte n'est qu'une suite d'octets : l'**encodage** dit comment les lire. Les lettres sans accent s'écrivent pareil partout, mais pas « é ». Windows PowerShell 5.1 et `cmd.exe` sont anciens, et chacun a ses exigences :
+
+| Fichiers | Encodage | Fins de ligne | Pourquoi |
+|---|---|---|---|
+| `.ps1` | UTF-8 **avec** BOM | Windows (CRLF) | Sans le BOM, une petite marque invisible au début du fichier, Windows PowerShell 5.1 le lit avec l'ancien jeu de caractères de Windows : « é » devient « Ã© », dans les messages comme dans les chemins |
+| `.cmd` | UTF-8 **sans** BOM, et pas d'accents dans les messages | Windows (CRLF) | `cmd.exe` prendrait le BOM pour le début de la première commande ; avec des fins de ligne Unix, un `goto` peut ne pas trouver son étiquette |
+
+Les fins de ligne sont réglées par Git (fichier `.gitattributes`, section 13). L'encodage, lui, dépend de ton éditeur : dans VS Code, il est écrit en bas à droite de la fenêtre (« UTF-8 with BOM » ou « UTF-8 ») ; un clic dessus permet de le changer (« Save with Encoding »). Le script de fabrication du zip vérifie l'encodage des quatre scripts livrés, et refuse de continuer s'il est mauvais (exercice 9).
+
+### Comment ces scripts ont été vérifiés
+
+Les scripts ont été écrits sur un ordinateur Linux, sans Windows. Pour les essayer quand même :
+
+1. **Une relecture automatique** a analysé chaque script, comme le fait PowerShell avant de l'exécuter, pour trouver les fautes de syntaxe et les tournures de PowerShell 7 que Windows PowerShell 5.1 ne comprendrait pas.
+2. **Des simulations** : PowerShell existe aussi pour Linux. Les parties propres à Windows (registre, raccourcis, dossiers connus, liste des programmes ouverts, questions au clavier) ont été remplacées par des **doublures**, qui imitent Windows et notent ce qui se passe. Les scripts ont ensuite été lancés dans 13 situations : première installation ; mise à jour (un fichier de l'ancienne version doit disparaître) ; version plus ancienne que celle installée ; zip pas extrait ; Penderie ouverte pendant la mise à jour (deux variantes) ; raccourci du Bureau refusé ; lancement en administrateur sans WebView2, avec « oui » puis « non » ; désinstallation complète (un raccourci renommé doit partir, un raccourci vers un autre programme doit rester) ; désinstallation annulée ; désinstallation alors que rien n'est installé ; lancement hors de Windows. À chaque fois, les données et les sauvegardes devaient rester intactes.
+3. **La fabrication du zip** a été simulée de la même façon, avec le `.exe` de la compilation croisée (section 10) : contenu exact du zip, chemins avec `/`, encodages, refus d'un script sans BOM, avertissement si les licences ne sont pas à jour.
+
+Ces essais ne remplacent pas **un vrai Windows** : c'est le test de l'étape 7 sur ton PC (installation, SmartScreen, raccourcis, Paramètres > Applications, mise à jour, désinstallation).
 
 ---
 
@@ -1821,7 +2277,8 @@ gitGraph
     commit id: "Étape 4 : tenues et planning"
     commit id: "Étape 5 : galerie et export"
     commit id: "Étape 6 : statistiques et sauvegardes"
-    commit id: "Étape 7 (à venir)" type: HIGHLIGHT
+    commit id: "Étape 7 : packaging Windows"
+    commit id: "Étape 8 (à venir)" type: HIGHLIGHT
 ```
 
 ### Commandes utiles (dans le dossier du projet)
@@ -1833,6 +2290,21 @@ gitGraph
 | `git show --stat HEAD` | Le dernier commit et les fichiers qu'il a touchés |
 | `git diff` | Les modifications pas encore enregistrées, ligne par ligne |
 | `git restore src/styles/theme.css` | Annule tes modifications non enregistrées sur ce fichier |
+
+### Les fins de ligne (`.gitattributes`)
+
+Chaque système termine les lignes d'un fichier texte à sa façon : Windows par deux caractères invisibles, **CRLF** (« retour chariot » puis « saut de ligne », un souvenir des machines à écrire), macOS et Linux par un seul, **LF**. Git sait convertir quand il enregistre et quand il récupère les fichiers. Le fichier `.gitattributes` lui dit quoi faire :
+
+```text
+* text=auto              par défaut, Git choisit tout seul
+*.ps1 text eol=crlf      scripts PowerShell : fins de ligne Windows
+*.cmd text eol=crlf      fichiers de commandes : fins de ligne Windows (sinon, un goto peut se perdre)
+*.sh text eol=lf         scripts macOS et Linux : fins de ligne Unix (sinon, ils ne s'exécutent pas)
+*.command text eol=lf
+*.png binary             fichiers binaires (images, polices, modèle) : jamais convertis
+```
+
+Le dossier `livraison/`, où le script range le zip fabriqué, est dans `.gitignore` : le zip se refabrique à volonté, il n'a rien à faire dans l'historique (et il pèserait lourd).
 
 ### GitHub
 
@@ -2059,6 +2531,27 @@ pub const BACKUP_KEEP_DEFAULT: u32 = 5;
 
 **Pour annuler** : `git restore src-tauri/src/settings.rs`. Si tu avais choisi 7 dans l'application, Penderie revient d'elle-même à 5 : une valeur qui n'est plus dans la liste est ignorée (fonction `backup_keep`).
 
+### Exercice 9 : changer le texte du raccourci (script d'installation, encodage)
+
+- **But :** modifier un script livré dans le zip, refabriquer le zip et vérifier le résultat comme le ferait la personne qui le reçoit ; voir pourquoi l'encodage d'un fichier compte (section 12).
+- **Fichier :** `packaging/windows/setup.ps1`.
+- **Avant de commencer :** pas besoin de `npm run tauri dev` pour cet exercice. Ferme Penderie si elle est ouverte : l'installation attend qu'elle soit fermée.
+- **À faire :** dans VS Code, ouvre le fichier et cherche (`Ctrl+F`) la ligne :
+
+```powershell
+$shortcut.Description = 'Penderie : ta garde-robe, sur ton ordinateur'
+```
+
+Remplace le texte entre apostrophes, par exemple par `'Penderie : mes vêtements et mes tenues'`. Si ton texte contient lui-même une apostrophe (« l'armoire »), double-la (`'l''armoire'`) : sinon PowerShell croirait que le texte s'arrête là. Avant d'enregistrer, regarde en bas à droite de VS Code : il doit être écrit **UTF-8 with BOM**. Enregistre.
+
+Double-clique ensuite sur `outils\fabriquer-zip-windows.cmd`, dans le dossier du projet (quelques minutes : le Rust n'a presque rien à recompiler). Ouvre le dossier `livraison\Penderie-0.7.0-windows-x64` : c'est le contenu du zip avant compression, inutile d'extraire quoi que ce soit. Double-clique sur **Installer Penderie**.
+
+- **Ce que tu dois voir :** passe la souris sur l'icône « Penderie » du Bureau : une info-bulle affiche ton nouveau texte. Il apparaît aussi dans clic droit sur l'icône, **Propriétés**, case « Commentaire ».
+- **Pour aller plus loin :** dans VS Code, clique sur « UTF-8 with BOM » en bas à droite, choisis « Save with Encoding » (« Enregistrer avec l'encodage »), puis **UTF-8** (sans BOM). Relance la fabrication du zip : elle s'arrête tout de suite, en rouge, avec « packaging\windows\setup.ps1 doit être enregistré en « UTF-8 avec BOM » ». Sans ce garde-fou, le zip partirait avec un script dont tous les accents s'afficheraient mal chez la personne qui le reçoit (« Vérifications » deviendrait « VÃ©rifications »). Remets « UTF-8 with BOM », enregistre, relance : tout repart.
+- **Ce que tu apprends :** un script livré est un simple fichier texte, qu'on modifie comme le reste du code, mais dont on ne voit l'effet qu'**après** l'installation : il faut refabriquer le zip et installer pour vérifier. Et un fichier texte n'est pas qu'une suite de lettres : son encodage compte, surtout pour les outils anciens comme Windows PowerShell 5.1.
+
+**Pour annuler** : `git restore packaging/windows/setup.ps1`, puis refabrique le zip et réinstalle (ou garde ton texte : il ne change rien d'autre).
+
 ---
 
 ## 15. Glossaire
@@ -2067,29 +2560,36 @@ pub const BACKUP_KEEP_DEFAULT: u32 = 5;
 |---|---|
 | **Algorithme** | Une suite d'étapes précises pour résoudre un problème : tirer une tenue au hasard, trier les vêtements du plus délaissé au moins délaissé… |
 | **Application de bureau** | Un programme qui s'ouvre dans sa propre fenêtre sur l'ordinateur (par opposition à un site web) |
-| **Archive (zip)** | Un seul fichier qui en contient plusieurs, souvent compressés. Les exports et les sauvegardes de Penderie sont des archives zip, que tous les systèmes savent ouvrir (section 8) |
+| **Archive (zip)** | Un seul fichier qui en contient plusieurs, souvent compressés. Les exports et les sauvegardes de Penderie sont des archives zip, que tous les systèmes savent ouvrir (section 8), tout comme la version de Penderie à donner (section 12) |
 | **Arrière-plan (tâche en)** | Un travail que Rust fait à côté, pendant que la fenêtre reste utilisable : exporter, sauvegarder, importer. On parle aussi de *thread* (fil d'exécution) |
+| **Assembleur** | Le langage le plus proche du processeur, à peine plus lisible que du binaire ; c'est aussi le nom du programme qui le traduit (`ml64.exe` chez Microsoft). La bibliothèque de calcul de tract en contient, pour aller vite (section 10) |
 | **Asynchrone (`async`)** | Se dit d'une fonction qui peut attendre (le disque, la base) sans bloquer le reste du programme |
 | **Base de données** | Un ensemble d'informations rangées en tables, qu'on peut interroger rapidement. Dans Penderie : le fichier `penderie.db` |
 | **Blob** | Un paquet d'octets gardé en mémoire par la page (une photo, une image). Son adresse `blob:…` appartient à la page elle-même (section 7) |
 | **Bombe zip** | Un zip piégé, minuscule, qui se « décompresse » en milliards d'octets pour remplir le disque. Penderie compte ce qu'elle décompresse et s'arrête bien avant (section 8) |
 | **Brouillon (numérisation)** | Une photo déjà analysée, gardée en mémoire par Rust en attendant « Enregistrer ». Rien n'est écrit sur le disque avant |
 | **Build Tools (C++)** | Outils de Microsoft nécessaires pour fabriquer un `.exe` sous Windows (dont l'éditeur de liens) |
+| **Cache (d'affichage)** | Des fichiers que WebView2 garde pour afficher plus vite, dans `%LOCALAPPDATA%\fr.penderie.garderobe`. Ils ne contiennent aucun vêtement ; la désinstallation les supprime |
 | **Cadenas (emplacement gardé)** | Le bouton qui « garde » un emplacement de la tenue : « Surprends-moi » n'y touche pas |
 | **Canal alpha** | La quatrième valeur d'un pixel, après le rouge, le vert et le bleu : son opacité (0 = transparent, 255 = opaque) |
 | **Canvas** | Une zone de la page où le code dessine pixel par pixel. L'éditeur de contour en utilise un, et l'image d'un look y est dessinée avant d'être enregistrée (section 7) |
 | **Capability (permission)** | Dans Tauri, un droit précis accordé à l'interface. Sans permission, l'interface ne peut rien demander au système |
 | **Cargo** | Le gestionnaire de projets de Rust : il télécharge les bibliothèques, compile, lance les tests |
+| **cargo-about** | L'outil qui rassemble les licences des bibliothèques Rust utilisées par Penderie, pour les joindre au zip (section 10) |
 | **CDN** | Un serveur sur internet qui distribue des fichiers (polices, scripts). Penderie n'en utilise **aucun** |
 | **CLAUDE.md** | Un fichier de notes que Claude Code lit automatiquement au début de chaque session : il y retrouve les règles et les décisions du projet |
 | **Clé étrangère** | Une colonne qui pointe vers une ligne d'une autre table (par exemple, la catégorie d'un vêtement) |
 | **Clé primaire** | La colonne qui identifie chaque ligne d'une table de façon unique (souvent `id`) |
 | **Code couleur (hexadécimal)** | Une couleur écrite `#` suivi de 6 caractères : deux pour le rouge, deux pour le vert, deux pour le bleu (`#2F5D50` = le vert de Penderie). Chaque caractère est un chiffre de 0 à 9 ou une lettre de A à F |
+| **Code de sortie** | Le nombre qu'un programme ou un script renvoie en se terminant : 0 = tout va bien, autre chose = un problème. « Installer Penderie.cmd » lit celui de `setup.ps1` (section 12) |
+| **COM (objet)** | Un composant de Windows qu'un programme ou un script peut utiliser. `WScript.Shell` sait fabriquer et lire les raccourcis (section 12) |
 | **Commande (Tauri)** | Une fonction Rust que l'interface a le droit d'appeler avec `invoke` |
 | **Commit** | Une photo du projet enregistrée par Git, avec un message |
 | **Compilateur** | Le programme qui traduit le code source en instructions pour le processeur |
+| **Compilation croisée** | Fabriquer sur un système un programme destiné à un autre : un `.exe` Windows compilé sous Linux, par exemple (section 10) |
 | **Composant** | Un morceau d'interface réutilisable, dans son propre fichier `.svelte` (par exemple, la carte d'un vêtement) |
 | **Compression** | Écrire les mêmes informations en moins d'octets, en profitant des répétitions. La base se compresse bien ; une photo PNG ou JPEG est déjà compressée |
+| **Contrôle intelligent des applications** | (*Smart App Control*) Une protection de Windows 11, plus stricte que SmartScreen. Quand elle est activée, elle bloque les programmes non signés et inconnus, comme Penderie, sans bouton pour passer outre (section 11) |
 | **Crate** | Une bibliothèque Rust (un paquet de code réutilisable) |
 | **CSP** | *Content Security Policy* : la liste de ce que la page a le droit de charger. Tout le reste est bloqué |
 | **CSS** | Le langage qui décrit l'apparence : couleurs, polices, tailles, placement |
@@ -2098,15 +2598,21 @@ pub const BACKUP_KEEP_DEFAULT: u32 = 5;
 | **Dépôt (repository)** | Un projet suivi par Git, avec tout son historique |
 | **Détourage** | Retirer le fond d'une photo pour ne garder que l'objet (ici, le vêtement) |
 | **Dossier des données** | Le dossier `data/` qui contient la base et les photos, séparé de l'application (section 4). Ses sauvegardes sont rangées à côté, dans `sauvegardes/` |
+| **Doublure (dans un test)** | Une fausse version d'une partie du système, qui imite la vraie et note ce qu'on lui demande. Les scripts d'installation ont été essayés sous Linux avec des doublures du registre, des raccourcis… (section 12) |
+| **Droits administrateur (UAC)** | Les droits qui permettent de modifier tout l'ordinateur (`C:\Program Files`, réglages de tous les comptes, services). Windows les accorde par une fenêtre de confirmation, le Contrôle de compte d'utilisateur (UAC). L'installation de Penderie n'en a pas besoin (section 11) |
 | **Emplacement (tenue)** | Une place dans la tenue : Veste, Haut, Bas, Chaussures (un vêtement chacun) ou Accessoires (jusqu'à 4) |
+| **Empreinte (SHA-256)** | Un long nombre calculé à partir de chaque octet d'un fichier : le moindre octet changé donne une empreinte complètement différente. Sert à vérifier qu'un fichier n'a pas été modifié (section 10) |
+| **Encodage** | La façon d'écrire les lettres en octets dans un fichier texte. Les lettres accentuées s'écrivent différemment selon l'encodage : d'où l'« UTF-8 avec BOM » des scripts PowerShell (section 12) |
 | **Entraînement** | La fabrication d'un modèle d'IA : on lui montre des milliers d'exemples avec la bonne réponse, et on ajuste ses poids jusqu'à ce qu'il réponde juste |
 | **État partagé** | Une valeur surveillée (`$state`) rangée dans un fichier `.svelte.ts`, que plusieurs écrans utilisent : la tenue en cours, par exemple (`composer.svelte.ts`) |
 | **Exécutable** | Un fichier qui contient un programme prêt à lancer (`.exe` sous Windows) |
 | **EXIF** | Les informations cachées dans une photo : date, modèle de l'appareil, sens de la photo, parfois position GPS. Penderie lit le sens et ne recopie rien |
 | **Export** | Fabriquer un fichier à partir de tes données (l'image PNG d'un look, ou un zip de toutes tes données) pour l'emporter, le garder ou le partager. Penderie n'envoie jamais rien elle-même : c'est toi qui envoies le fichier |
+| **Faux positif** | Un programme honnête signalé à tort comme dangereux par un antivirus. Penderie évite ce qui attire les soupçons (section 11) |
 | **Favori** | Un look marqué d'un cœur. Le filtre « Favoris » de la galerie ne montre que ceux-là |
 | **Fenêtre modale** | Une fenêtre qui s'ouvre par-dessus l'écran et qu'il faut fermer pour continuer (par exemple « Modifier la fiche ») |
 | **Fiche de l'archive** | Le petit fichier `penderie-sauvegarde.json` rangé dans chaque zip de Penderie : sa date, la version de Penderie, la sorte de sauvegarde et ce qu'il contient. On dit aussi *manifeste* (`manifest` dans le code) |
+| **Fichier de commandes (`.cmd`)** | Le plus ancien type de script de Windows, qu'un double-clic exécute. Les lanceurs « Installer Penderie » et « Desinstaller Penderie » en sont (section 12) |
 | **Fichier temporaire** | Un fichier écrit à côté du vrai, puis renommé d'un coup quand tout est écrit : jamais de fichier à moitié écrit, même si le disque est plein |
 | **Framework** | Une boîte à outils qui impose une façon d'organiser le code (Svelte en est un) |
 | **getUserMedia** | La fonction standard des navigateurs (et des WebViews) pour utiliser une caméra, avec autorisation |
@@ -2119,16 +2625,18 @@ pub const BACKUP_KEEP_DEFAULT: u32 = 5;
 | **Index (base de données)** | Un sommaire qui permet à la base de retrouver vite certaines lignes, comme l'index d'un livre. Un index *unique* interdit en plus deux lignes identiques ; *partiel*, il ne concerne que certaines lignes (`WHERE …`) |
 | **Inférence** | Faire tourner un modèle d'IA déjà entraîné pour obtenir une réponse. *Locale* : sur ton ordinateur, sans internet |
 | **Injection SQL** | Une attaque où un texte tapé est pris pour un ordre SQL. Évitée par les requêtes paramétrées |
+| **Installateur** | Un programme qui installe une application (fichier `.msi`, `setup.exe`, `.dmg`…). Penderie n'en a pas : un zip et un script lisible font le travail (section 12) |
 | **IPC (le pont)** | *Inter-Process Communication* : la façon dont l'interface et Rust s'échangent des messages. Les photos y passent en **binaire** (les octets tels quels), sans être traduites en JSON |
 | **JavaScript** | Le langage exécuté par les navigateurs et les WebViews |
 | **JPEG** | Le format de photo le plus courant. Il ne sait pas faire de transparence |
 | **JSON** | Un format texte pour ranger des données : `{"nom": "valeur"}` |
 | **k-moyennes (k-means)** | Une méthode qui range des valeurs (ici des couleurs) en *k* groupes de valeurs voisines |
 | **Lab** | Un espace de couleurs construit pour imiter la vision humaine : `L` = clarté, `a` = du vert au rouge, `b` = du bleu au jaune |
-| **Licence** | Le texte qui dit ce qu'on a le droit de faire avec un logiciel, une police ou un modèle |
+| **Licence** | Le texte qui dit ce qu'on a le droit de faire avec un logiciel, une police ou un modèle. Les licences *libres* (MIT, Apache 2.0, OFL…) permettent de les utiliser et de les redistribuer gratuitement, à condition de joindre leur texte : d'où le dossier `licences` du zip (section 10) |
+| **LOCALAPPDATA** (`%LOCALAPPDATA%`) | Une façon courte d'écrire, sous Windows, le dossier `C:\Users\<ton nom>\AppData\Local`, propre à ton compte. On peut la taper dans la barre d'adresse de l'Explorateur. Penderie y range son programme (`Programs\Penderie`) et tes données (`Penderie`) |
 | **Look** | Une tenue que tu as enregistrée dans la galerie, avec un nom, des occasions et peut-être un cœur (table `looks`, section 7) |
 | **Markdown** | Un format de texte simple avec mise en forme (`#` titre, `**gras**`) ; ce document en est un |
-| **Marque internet** | Étiquette invisible posée par le système sur les fichiers téléchargés (*Mark of the Web* sous Windows, *quarantine* sous macOS) |
+| **Marque internet** | Étiquette invisible posée par le système sur les fichiers téléchargés : *Mark of the Web* sous Windows (un petit fichier caché, `Zone.Identifier`), *quarantine* sous macOS. Elle déclenche SmartScreen ; `Unblock-File` la retire (section 11) |
 | **Masque** | Une image en niveaux de gris qui dit, pour chaque pixel, s'il appartient au vêtement (blanc) ou au fond (noir) |
 | **Migration** | Un script SQL numéroté qui fait évoluer la structure de la base. Chacun n'est appliqué qu'une seule fois |
 | **Mise à plat (flat lay)** | La présentation d'un look comme sur une photo prise d'en haut : les pièces posées côte à côte sur une planche. Calculée par `src/lib/flatlay.ts` |
@@ -2137,6 +2645,7 @@ pub const BACKUP_KEEP_DEFAULT: u32 = 5;
 | **Mutex (verrou)** | En Rust, un verrou qui garantit qu'une seule tâche à la fois utilise une ressource (ici, la connexion à la base) |
 | **Node.js** | Un programme qui exécute du JavaScript en dehors d'un navigateur ; il fait tourner Vite |
 | **npm** | Le gestionnaire de paquets de Node.js : il télécharge les bibliothèques JavaScript |
+| **Numéro de version** | Trois nombres, comme 0.7.0 : le premier change pour une grosse nouveauté, le deuxième pour un ajout, le troisième pour une correction. Celui de Penderie est écrit dans `tauri.conf.json`, `package.json` et `Cargo.toml`, et inscrit dans `Penderie.exe` |
 | **Occasion** | Ce pour quoi un look est fait : Bureau, Soirée, Week-end, Sport. Un look peut en avoir plusieurs, ou aucune |
 | **OFL** | *SIL Open Font License* : licence libre des polices Inter et Space Grotesk (usage et redistribution gratuits) |
 | **ONNX** | Un format de fichier standard pour les modèles d'IA, lisible par différents moteurs (comme le PDF pour les documents) |
@@ -2145,12 +2654,15 @@ pub const BACKUP_KEEP_DEFAULT: u32 = 5;
 | **Planning** | Les tenues placées sur des jours, prévues ou portées (table `outfit_days`) |
 | **PNG** | Un format d'image qui peut contenir des zones transparentes |
 | **Poids (d'un modèle)** | Les nombres réglés pendant l'entraînement d'un modèle d'IA. u2netp en a 1,1 million |
+| **Politique d'exécution** | Le réglage de PowerShell qui dit quels scripts peuvent se lancer. Ce n'est pas une protection contre les virus, mais un garde-fou contre les lancements par erreur ; `-ExecutionPolicy Bypass` l'écarte pour un seul lancement (section 11) |
 | **PowerShell** | Le langage de script et le terminal de Windows |
 | **PRAGMA** | Une commande de réglage propre à SQLite (par exemple `PRAGMA user_version`, le numéro de version de la base) |
 | **Props** | Les informations qu'un composant Svelte reçoit de celui qui l'affiche (`$props()`) |
 | **Protocole `asset`** | L'adresse spéciale par laquelle Tauri donne à la WebView les photos du dossier `data/photos/`, et seulement celles-là |
 | **Pseudo-aléatoire** | Se dit de nombres calculés qui ont l'air tirés au hasard (section 6) |
+| **Raccourci (`.lnk`)** | Un petit fichier qui ouvre un programme rangé ailleurs : l'icône « Penderie » du Bureau et du menu Démarrer. Le supprimer ne supprime pas le programme |
 | **Rechargement à chaud** | En mode développement, l'interface se met à jour dès qu'on enregistre un fichier |
+| **Registre (Windows)** | La grande base de réglages de Windows. `HKEY_CURRENT_USER` (« HKCU ») est la partie propre à ton compte, modifiable sans droits administrateur : Penderie n'y écrit que sa ligne de Paramètres > Applications (section 12) |
 | **Release / debug** | Deux façons de compiler : *debug* (rapide à fabriquer, pour tester) et *release* (optimisée, pour livrer) |
 | **Requête (SQL)** | Une phrase en SQL qui demande quelque chose à la base : lire, ajouter, modifier ou supprimer des lignes |
 | **Requête paramétrée** | Une requête avec des cases à remplir (`?1`, `?2`…) dans lesquelles la base place elle-même les valeurs |
@@ -2164,7 +2676,9 @@ pub const BACKUP_KEEP_DEFAULT: u32 = 5;
 | **SDK** | *Software Development Kit* : un ensemble d'outils et de bibliothèques pour programmer sur un système |
 | **sessionStorage** | Une petite mémoire de la fenêtre, qui survit au rechargement de l'interface mais s'efface quand Penderie se ferme. Elle garde le message de fin d'un import pendant le rechargement |
 | **Signature (d'un fichier)** | Les premiers octets d'un fichier, qui disent son format quel que soit son nom : un PNG commence toujours par les mêmes 8 octets |
+| **Signature de code** | Une marque numérique attachée à un programme, qui prouve qui l'a fabriqué et qu'il n'a pas été modifié depuis. Il faut acheter un certificat chaque année ; Penderie n'est pas signée (section 11). À ne pas confondre avec la signature d'un fichier, juste au-dessus |
 | **SIMD** | Des instructions du processeur qui font plusieurs calculs identiques d'un coup (8 ou 16 multiplications à la fois) |
+| **SmartScreen** | La protection de Windows qui se méfie des programmes téléchargés peu connus (« Windows a protégé votre ordinateur »). Pour Penderie : « Informations complémentaires », puis « Exécuter quand même » (section 11) |
 | **Snippet (Svelte)** | Un morceau de HTML nommé qu'un composant transmet à un autre (par exemple, les boutons en bas d'une fenêtre) |
 | **SQL** | Le langage pour créer et interroger une base de données (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) |
 | **SQLite** | Un moteur de base de données qui range toute la base dans un seul fichier, sans serveur |
@@ -2179,6 +2693,7 @@ pub const BACKUP_KEEP_DEFAULT: u32 = 5;
 | **tract** | La bibliothèque Rust qui exécute le modèle de détourage, à l'intérieur de l'exécutable de Penderie |
 | **Transaction** | Un groupe d'écritures dans la base qui réussit en entier ou pas du tout |
 | **TypeScript** | JavaScript avec des types, vérifiés avant l'exécution |
+| **`Unblock-File`** | La commande PowerShell qui retire la marque internet d'un fichier, comme la case « Débloquer » de ses Propriétés (section 11) |
 | **UTF-8 / BOM** | UTF-8 est la façon standard d'écrire les lettres (accents compris) dans un fichier ; le BOM est une marque au début du fichier qui l'annonce |
 | **`VACUUM INTO`** | La commande SQLite qui écrit une copie complète et cohérente de la base dans un autre fichier, même pendant que l'application s'en sert (section 8) |
 | **Validation** | La vérification des données avant de les enregistrer (nom obligatoire, couleur valide…) |
@@ -2200,7 +2715,7 @@ pub const BACKUP_KEEP_DEFAULT: u32 = 5;
 | **Vite sans SvelteKit** | Une seule page, pas besoin de gestion d'adresses web : plus simple | SvelteKit : pensé pour les sites web à plusieurs pages |
 | **TypeScript 6** | TypeScript 7 (réécrit en Go) n'est pas encore compatible avec l'outil de vérification de Svelte | — |
 | **Polices embarquées** (fichiers officiels) | Hors ligne, licence OFL jointe aux fichiers | Google Fonts : nécessite internet |
-| **Pas d'installateur** (`bundle.active = false`) | On livre un zip + un script lisible, comme demandé | Installateurs MSI / DMG |
+| **Pas d'installateur** (`bundle.active = false`) | On livre un zip + un script lisible, comme demandé : on peut lire tout ce qu'il fait avant de le lancer | Installateurs MSI / DMG : des boîtes noires, qu'on ne peut pas relire |
 | **Données dans le dossier d'application du compte** (`%LOCALAPPDATA%\Penderie\data` sous Windows, `~/Library/Application Support/Penderie/data` sous macOS) | Pas synchronisé avec le cloud : les photos restent sur l'ordinateur, et la base de données ne risque pas d'être abîmée par une synchronisation. Le bouton « Ouvrir le dossier des données » (en bas du menu, « Données stockées sur ce PC ») l'ouvre. *(Choix validé à l'étape 1.)* | Le dossier Documents : souvent synchronisé avec OneDrive ou iCloud |
 | **Sauvegarde automatique faite par l'application**, au démarrage, une fois par jour au plus | Les données ne changent que quand l'application est ouverte. Rien n'est installé dans le système, donc rien à désinstaller, et pas de soupçon des antivirus. « Une par jour » plutôt que « si la dernière a plus de 24 heures » : ouverte chaque matin vers 9 h, Penderie ne sauvegarderait sinon qu'un jour sur deux. *(Choix validé à l'étape 1, précisé à l'étape 6.)* | Une tâche planifiée Windows / un agent macOS : plus complexe, et créer une tâche planifiée par script est une technique classique des logiciels malveillants |
 | **SQLite** (bibliothèque `rusqlite`, moteur inclus dans l'exécutable) | Une vraie base de données dans un seul fichier, sans serveur ni installation ; fiable grâce aux transactions ; facile à sauvegarder (on copie un fichier) | Un fichier JSON : tout réécrire à chaque modification, risque de fichier à moitié écrit ; un serveur de base de données (PostgreSQL…) : bien trop lourd pour un usage personnel |
@@ -2242,3 +2757,13 @@ pub const BACKUP_KEEP_DEFAULT: u32 = 5;
 | **Thème et réglages des sauvegardes gardés lors d'un import** | Ce sont des choix de ton ordinateur, pas de ta garde-robe | Tout reprendre du zip : les données de quelqu'un d'autre changeraient ton thème et tes sauvegardes |
 | **Interface rechargée après un import** | Tous les écrans repartent des nouvelles données, sans risque d'en oublier un | Prévenir chaque écran un par un que tout a changé |
 | **Restauration proposée par l'écran d'erreur** | Quand la base est abîmée, Penderie ne s'ouvre plus : la liste des sauvegardes est là, avec un bouton pour importer un zip | Seulement une explication pour restaurer à la main (elle reste écrite dans le LISEZMOI de chaque zip) |
+| **Programme installé dans `%LOCALAPPDATA%\Programs\Penderie`, pour ton compte seulement** | L'emplacement prévu par Windows pour les applications d'un seul compte : aucun droit administrateur, rien de modifié pour les autres comptes. Une ligne dans Paramètres > Applications, comme les autres applications | `C:\Program Files` : demande les droits administrateur. Lancer Penderie depuis le dossier du zip : facile à supprimer par erreur avec les téléchargements, et pas de désinstallation propre |
+| **Lanceurs `.cmd` à double-cliquer** | Tu n'as jamais à ouvrir PowerShell : un double-clic suffit, et le `.cmd` lance le script avec les bonnes options. *(Demandé à l'étape 7.)* | Clic droit sur le `.ps1`, « Exécuter avec PowerShell » : caché sous Windows 11, et bloqué par la politique d'exécution. Un double-clic sur un `.ps1` l'ouvre dans le Bloc-notes |
+| **Raccourcis sur le Bureau et dans le menu Démarrer** | *(Demandé à l'étape 7.)* Le menu Démarrer est obligatoire (on y tape « Penderie ») ; le Bureau est un plus : s'il échoue, l'installation continue | Le menu Démarrer seul : moins visible pour une personne qui débute |
+| **La désinstallation garde les données et les sauvegardes** | *(Choix de l'étape 7.)* Désinstaller pour réinstaller, ou par erreur, ne fait rien perdre ; le chemin du dossier est rappelé, pour l'effacer soi-même si on le veut vraiment | Tout effacer, ou poser la question : un « oui » trop rapide ferait perdre toute la garde-robe |
+| **Le zip contient les fichiers à sa racine, avec des noms sans accents** | « Extraire tout » crée déjà un dossier du nom du zip ; certains outils de décompression abîment les accents des noms | Un dossier de plus dans le zip : il faudrait le chercher |
+| **Zip fabriqué par la bibliothèque de .NET**, chaque chemin écrit avec `/` | Le format zip le demande : le zip s'ouvre correctement partout, Mac compris | `Compress-Archive` de Windows PowerShell 5.1 : écrit des `\`, mal compris ailleurs |
+| **Licences listées par cargo-about et par une compilation de l'interface en mémoire** | La liste exacte de ce qui est dans le programme : les bibliothèques Rust compilées pour ce système, et seulement le JavaScript vraiment embarqué (2 bibliothèques sur plus de 100 installées) | Une liste écrite à la main : des oublis certains. Tout `node_modules` : des centaines d'outils qui ne sont pas livrés |
+| **WebView2 pas embarqué dans le zip** | Il est déjà dans Windows 10 et 11, et Microsoft le tient à jour ; le zip reste léger. Le script vérifie qu'il est là | Joindre un WebView2 à version fixe : plus de 100 Mo, et plus de mises à jour de sécurité automatiques |
+| **Programme ni signé, ni compressé, ni brouillé** | Pas de certificat payant pour un usage personnel ; un programme compressé (UPX) ou brouillé ressemble à un virus pour les antivirus | Un certificat de signature : plusieurs centaines d'euros par an, et SmartScreen peut se méfier quand même au début |
+| **Scripts essayés par simulation sous Linux, puis sur ton PC** | Les fautes de syntaxe et de logique sont trouvées avant ton essai, dans 13 situations difficiles à provoquer à la main | Attendre ton essai pour découvrir chaque erreur, une à une |

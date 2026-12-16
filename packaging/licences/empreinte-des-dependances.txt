@@ -1,0 +1,4 @@
+# Empreinte des bibliothèques (Rust et JavaScript) utilisées quand les listes
+# de licences de ce dossier ont été fabriquées par outils/generer-licences.mjs.
+# Si une bibliothèque change, l'empreinte change : la fabrication du zip le signale.
+7968e86ad5460c1b7ceabb32833a6d4ab7a8ae1bc0d5b99a3476138426058307

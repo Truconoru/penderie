@@ -2,7 +2,7 @@
 
 À faire **une seule fois**. Prévois 30 à 60 minutes (ce sont surtout des téléchargements) et environ **15 Go** d'espace libre.
 
-> Ces outils servent à **fabriquer** l'application sur ton PC. La personne à qui tu donneras Penderie n'aura besoin d'**aucun** d'eux : elle recevra l'application déjà fabriquée.
+> Ces outils servent à **fabriquer** l'application sur ton PC. La personne à qui tu donneras Penderie n'aura besoin d'**aucun** d'eux : elle recevra l'application déjà fabriquée, dans un zip (section 7).
 
 ---
 
@@ -103,9 +103,9 @@ Ce que ça change : les scripts **créés sur ton PC** peuvent s'exécuter ; les
 
 ## 4. Vérifier que tout est prêt
 
-Le projet contient un script qui **vérifie sans rien modifier** : `outils\verifier-environnement-windows.ps1`.
+Le projet contient un script qui **vérifie sans rien modifier** : `outils\verifier-environnement-windows.ps1`. Il faut donc d'abord avoir mis le projet sur ton PC (section 5).
 
-- Fais un clic droit dessus, puis **« Exécuter avec PowerShell »** (sous Windows 11 : clic droit, puis « Afficher d'autres options » d'abord).
+- Dans l'Explorateur, ouvre le dossier `outils` du projet et **double-clique sur `verifier-environnement-windows.cmd`** : il lance le script pour toi.
 - Ou, dans un Terminal ouvert dans le dossier du projet :
 
 ```powershell
@@ -137,6 +137,13 @@ Chaque commande doit répondre par un numéro de version (et pas par « n'est pa
 Range le projet dans un dossier **simple et hors OneDrive**, par exemple `C:\dev\penderie`.
 
 Pourquoi pas dans « Documents » ou sur le Bureau ? Sur beaucoup de PC, ces dossiers sont synchronisés avec OneDrive. Or un projet contient des dizaines de milliers de petits fichiers temporaires (`node_modules`, `src-tauri\target`) : OneDrive essaierait de tout envoyer dans le cloud, ce qui ralentit tout et peut bloquer la compilation.
+
+### Mettre dans ce dossier le projet reçu en zip
+
+1. **Avant d'extraire**, fais un clic droit sur le zip du projet (par exemple `penderie-etape7.zip`), puis **Propriétés**. Si une case **« Débloquer »** apparaît en bas de l'onglet Général, coche-la, puis clique sur **OK**. Sinon, chaque fichier extrait garderait la **marque internet** du téléchargement, et Windows afficherait une alerte à chaque double-clic sur un fichier `.cmd` du projet (`docs/COMPRENDRE_LE_PROJET.md`, section 11).
+2. Clic droit sur le zip, **Extraire tout…**, choisis le dossier `C:\dev`, puis **Extraire**. Le projet est alors dans `C:\dev\penderie`.
+
+Pour passer à une version plus récente du projet, n'extrais pas le nouveau zip par-dessus l'ancien dossier : les fichiers supprimés entre-temps y resteraient et pourraient provoquer des erreurs. Renomme d'abord l'ancien dossier (par exemple en `penderie-ancien`), extrais le nouveau zip, puis supprime l'ancien dossier quand tout marche. Tes données ne sont pas dans le dossier du projet : elles ne craignent rien. Seul inconvénient : la première compilation sera de nouveau longue.
 
 ---
 
@@ -172,12 +179,46 @@ Pour arrêter : ferme la fenêtre, ou appuie sur `Ctrl+C` dans le Terminal.
 
 ---
 
-## 7. Problèmes fréquents
+## 7. Fabriquer le zip à donner
+
+Le zip contient Penderie prête à installer, avec les scripts d'installation et de désinstallation, le mode d'emploi et les licences (`docs/COMPRENDRE_LE_PROJET.md`, sections 10 et 12).
+
+1. Ferme Penderie si elle est ouverte, et arrête `npm run tauri dev` s'il tourne (`Ctrl+C` dans son Terminal).
+2. Dans l'Explorateur, ouvre le dossier du projet, puis le dossier `outils`.
+3. Double-clique sur **`fabriquer-zip-windows.cmd`**. Une fenêtre noire s'ouvre et affiche chaque étape. La première fois, la compilation prend **10 minutes ou plus** ; ensuite, quelques minutes.
+4. À la fin, elle affiche « Zip prêt. », le chemin du zip (`livraison\Penderie-0.7.0-windows-x64.zip`, dans le dossier du projet), sa taille (une vingtaine de Mo) et son empreinte SHA-256. Appuie sur une touche pour fermer.
+
+Si quelque chose ne va pas, le message en rouge dit quoi faire (voir aussi la section 8). Un avertissement en jaune « Listes de licences : PAS à jour » veut dire qu'une bibliothèque a changé depuis la dernière génération des listes de licences : le zip est fabriqué quand même, mais relance ensuite `node outils/generer-licences.mjs` dans le dossier du projet. Il faut pour cela installer **cargo-about**, une seule fois :
+
+```powershell
+cargo install cargo-about --locked --features cli
+```
+
+### Essayer l'installation, comme la personne qui recevra le zip
+
+1. Copie le zip dans un autre dossier, par exemple Téléchargements.
+2. Clic droit sur le zip, **Extraire tout…**, puis **Extraire**.
+3. Dans le dossier extrait, double-clique sur **Installer Penderie**, et suis la fenêtre noire.
+4. Vérifie : l'icône Penderie sur le Bureau, Penderie dans le menu Démarrer, Penderie dans Paramètres > Applications.
+
+Un zip que tu as fabriqué toi-même ne porte pas la **marque internet** : tu ne verras donc pas l'alerte SmartScreen (« Windows a protégé votre ordinateur »). Pour la voir comme la personne qui recevra le zip, il faut qu'il ait été **téléchargé** : dépose-le sur un stockage en ligne (OneDrive, Google Drive…) depuis ton navigateur, puis retélécharge-le.
+
+### Donner le zip à quelqu'un
+
+Une clé USB, un stockage en ligne ou un service de transfert de fichiers conviennent. Le courriel, moins : beaucoup de messageries (Gmail, par exemple) refusent les pièces jointes qui contiennent un programme, même rangé dans un zip, et le zip est proche de leur taille maximale.
+
+---
+
+## 8. Problèmes fréquents
 
 | Message | Cause probable | Solution |
 |---|---|---|
 | `linker 'link.exe' not found` | Build Tools absents, ou case C++ non cochée | Refaire l'étape 1 |
 | `npm.ps1 ne peut pas être chargé` / `l'exécution de scripts est désactivée` | Réglage de sécurité de PowerShell | Étape 7 |
 | `'cargo' n'est pas reconnu…` (ou `node`, `git`) | Le Terminal a été ouvert avant l'installation | Fermer et rouvrir le Terminal |
+| Double-clic sur un `.cmd` du projet : « Windows a protégé votre ordinateur » ou « Voulez-vous exécuter ce fichier ? » | Le zip du projet a été extrait sans être débloqué : ses fichiers portent la marque internet | « Informations complémentaires », puis « Exécuter quand même » (ou « Exécuter ») ; la prochaine fois, débloque le zip avant de l'extraire (section 5) |
 | `Port 1420 is already in use` | Un autre `npm run tauri dev` tourne encore | Fermer l'autre Terminal, ou `Ctrl+C` dedans |
 | La première compilation est très lente | L'antivirus analyse chaque fichier produit par la compilation | C'est normal la première fois ; les suivantes sont bien plus rapides |
+| `Could not find ml64.exe` | Outils C++ incomplets (`ml64.exe`, l'assembleur de Microsoft, sert à compiler le moteur du détourage) | Refaire l'étape 1, case « Développement Desktop en C++ » cochée |
+| Fabrication du zip : « … doit être enregistré en « UTF-8 avec BOM » » | Un script a été réenregistré avec un autre encodage | Dans VS Code, en bas à droite : clic sur l'encodage, « Save with Encoding », « UTF-8 with BOM » (exercice 9 de `docs/COMPRENDRE_LE_PROJET.md`) |
+| Fabrication du zip : « Le programme compilé indique la version … » | Le programme trouvé n'est pas celui qui vient d'être compilé | Supprimer `src-tauri\target\release\penderie.exe`, puis relancer la fabrication |

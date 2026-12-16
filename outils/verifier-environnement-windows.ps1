@@ -7,7 +7,8 @@
 #  ne demande pas les droits administrateur et n'utilise pas internet.
 #
 #  Pour le lancer :
-#    - clic droit sur ce fichier > « Exécuter avec PowerShell »
+#    - double-clic sur verifier-environnement-windows.cmd, juste à côté ;
+#    - ou clic droit sur ce fichier > « Exécuter avec PowerShell »
 #      (Windows 11 : clic droit > « Afficher d'autres options » d'abord) ;
 #    - ou, dans un terminal ouvert dans le dossier du projet :
 #      powershell -ExecutionPolicy Bypass -File .\outils\verifier-environnement-windows.ps1

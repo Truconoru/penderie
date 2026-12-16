@@ -4,6 +4,8 @@
 node_modules/
 # Interface compilée par Vite : recréée par `npm run build`.
 dist/
+# Zips fabriqués par outils/fabriquer-zip-windows.ps1 : recréés à chaque fois.
+livraison/
 # Fichiers créés automatiquement par Windows et macOS.
 Thumbs.db
 desktop.ini

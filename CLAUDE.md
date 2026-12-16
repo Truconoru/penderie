@@ -67,6 +67,18 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 | **Import / restauration** (étape 6) | **Remplacement**, jamais de fusion, en deux temps. `restore::prepare` : extraction dans `import-en-cours/`, `check_database` (signature SQLite, `PRAGMA quick_check`, tables `garments` / `categories` / `settings`, version ≤ dernière migration), migration **de la copie**, aperçu (contenu du zip et données actuelles, « Annuler » focalisé, qui efface `import-en-cours/`). `restore::confirm` : réglages locaux lus (`LOCAL_KEYS` : theme, backup_enabled, backup_keep), sauvegarde « avant-import », fermeture de la base, renommages (10 essais espacés de 500 ms : antivirus / indexation sous Windows) `data/` → `data-remplace-<date>` puis `import-en-cours/` → `data/`, retour arrière si échec, réouverture, `restore_local` (une valeur refusée est oubliée), puis `data-remplace-…` effacé si la sauvegarde avant import existe, sinon gardé en `data-mis-de-cote-<date>` (message à l'utilisateur). `recover_interrupted_import` au démarrage (coupure de courant). Interface rechargée (`src/lib/reload.ts` : message gardé dans `sessionStorage`, `location.reload()`). Restaurer une sauvegarde = le même chemin. |
 | Écran « Tes données » (étape 6) | Devient un **écran** (`DataScreen.svelte`, ouvert par « Données stockées sur ce PC » ; `DataDialog.svelte` supprimé) : dossier, export (« Enregistrer sous », `penderie-donnees-AAAA-MM-JJ.zip`, Documents puis dernier dossier), import (« Ouvrir » de rfd, Téléchargements), sauvegardes (interrupteur, nombre gardé, « Sauvegarder maintenant », liste avec Restaurer / corbeille confirmée, « Ouvrir le dossier des sauvegardes »), test du blocage d'internet. `StartupError.svelte` : si la base est abîmée (`restorable` = `is_damaged_data` : DatabaseCorrupt, NotADatabase, Unknown), liste des sauvegardes + « Importer un fichier zip… ». |
 | Divers (étape 6) | Statistiques remplace `ComingSoon.svelte` (supprimé). Toasts : durée = max(minimum, 60 ms × longueur + 2 s s'il y a un bouton), minimum 7 s (erreur), 6 s (bouton), 3,5 s ; pause au survol et au focus, reprise avec au moins 2 s ; bouton d'action de 44 px. `--color-dot-ring` (liseré des pastilles de couleur, visible en thème sombre). Pas de nouvelle migration (schéma version 3). Version 0.6.0. |
+| **Zip Windows** (étape 7) | `Penderie-<version>-windows-x64.zip`, 13 fichiers **à la racine**, noms ASCII : `Penderie.exe`, `Installer Penderie.cmd`, `Desinstaller Penderie.cmd`, `setup.ps1`, `uninstall.ps1`, `LISEZMOI.md` (`packaging/LISEZMOI.md`), `licences/` (Rust Windows, JavaScript, SDK WebView2, 2 polices OFL, modèle u2netp + son LISEZMOI). Fabriqué par `outils/fabriquer-zip-windows.ps1` (double-clic sur le `.cmd`) : vérifie outils, versions (`tauri.conf.json` = `package.json` = `Cargo.toml`), encodages, licences (`--check`, simple avertissement) ; `npm ci` si `node_modules` manque ; `tauri build --no-bundle` ; version de l'exe = version attendue ; dossier `livraison/Penderie-<v>-windows-x64/` puis zip par `ZipArchive` + `CreateEntryFromFile`, noms écrits avec « / » (pas `Compress-Archive` de PS 5.1, ni `CreateFromDirectory` dont le séparateur dépend d'un réglage .NET) ; taille et SHA-256 affichées. `livraison/` ignoré par Git. |
+| **Installation Windows** (étape 7) | Pour le compte seulement, **jamais d'admin** : programme copié dans `%LOCALAPPDATA%\Programs\Penderie` (exe, `uninstall.ps1`, LISEZMOI, licences ; ancien dossier supprimé avant, 10 essais), `Unblock-File` sur le zip extrait puis sur la copie, raccourcis `.lnk` par `WScript.Shell` : menu Démarrer (obligatoire) + Bureau (échec = avertissement), clé `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\fr.penderie.garderobe` (`UninstallString` = powershell.exe par chemin complet, `-NoProfile -ExecutionPolicy Bypass -File …\uninstall.ps1`, `EstimatedSize` en DWord, `NoModify`/`NoRepair`). Refuse un zip extrait dans un **sous-dossier** du dossier d'installation (extrait dans le dossier lui-même : rien à copier). Version plus ancienne → question (défaut non). WebView2 absent → avertissement. Lancé en admin → avertissement (avec le mot de passe d'un autre compte, `%LOCALAPPDATA%` serait le sien) + « Continuer ? » (défaut oui, pour les PC sans UAC), pas de lancement à la fin. Codes de sortie : 0 réussi / annulé, 2 problème expliqué ; le `.cmd` traite 1 (PowerShell n'a pas pu lancer le script). |
+| **Désinstallation Windows** (étape 7) | Liste ce qui part / ce qui reste, confirmation (défaut **non**), `Set-Location` dans le profil, attente de la fermeture. Ordre : raccourcis (seulement ceux dont la cible = l'exe installé, même renommés), programme, clé de registre (après le programme : relançable si échec), cache WebView2 `%LOCALAPPDATA%\fr.penderie.garderobe` (échec toléré). **Garde tout `%LOCALAPPDATA%\Penderie`** (data, sauvegardes, `data-mis-de-cote-…`). Message différent si rien n'était installé. |
+| **Scripts .ps1 / .cmd** (étape 7) | `.ps1` : UTF-8 **avec BOM**, CRLF (`.gitattributes`), Windows PowerShell 5.1 (pas de syntaxe PS 7), `$ErrorActionPreference = 'Stop'`, `Set-StrictMode -Version 2.0`, `try`/`catch`, `-LiteralPath`, commentés ligne par ligne, options d'essai `-NoPause`, `-NoLaunch` (setup), `-Yes` (uninstall). `.cmd` : UTF-8 **sans BOM**, CRLF, `echo` sans accents (accents seulement dans les `rem`), `goto` plutôt que blocs `( )`, powershell.exe par chemin complet. Vérifiés sous Linux : analyse syntaxique PS 5.1 + simulation (pwsh, doublures de Windows) de 13 scénarios d'installation / désinstallation et 5 de fabrication (scripts dans le scratchpad, non versionnés). |
+| **Licences** (étape 7) | `outils/generer-licences.mjs` (`node`, ~1 min ; `--check` = code 0 / 1) : **cargo-about 0.9.3** (`cargo install cargo-about --locked --features cli`), une liste par système (`packaging/licences/bibliotheques-rust-{windows,macos,linux}.txt`), `about.toml` (licences acceptées, sans *workarounds* : celui de tract perdait les textes hors ligne), `publish = false` + `[private] ignore = true` ; JavaScript = build Vite **en mémoire** (seuls `svelte` et `@tauri-apps/api` sont embarqués) ; `microsoft-webview2-sdk.txt` (licence BSD du chargeur WebView2, compilé dans l'exe MSVC) ; empreinte SHA-256 des « nom version » de `Cargo.lock` et `package-lock.json` (`empreinte-des-dependances.txt`). **À relancer après tout changement de dépendances.** |
+| **Infos de l'exe** (étape 7) | `bundle.publisher` « Penderie (projet personnel) » et `bundle.copyright` « Penderie, projet personnel, 2026 » (`tauri.conf.json`) : tauri-build écrit CompanyName, LegalCopyright, ProductName, FileDescription, FileVersion / ProductVersion (= version) et l'icône. Pas de signature, pas d'UPX, pas de `[profile.release]` particulier. Exe ≈ 55 Mo estimé (59 Mo en compilation croisée MinGW sans symboles), zip ≈ 21 Mo. Version 0.7.0. |
+
+## Décisions de l'utilisateur pour l'étape 7 (16/12/2026)
+
+- La désinstallation **garde les données et les sauvegardes** (dossier `%LOCALAPPDATA%\Penderie`).
+- Le setup crée un **raccourci sur le Bureau** (en plus du menu Démarrer) : l'utilisateur ne veut
+  **jamais avoir à lancer PowerShell** lui-même (ni pour ouvrir l'app, ni pour l'installer).
 
 ## À décider plus tard
 
@@ -75,6 +87,12 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
   Mac sous Windows (perte des droits d'exécution). Caméra : `NSCameraUsageDescription`
   obligatoire (sinon l'app est tuée à l'ouverture de la webcam) : créer `src-tauri/Info.plist`
   (Tauri le fusionne). Tester webcam et glisser-déposer dans WKWebView.
+  `packaging/LISEZMOI.md` n'a pour l'instant que la partie Windows : ajouter la partie Mac
+  (installer, « Ouvrir quand même », données `~/Library/Application Support/Penderie`,
+  sauvegarder, désinstaller) **en premier**, car il est écrit pour la personne qui reçoit le
+  zip Mac. Désinstallation Mac : garder les données aussi (cohérent avec Windows). La liste
+  `bibliotheques-rust-macos.txt` est déjà générée. Il faudra un dépôt GitHub (pas encore créé)
+  pour GitHub Actions. Ne pas envoyer un zip contenant un programme par Gmail (refusé).
 
 ## État d'avancement
 
@@ -108,8 +126,13 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
   (export zip, import avec aperçu et sauvegarde avant import, sauvegarde automatique une fois par jour, N gardées,
   « Sauvegarder maintenant », liste avec Restaurer / supprimer), restauration depuis l'écran d'erreur au démarrage.
   114 tests Rust. Testé sous Linux (Xvfb) seulement, avec une base de l'étape 5 (sauvegarde automatique créée au
-  premier lancement). **En attente de la validation de l'utilisateur.**
-- [ ] Étapes 7 à 9 : voir le cahier des charges.
+  premier lancement). **Validée par l'utilisateur** le 16/12/2026.
+- [ ] **Étape 7, packaging Windows** : zip (programme, lanceurs `.cmd`, `setup.ps1`, `uninstall.ps1`,
+  LISEZMOI, licences), installation sans admin dans `%LOCALAPPDATA%\Programs\Penderie` avec raccourcis
+  Bureau + menu Démarrer et entrée dans Paramètres > Applications, désinstallation qui garde les données,
+  fabrication par double-clic (`outils\fabriquer-zip-windows.cmd`), licences générées. Vérifié sous Linux
+  (simulations, compilation croisée, clippy Windows). **En attente** des essais sur le PC et de la validation.
+- [ ] Étapes 8 et 9 : voir le cahier des charges.
 
 ## Notes pour les étapes suivantes
 
@@ -127,6 +150,10 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
   `from_outfit`, galerie, réglages, tout y est. Une future migration n'a rien à faire pour l'export ;
   l'import met à jour la **copie** avec les migrations. Si une migration ajoute une table, rien à changer
   non plus. Si un réglage propre à l'ordinateur est ajouté, l'ajouter à `LOCAL_KEYS` (`settings.rs`).
+- **Étape 7 (fait, à valider sur le PC)** : reste à vérifier sur un vrai Windows : SmartScreen sur le `.cmd`,
+  raccourcis (Bureau OneDrive), Paramètres > Applications, mise à jour, désinstallation, compilation MSVC
+  (`ml64.exe`), taille réelle de l'exe, antivirus et renommages de l'import, durée de l'ouverture avec la
+  sauvegarde automatique. Notes d'origine ci-dessous.
 - **Étape 7** (scripts) : la WebView crée aussi un dossier à part, nommé d'après l'identifiant :
   `%LOCALAPPDATA%\fr.penderie.garderobe` (WebView2) sous Windows, `~/.local/share/fr.penderie.garderobe`
   sous Linux (macOS : à vérifier à l'étape 8). Le script de désinstallation doit le retirer.
@@ -152,7 +179,11 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 
 - `npm install`, `npm run tauri dev`, `npm run check` (dossier du projet)
 - `cargo test`, `cargo clippy --all-targets`, `cargo fmt --check` (dossier `src-tauri`) :
-  aucun avertissement à la fin des étapes 2 à 6 (114 tests), à garder ainsi. Le test
+  aucun avertissement à la fin des étapes 2 à 7 (114 tests), à garder ainsi. Le test
   `cutout::tests::detoure_un_objet_sombre_sur_fond_clair` fait tourner le vrai modèle.
-- Le script PowerShell doit rester en UTF-8 **avec BOM** (sinon Windows PowerShell 5.1
-  affiche mal les accents) et sans syntaxe propre à PowerShell 7.
+  Étape 7 : `cargo clippy --target x86_64-pc-windows-gnu --all-targets` aussi sans avertissement.
+- Zip Windows : double-clic sur `outils\fabriquer-zip-windows.cmd` (sur Windows). Licences :
+  `node outils/generer-licences.mjs` (`--check` pour vérifier seulement).
+- Les scripts `.ps1` doivent rester en UTF-8 **avec BOM** (sinon Windows PowerShell 5.1
+  affiche mal les accents) et sans syntaxe propre à PowerShell 7 ; les `.cmd` en UTF-8
+  **sans BOM**, fins de ligne CRLF, messages `echo` sans accents.

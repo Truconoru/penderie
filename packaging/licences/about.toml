@@ -1,0 +1,32 @@
+# Réglages de cargo-about, l'outil qui rassemble les licences des bibliothèques
+# Rust de Penderie. Utilisé par outils/generer-licences.mjs (voir ce fichier).
+
+# Licences acceptées, par ordre de préférence. Quand une bibliothèque laisse le
+# choix (par exemple « MIT OR Apache-2.0 »), c'est la première de cette liste
+# qui est retenue, et son texte qui est joint.
+accepted = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Zlib",
+    "Unicode-3.0",
+    "Unicode-DFS-2016",
+    "MPL-2.0",
+    "CC0-1.0",
+    "BSL-1.0",
+    "0BSD",
+    "Unlicense",
+    "MIT-0",
+]
+
+# Les outils qui servent seulement à compiler (« build-dependencies ») ou à
+# tester (« dev-dependencies ») ne sont pas dans le programme livré.
+ignore-build-dependencies = true
+ignore-dev-dependencies = true
+
+# Penderie elle-même (marquée « publish = false » dans Cargo.toml) n'est pas listée.
+[private]
+ignore = true
