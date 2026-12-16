@@ -20,6 +20,12 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/003_galerie.sql"),
 ];
 
+/// Le numéro de version de la structure de la base pour cette version de
+/// l'application (le nombre de migrations).
+pub fn latest_version() -> i64 {
+    MIGRATIONS.len() as i64
+}
+
 /// Ouvre (ou crée) la base de données, puis applique les migrations qui manquent.
 pub fn open(path: &Path) -> Result<Connection, AppError> {
     let connection = Connection::open(path)?;
@@ -52,7 +58,7 @@ pub fn schema_version(connection: &Connection) -> Result<i64, AppError> {
 /// Applique, dans l'ordre, les migrations pas encore appliquées.
 fn migrate(connection: &Connection) -> Result<(), AppError> {
     let current = schema_version(connection)?;
-    let latest = MIGRATIONS.len() as i64;
+    let latest = latest_version();
 
     // Base créée par une version plus récente de l'application : on n'y touche pas.
     if current > latest {

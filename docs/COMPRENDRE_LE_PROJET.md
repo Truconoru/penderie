@@ -2,12 +2,12 @@
 
 Ce document explique **comment Penderie est construite**, pour apprendre les bases de l'informatique à travers un vrai projet. Il grandit avec l'application : il est complété à chaque étape.
 
-> **État actuel : étape 5 sur 9, la galerie de mode.** Penderie range les vêtements dans une base de données sur ton ordinateur et affiche la garde-robe (grille, filtres, recherche, fiche, modification, suppression). L'écran **Numériser** (étape 3) ajoute tes propres vêtements : photo, **détourage automatique** par un petit modèle d'IA qui tourne sur ton ordinateur, retouche du contour, fiche pré-remplie. Depuis l'étape 4, l'écran **Tenues** compose une tenue (Veste, Haut, Bas, Chaussures et accessoires), en tire une au hasard avec « Surprends-moi », propose des tenues autour des pièces délaissées, la prévoit dans la semaine ou la note « portée aujourd'hui » ; l'écran **Planning** montre le mois, avec les tenues portées et prévues. Depuis l'étape 5, l'écran **Galerie** rassemble tes **looks** (les tenues que tu enregistres), posés « à plat » comme sur une photo prise d'en haut, avec des filtres par occasion, un cœur pour les favoris, des **moodboards** pour les regrouper par thème, et l'**export d'un look en image PNG** pour le partager. Les statistiques et la sauvegarde arrivent à l'étape 6.
+> **État actuel : étape 6 sur 9, les statistiques et la sauvegarde.** Penderie range les vêtements dans une base de données sur ton ordinateur et affiche la garde-robe (grille, filtres, recherche, fiche, modification, suppression). L'écran **Numériser** (étape 3) ajoute tes propres vêtements : photo, **détourage automatique** par un petit modèle d'IA qui tourne sur ton ordinateur, retouche du contour, fiche pré-remplie. Depuis l'étape 4, l'écran **Tenues** compose une tenue (Veste, Haut, Bas, Chaussures et accessoires), en tire une au hasard avec « Surprends-moi », propose des tenues autour des pièces délaissées, la prévoit dans la semaine ou la note « portée aujourd'hui » ; l'écran **Planning** montre le mois, avec les tenues portées et prévues. Depuis l'étape 5, l'écran **Galerie** rassemble tes **looks** (les tenues que tu enregistres), posés « à plat » comme sur une photo prise d'en haut, avec des filtres par occasion, un cœur pour les favoris, des **moodboards** pour les regrouper par thème, et l'**export d'un look en image PNG** pour le partager. Depuis l'étape 6, l'écran **Statistiques** montre les pièces les plus et les moins portées, la répartition par catégorie et par couleur, et celles que tu n'as pas mises depuis des mois ; l'écran **Tes données** exporte toute la garde-robe dans un fichier zip (pour la sauvegarder ou la donner à quelqu'un), l'importe, et garde des **sauvegardes** datées, dont une automatique par jour. Il reste à préparer les versions à livrer (étapes 7 et 8).
 
 **Comment le lire :**
 
 - Pas besoin de tout lire d'un coup. Les sections marquées *« à venir »* seront écrites aux étapes suivantes.
-- Les mots techniques sont expliqués dans le **glossaire** (section 14).
+- Les mots techniques sont expliqués dans le **glossaire** (section 15).
 - Le texte `écrit comme ceci` est du code, un nom de fichier ou une commande à taper.
 - Les schémas s'affichent tout seuls sur GitHub et dans VS Code (avec une extension « Mermaid »). Ailleurs, tu verras leur texte, qui reste lisible.
 
@@ -15,13 +15,14 @@ Ce document explique **comment Penderie est construite**, pour apprendre les bas
 
 | Étape | Ce qui a été ajouté | Sections mises à jour |
 |---|---|---|
-| 1. Préparation | Projet Tauri qui s'ouvre, polices et couleurs de la maquette, pont interface ↔ Rust, verrous anti-internet, script de vérification de Windows | 1, 2, 3, 8, 9, 10, 11, 12, 13, 14 et l'annexe |
-| 2. Base de données et Garde-robe | Base SQLite et dossier des données, 11 vêtements d'exemple, écran Garde-robe (filtres, recherche, fiche, modification, suppression), menu latéral, thème sombre, fenêtre « Tes données » | 1, 2, 3, **4**, 8, 9, 10, 12, 13, 14 et l'annexe |
-| 3. Numérisation | Assistant Numériser en 3 étapes : photo (webcam, glisser-déposer, fichiers, import en lot), détourage automatique (modèle u2netp exécuté en local) avec retouche à la gomme et au pinceau, fiche pré-remplie (couleur détectée + 2 alternatives, catégorie et saisons retenues d'une photo à l'autre) | **5**, 8, 9, 10, 13, 14 et l'annexe |
-| 4. Tenues et planning | Écran Tenues : 4 emplacements + accessoires, « Changer », cadenas, saisons, « Surprends-moi » (tirage au hasard de saison), 3 suggestions autour des pièces délaissées, semaine à planifier, « Portée aujourd'hui » (compteurs mis à jour). Écran Planning : calendrier du mois, tenues portées et prévues, détail du jour. 2 vêtements d'exemple d'hiver | 1, 2, **4**, **6** (nouvelle), 8, 9, 10, 12, 13, 14 et l'annexe |
-| 5. Galerie de mode et export | Écran Galerie : les looks (tenues enregistrées) en « mise à plat », filtres Tout, Favoris, Bureau, Soirée, Week-end, Sport et Idées (looks jamais portés), cœur des favoris, « porté N fois », panneau de détail. Moodboards : créer, renommer, choisir les looks, supprimer. « Ajouter à la galerie » depuis l'écran Tenues. Export d'un look en image PNG, avec la fenêtre « Enregistrer sous » du système. 4 looks et 1 moodboard d'exemple, images d'exemple recadrées | 1, 2, 3, 4, 6, **7** (nouvelle), 8, 9, 10, 12, 13, 14 et l'annexe |
+| 1. Préparation | Projet Tauri qui s'ouvre, polices et couleurs de la maquette, pont interface ↔ Rust, verrous anti-internet, script de vérification de Windows | 1, 2, 3, 9, 10, 11, 12, 13, 14, 15 et l'annexe |
+| 2. Base de données et Garde-robe | Base SQLite et dossier des données, 11 vêtements d'exemple, écran Garde-robe (filtres, recherche, fiche, modification, suppression), menu latéral, thème sombre, fenêtre « Tes données » | 1, 2, 3, **4**, 9, 10, 11, 13, 14, 15 et l'annexe |
+| 3. Numérisation | Assistant Numériser en 3 étapes : photo (webcam, glisser-déposer, fichiers, import en lot), détourage automatique (modèle u2netp exécuté en local) avec retouche à la gomme et au pinceau, fiche pré-remplie (couleur détectée + 2 alternatives, catégorie et saisons retenues d'une photo à l'autre) | **5**, 9, 10, 11, 14, 15 et l'annexe |
+| 4. Tenues et planning | Écran Tenues : 4 emplacements + accessoires, « Changer », cadenas, saisons, « Surprends-moi » (tirage au hasard de saison), 3 suggestions autour des pièces délaissées, semaine à planifier, « Portée aujourd'hui » (compteurs mis à jour). Écran Planning : calendrier du mois, tenues portées et prévues, détail du jour. 2 vêtements d'exemple d'hiver | 1, 2, **4**, **6** (nouvelle), 9, 10, 11, 13, 14, 15 et l'annexe |
+| 5. Galerie de mode et export | Écran Galerie : les looks (tenues enregistrées) en « mise à plat », filtres Tout, Favoris, Bureau, Soirée, Week-end, Sport et Idées (looks jamais portés), cœur des favoris, « porté N fois », panneau de détail. Moodboards : créer, renommer, choisir les looks, supprimer. « Ajouter à la galerie » depuis l'écran Tenues. Export d'un look en image PNG, avec la fenêtre « Enregistrer sous » du système. 4 looks et 1 moodboard d'exemple, images d'exemple recadrées | 1, 2, 3, 4, 6, **7** (nouvelle), 9, 10, 11, 13, 14, 15 et l'annexe |
+| 6. Statistiques et sauvegardes | Écran Statistiques : pièces les plus et les moins portées, répartition par catégorie et par couleur, pièces pas portées depuis 1, 3, 6 ou 12 mois (avec « Créer une tenue »). Écran Tes données : export de toutes les données dans un fichier zip, import avec aperçu et confirmation (copie de sécurité juste avant), sauvegardes datées (automatique une fois par jour au démarrage, manuelle, nombre gardé réglable, restaurer, supprimer). Restauration possible depuis l'écran d'erreur si la base est abîmée. Les messages temporaires restent affichés tant que la souris est dessus | 1, 2, 3, 4, **8** (nouvelle), 9, 10, 11, 12, 13, 14, 15 et l'annexe |
 
-Les numéros de la dernière colonne sont ceux d'aujourd'hui : l'étape 4 a inséré la section 6, l'étape 5 la section 7, et les sections suivantes ont avancé d'un cran à chaque fois.
+Les numéros de la dernière colonne sont ceux d'aujourd'hui : l'étape 4 a inséré la section 6, l'étape 5 la section 7, l'étape 6 la section 8, et les sections suivantes ont avancé d'un cran à chaque fois.
 
 ---
 
@@ -34,13 +35,14 @@ Les numéros de la dernière colonne sont ceux d'aujourd'hui : l'étape 4 a ins�
 5. [Le détourage](#5-le-détourage)
 6. [Les tenues et le planning](#6-les-tenues-et-le-planning)
 7. [La galerie et l'export d'une image](#7-la-galerie-et-lexport-dune-image)
-8. [La structure des dossiers](#8-la-structure-des-dossiers)
-9. [La compilation](#9-la-compilation)
-10. [La sécurité](#10-la-sécurité)
-11. [Les scripts](#11-les-scripts)
-12. [Git et GitHub](#12-git-et-github)
-13. [« Comment je modifie X ? »](#13--comment-je-modifie-x--)
-14. [Glossaire](#14-glossaire)
+8. [Les statistiques et tes données](#8-les-statistiques-et-tes-données)
+9. [La structure des dossiers](#9-la-structure-des-dossiers)
+10. [La compilation](#10-la-compilation)
+11. [La sécurité](#11-la-sécurité)
+12. [Les scripts](#12-les-scripts)
+13. [Git et GitHub](#13-git-et-github)
+14. [« Comment je modifie X ? »](#14--comment-je-modifie-x--)
+15. [Glossaire](#15-glossaire)
 - [Annexe : pourquoi ces choix techniques ?](#annexe--pourquoi-ces-choix-techniques-)
 
 ---
@@ -121,7 +123,7 @@ sequenceDiagram
 5. Rust garde ceux dont le nom, la couleur, la catégorie, les saisons ou les étiquettes contiennent « hiver », sans tenir compte des majuscules ni des accents.
 6. Tauri traduit la liste en **JSON**, un format texte que TypeScript sait lire, et Svelte affiche les cartes.
 
-Toutes les actions suivent ce même chemin : enregistrer une fiche (`update_garment`), supprimer un vêtement (`delete_garment`), retenir le thème choisi (`set_setting`), tirer une tenue au hasard (`surprise_outfit`), noter une tenue portée (`add_to_calendar`), ajouter un look à la galerie (`save_look`)… La liste complète des commandes est dans `src-tauri/src/lib.rs`, et leur version TypeScript dans `src/lib/api.ts`.
+Toutes les actions suivent ce même chemin : enregistrer une fiche (`update_garment`), supprimer un vêtement (`delete_garment`), retenir le thème choisi (`set_setting`), tirer une tenue au hasard (`surprise_outfit`), noter une tenue portée (`add_to_calendar`), ajouter un look à la galerie (`save_look`), calculer les statistiques (`get_stats`), faire une sauvegarde (`backup_now`)… La liste complète des commandes est dans `src-tauri/src/lib.rs`, et leur version TypeScript dans `src/lib/api.ts`.
 
 ---
 
@@ -205,7 +207,7 @@ export type Garment = {
 
 ### Rust
 
-Rust est un langage **compilé** : le code est traduit à l'avance en instructions pour le processeur (section 9). Résultat : il est **rapide**, et son compilateur est très strict, ce qui évite toute une famille de bugs (plantages, corruption de mémoire). Il sert ici à tout ce qui touche au disque et aux calculs lourds.
+Rust est un langage **compilé** : le code est traduit à l'avance en instructions pour le processeur (section 10). Résultat : il est **rapide**, et son compilateur est très strict, ce qui évite toute une famille de bugs (plantages, corruption de mémoire). Il sert ici à tout ce qui touche au disque et aux calculs lourds.
 
 La même fiche, côté Rust (`src-tauri/src/garments.rs`, raccourci) :
 
@@ -236,6 +238,7 @@ Les deux descriptions (TypeScript et Rust) doivent rester **identiques** : si tu
 | **SQL** | `src-tauri/migrations/*.sql`, et des requêtes dans `src-tauri/src/*.rs` | Le langage pour créer et interroger la base de données (section 4) |
 | **SVG** | les icônes (`src/lib/icons.ts`), les dessins des exemples (`src-tauri/samples/sources/`) | Un dessin décrit par du texte (des traits, des courbes) |
 | **PNG** | `src-tauri/samples/*.png` | Une image qui peut avoir des zones transparentes : le fond autour du vêtement |
+| **ZIP** | les exports et les sauvegardes de tes données (section 8) | Plusieurs fichiers rangés et compressés dans un seul, que tous les systèmes savent ouvrir |
 
 ### Une convention de nommage
 
@@ -267,7 +270,11 @@ Dans le code, les **noms** (variables, fonctions, fichiers) sont **en anglais**,
 | `favorite` | favori (le cœur) |
 | `moodboard` | un moodboard : des looks regroupés autour d'un thème |
 | `flatlay` | la mise à plat d'un look : ses pièces posées sur une planche |
-| `export` | exporter : fabriquer un fichier à partager (l'image d'un look) |
+| `export` | exporter : fabriquer un fichier à partager (l'image d'un look, ou toutes les données dans un zip) |
+| `stats`, `most_worn`, `least_worn`, `dormant` | les statistiques, les plus portées, les moins portées, les pièces « endormies » (pas portées depuis longtemps) *(étape 6)* |
+| `backup`, `archive`, `manifest` | une sauvegarde, le fichier zip, la fiche qui décrit le zip *(étape 6)* |
+| `import`, `restore`, `prepare`, `confirm` | importer, restaurer, préparer (décompresser et vérifier), confirmer *(étape 6)* |
+| `keep`, `prune` | garder (le nombre de sauvegardes gardées), élaguer (effacer les plus anciennes) |
 
 ---
 
@@ -323,9 +330,9 @@ Le bouton **« Vérifier le blocage d'internet »** (en bas du menu, clique sur 
 
 **Verrou 2 : les permissions (« capabilities »).** Avec Tauri 2, l'interface n'a **aucun pouvoir** par défaut. On lui en donne au cas par cas dans `src-tauri/capabilities/default.json`. Nous n'accordons que `core:default` (gérer la fenêtre, recevoir des événements). Il n'y a **pas** de module `http` (qui permettrait à Rust de faire des requêtes pour l'interface), **pas** de module d'ouverture de liens, **pas** de mise à jour automatique.
 
-**Verrou 3 : le garde-fou de navigation** (`src-tauri/src/network_guard.rs`). Si un jour un lien vers un site web se glissait dans l'interface, la fenêtre refuserait d'y aller. Ce garde-fou a ses **tests automatiques** (section 9).
+**Verrou 3 : le garde-fou de navigation** (`src-tauri/src/network_guard.rs`). Si un jour un lien vers un site web se glissait dans l'interface, la fenêtre refuserait d'y aller. Ce garde-fou a ses **tests automatiques** (section 10).
 
-**Verrou 4 : côté Rust, aucune bibliothèque réseau.** On n'ajoute aucune « crate » qui sait contacter internet. Pas de télémétrie (statistiques envoyées à un serveur), pas de compte, pas de mise à jour.
+**Verrou 4 : côté Rust, aucune bibliothèque réseau.** On n'ajoute aucune « crate » qui sait contacter internet. Pas de télémétrie (statistiques envoyées à un serveur), pas de compte, pas de mise à jour. Quand une bibliothèque propose des options, on n'active que celles dont on a besoin : la bibliothèque **zip** (étape 6), par exemple, est réglée pour ne savoir faire que lire et écrire des fichiers zip (`default-features = false` dans `src-tauri/Cargo.toml`).
 
 > **Honnêteté :** sous Windows, WebView2 est un composant du système, maintenu par Microsoft. Windows le met à jour lui-même, comme Edge : cela ne passe pas par Penderie. Tauri désactive d'ailleurs par défaut la vérification « SmartScreen » des pages dans la WebView (qui enverrait les adresses visitées à Microsoft).
 
@@ -349,7 +356,7 @@ Cette porte est **limitée au seul dossier des photos**. Dans `tauri.conf.json`,
 | Clé | Valeur | Rôle |
 |---|---|---|
 | `productName` | `Penderie` | Le nom affiché de l'application |
-| `version` | `0.2.0` | Le numéro de version (augmenté à chaque étape : 0.2.0 pour l'étape 2) |
+| `version` | `0.6.0` | Le numéro de version (augmenté à chaque étape : 0.6.0 pour l'étape 6). Il est écrit dans chaque sauvegarde (section 8) |
 | `identifier` | `fr.penderie.garderobe` | L'identifiant unique de l'application, utilisé par macOS (sous forme de « nom de domaine à l'envers ») |
 | `build.devUrl` | `http://127.0.0.1:1420` | Où trouver l'interface en mode développement |
 | `build.frontendDist` | `../dist` | Où trouver l'interface fabriquée par Vite, pour l'embarquer |
@@ -375,15 +382,19 @@ Tout ce que tu enregistres dans Penderie est rangé dans **un seul dossier**, `d
 | macOS | `~/Library/Application Support/Penderie/data` (`~` = ton dossier personnel) |
 | Linux | `~/.local/share/penderie/data` |
 
-Le plus simple pour l'ouvrir : en bas du menu, clique sur **« Données stockées sur ce PC »**, puis sur **« Ouvrir le dossier des données »**.
+Le plus simple pour l'ouvrir : en bas du menu, clique sur **« Données stockées sur ce PC »** (l'écran « Tes données », section 8), puis sur **« Ouvrir le dossier des données »**.
 
 ```text
-data/
-├── penderie.db     La base de données : toutes les fiches, dans un seul fichier
-└── photos/         Les images des vêtements (un fichier par vêtement)
+Penderie/
+├── data/               TES DONNÉES
+│   ├── penderie.db     La base de données : toutes les fiches, dans un seul fichier
+│   └── photos/         Les images des vêtements (un fichier par vêtement)
+└── sauvegardes/        Les copies datées de data/, en fichiers .zip (depuis l'étape 6, section 8)
 ```
 
 Mettre à jour l'application ne touche **jamais** à ce dossier : l'application et tes données vivent à deux endroits différents.
+
+Les **sauvegardes** sont rangées **à côté** de `data/`, pas dedans : sinon, chaque sauvegarde contiendrait toutes les précédentes, et grossirait à chaque fois.
 
 > **En mode développement** (`npm run tauri dev`), Penderie utilise un autre dossier, `Penderie-dev` au lieu de `Penderie` (`penderie-dev` sous Linux) : tes essais de programmation ne peuvent pas abîmer tes vraies données.
 
@@ -562,7 +573,7 @@ flowchart TD
     B -- "plus grand" --> E["N'y touche pas et affiche :<br/>« données créées par une version plus récente »"]
 ```
 
-**Règle d'or :** on ne modifie **jamais** une migration déjà livrée. Elle a déjà été appliquée chez toi : la changer n'aurait aucun effet sur ta base, et les bases deviendraient différentes d'un ordinateur à l'autre. Pour faire évoluer la structure, on **ajoute** une migration, qui complète la base existante. C'est ce qui garantit qu'une mise à jour de Penderie **n'efface jamais tes données**. L'étape 4 l'a fait : `002_tenues.sql` crée les trois tables des tenues et ajoute une colonne à `garment_wears`, sans toucher aux vêtements déjà enregistrés. Au premier lancement de la version 0.4, ta base passe toute seule de la version 1 à la version 2 ; un test le vérifie (`une_ancienne_base_est_mise_a_jour_sans_perte`). L'étape 5 a recommencé avec `003_galerie.sql`, qui ajoute les tables de la galerie : au premier lancement de la version 0.5, ta base passe de la version 2 à la version 3, avec ses tenues et son planning intacts (test `une_base_de_l_etape_4_recoit_la_galerie`). Tu écriras toi-même une migration à l'exercice 3 (section 13).
+**Règle d'or :** on ne modifie **jamais** une migration déjà livrée. Elle a déjà été appliquée chez toi : la changer n'aurait aucun effet sur ta base, et les bases deviendraient différentes d'un ordinateur à l'autre. Pour faire évoluer la structure, on **ajoute** une migration, qui complète la base existante. C'est ce qui garantit qu'une mise à jour de Penderie **n'efface jamais tes données**. L'étape 4 l'a fait : `002_tenues.sql` crée les trois tables des tenues et ajoute une colonne à `garment_wears`, sans toucher aux vêtements déjà enregistrés. Au premier lancement de la version 0.4, ta base passe toute seule de la version 1 à la version 2 ; un test le vérifie (`une_ancienne_base_est_mise_a_jour_sans_perte`). L'étape 5 a recommencé avec `003_galerie.sql`, qui ajoute les tables de la galerie : au premier lancement de la version 0.5, ta base passe de la version 2 à la version 3, avec ses tenues et son planning intacts (test `une_base_de_l_etape_4_recoit_la_galerie`). L'étape 6 n'a pas eu besoin de migration : les statistiques se calculent avec les tables existantes. Les migrations servent aussi à l'**import** : un zip exporté par une version plus ancienne de Penderie est mis à jour de la même façon avant d'être utilisé (section 8). Tu écriras toi-même une migration à l'exercice 3 (section 14).
 
 ### Les transactions : tout ou rien
 
@@ -608,6 +619,8 @@ Depuis l'étape 5, les exemples comprennent aussi **4 looks** et **1 moodboard**
 ### Les réglages
 
 Au départ, Penderie suit le thème clair ou sombre de ton système. Dès que tu cliques sur le bouton soleil / lune (en haut du menu), ton choix est enregistré dans la table `settings` et conservé d'un lancement à l'autre.
+
+Depuis l'étape 6, deux autres réglages y sont rangés : la sauvegarde automatique activée ou non (`backup_enabled` : `on` ou `off`) et le nombre de sauvegardes automatiques gardées (`backup_keep` : 3, 5, 10 ou 20). Rust refuse toute autre clé et toute autre valeur (liste `ALLOWED` dans `src-tauri/src/settings.rs`). Ces trois réglages sont **propres à l'ordinateur** : importer les données d'une autre personne ne change ni ton thème, ni tes réglages de sauvegarde (section 8).
 
 ---
 
@@ -716,7 +729,7 @@ Le calcul lourd se paie aussi ailleurs :
 
 - **La première photo** prend un peu plus de temps : Penderie prépare le modèle (lecture et optimisation pour ton processeur), puis le garde en mémoire pour les suivantes.
 - **La compilation** : tract est une grosse bibliothèque. La toute première compilation de Penderie prend une dizaine de minutes (ensuite, seules les parties modifiées sont recompilées).
-- **Le mode développement** : sans optimisation, ces calculs seraient des dizaines de fois plus lents. C'est pourquoi `Cargo.toml` demande d'optimiser les bibliothèques même en mode développement (section 9).
+- **Le mode développement** : sans optimisation, ces calculs seraient des dizaines de fois plus lents. C'est pourquoi `Cargo.toml` demande d'optimiser les bibliothèques même en mode développement (section 10).
 
 ### Le nettoyage du masque
 
@@ -1135,7 +1148,185 @@ Une garde-robe créée par une version précédente reçoit ces looks au premier
 
 ---
 
-## 8. La structure des dossiers
+## 8. Les statistiques et tes données
+
+L'étape 6 ajoute deux écrans. **Statistiques**, dans le menu, dit ce que tu portes et ce que tu oublies. **Tes données**, qui s'ouvre en cliquant sur « Données stockées sur ce PC » en bas du menu, montre où sont tes données et permet de les **exporter**, de les **importer** et de les **sauvegarder**. Comme pour l'image d'un look, tout passe par des **fichiers** : Penderie ne communique jamais.
+
+### L'écran Statistiques en un coup d'œil
+
+| Zone | Ce qu'elle montre |
+|---|---|
+| **Les trois chiffres** du haut | Le nombre de pièces, celles jamais portées, et celles portées au moins une fois depuis le début du mois |
+| **Les plus portées** | Les 5 pièces portées le plus de jours, avec une barre et le dernier jour porté (« hier », « il y a 3 jours ») |
+| **Les moins portées** | Les 5 pièces mises le moins souvent, les jamais portées en tête. Une pièce déjà parmi les plus portées n'y est pas répétée (utile quand la garde-robe est petite) |
+| **Par catégorie** | Le nombre de pièces de chaque catégorie, et combien de fois elles ont été portées en tout |
+| **Par couleur** | Le nombre de pièces de chaque couleur, avec sa pastille, de la plus fréquente à la plus rare. Au-delà de 8 couleurs, un bouton (« Afficher les 3 autres couleurs », par exemple) montre la suite |
+| **Pas portées depuis…** | Les pièces que tu n'as pas mises depuis 1 mois, 3 mois, 6 mois ou 1 an (tu choisis), la plus oubliée d'abord. Le bouton **« Créer une tenue »** ouvre l'écran Tenues avec cette pièce déjà placée, cadenas fermé : il ne reste qu'à lui trouver des compagnons |
+
+Un clic sur la photo d'une pièce ouvre sa fiche dans la garde-robe. Une garde-robe vide affiche « Pas encore de statistiques », avec un bouton pour numériser un premier vêtement.
+
+### Comment les chiffres sont calculés
+
+Comme les compteurs « porté N fois » (section 4), **aucun chiffre n'est rangé** : tout est recalculé chaque fois que tu ouvres l'écran, à partir des vêtements et de leurs jours portés (fonction `compute` dans `src-tauri/src/stats.rs`). Les statistiques sont donc toujours justes, même juste après un import.
+
+Le travail est partagé en deux :
+
+1. **La base lit** chaque vêtement avec son nombre de jours portés et son dernier jour porté : la même requête `LEFT JOIN … GROUP BY` que pour la garde-robe (section 4).
+2. **Rust classe et regroupe** : il trie pour trouver les plus et les moins portées, compte les pièces de chaque catégorie et de chaque couleur. Chaque classement est une petite fonction, facile à lire et à tester.
+
+« **Pas portées depuis 3 mois** » demande un peu de réflexion :
+
+- Le jour limite est calculé par SQLite : `date('2026-12-16', '-3 months', 'floor')` donne `2026-09-16`. Reculer d'un mois n'est pas si simple (un mois avant le 31 mars, c'est le 28 février, pas un « 31 février ») : SQLite connaît le calendrier, inutile de le réécrire.
+- Une pièce portée pour la dernière fois **avant** ce jour est « oubliée ».
+- Une pièce **jamais portée** n'est oubliée que si elle a été ajoutée **avant** ce jour : un pull acheté la semaine dernière n'est pas oublié, il est neuf. Ces pièces trop récentes sont seulement comptées, sous la liste.
+- La plus oubliée passe en tête : celle dont la dernière « activité » (dernier jour porté, ou jour d'ajout si elle n'a jamais été portée) est la plus ancienne.
+
+Les **barres** sont de simples rectangles HTML, dont la longueur est proportionnelle à la valeur (`src/screens/stats/Bar.svelte`) : la plus grande valeur de la liste fait la barre la plus longue. Le nombre est écrit au bout de chaque barre : on lit la valeur sans deviner, et la couleur n'est jamais la seule information. Pas besoin d'une bibliothèque de graphiques pour ça.
+
+### L'écran « Tes données » en un coup d'œil
+
+| Zone | Ce qu'elle fait |
+|---|---|
+| **Où sont tes données** | Le chemin du dossier `data/`, sa taille, et « Ouvrir le dossier des données » |
+| **Exporter mes données…** | Fabrique un fichier zip avec **toutes** tes données, à l'endroit que tu choisis (fenêtre « Enregistrer sous », qui propose `penderie-donnees-2026-12-16.zip` dans ton dossier Documents) |
+| **Importer un fichier zip…** | Remplace tes données par celles d'un zip exporté par Penderie (le tien, ou celui de quelqu'un d'autre), après t'avoir montré ce qu'il contient. La fenêtre « Ouvrir » démarre dans Téléchargements, où arrive d'habitude un fichier reçu |
+| **Sauvegarde automatique** | L'interrupteur, et le nombre de sauvegardes automatiques gardées : 3, 5 (au départ), 10 ou 20 |
+| **Sauvegarder maintenant** | Fait tout de suite une sauvegarde « manuelle » |
+| **La liste des sauvegardes** | De la plus récente à la plus ancienne, avec leur sorte et leur taille. **« Restaurer »** remet les données de cette sauvegarde ; la corbeille l'efface, après confirmation |
+| **Aucune connexion internet** | Le bouton « Vérifier le blocage d'internet » (section 3) |
+
+### Le fichier zip : tes données dans un seul fichier
+
+Un export et une sauvegarde sont le même genre de fichier : un **zip** ordinaire, que Windows, macOS et Linux savent ouvrir sans Penderie (double-clic). Décompressé, il redonne un dossier `data/` identique à celui de l'application :
+
+```text
+penderie-donnees-2026-12-16.zip
+├── penderie-sauvegarde.json   La fiche de l'archive : date, version de Penderie, ce qu'elle contient
+├── LISEZMOI.txt               Comment remettre ces données dans Penderie (avec elle, ou à la main)
+└── data/
+    ├── penderie.db            La base de données : vêtements, tenues, planning, galerie, réglages
+    └── photos/                Les photos des vêtements
+```
+
+La fiche (`penderie-sauvegarde.json`) est un petit fichier JSON, par exemple :
+
+```json
+{
+  "format": "penderie-sauvegarde",
+  "formatVersion": 1,
+  "appVersion": "0.6.0",
+  "schemaVersion": 3,
+  "createdAt": "2026-12-16 09:18:45",
+  "kind": "export",
+  "counts": { "garments": 13, "sampleGarments": 13, "looks": 4, "moodboards": 1, "plannedDays": 6, "photos": 13 }
+}
+```
+
+`schemaVersion` est le numéro de la dernière migration de la base (section 4) ; `kind` dit qui a fait le fichier : `export`, `auto`, `manuelle` ou `avant-import`.
+
+Dans le zip, la base et les textes sont **compressés** ; les photos sont rangées telles quelles, car le PNG et le JPEG sont déjà compressés (les recompresser prendrait du temps pour presque rien). Un zip **fait à la main** est accepté aussi, s'il contient un fichier `penderie.db` et, à côté, son dossier `photos` : sans fiche, Penderie dit simplement qu'elle ne connaît pas sa date.
+
+### Copier la base sans arrêter l'application
+
+Une sauvegarde se fait pendant que tu utilises Penderie. Or copier le fichier `penderie.db` au moment précis où une fiche s'enregistre pourrait donner une copie à moitié à jour. Penderie demande donc la copie à SQLite lui-même :
+
+```sql
+VACUUM INTO 'sauvegardes/base-en-cours.db.penderie-tmp';
+```
+
+`VACUUM INTO` écrit dans un autre fichier une copie **complète et cohérente** de la base, jamais prise au milieu d'une modification. C'est rapide (la base ne contient que du texte), et c'est le seul moment où la base est occupée. Ensuite, Penderie écrit le zip avec cette copie et les photos, sans bloquer l'application (fonctions `snapshot` puis `write`, dans `src-tauri/src/archive.rs`). Les opérations longues (exporter, sauvegarder, importer) tournent **en arrière-plan** : la fenêtre reste utilisable.
+
+Comme pour l'image d'un look, le zip est d'abord écrit dans un **fichier temporaire** (`….zip.penderie-tmp`), puis renommé d'un coup : jamais de sauvegarde à moitié écrite, même si le disque se remplit en route. Dans ce cas, le fichier temporaire est effacé et un message clair s'affiche (« Le fichier zip n'a pas pu être écrit : le disque est plein. Libère de la place, puis réessaie. »).
+
+### Les sauvegardes
+
+Elles sont rangées dans le dossier `sauvegardes/`, à côté de `data/` (section 4), et leur nom dit leur date et leur sorte, par exemple `penderie-2026-12-16-09h20-auto.zip` :
+
+| Sorte | Fin du nom | Quand | Effacée par Penderie ? |
+|---|---|---|---|
+| **Automatique** | `-auto` | Au démarrage de Penderie, une fois par jour au plus, si la sauvegarde automatique est activée (elle l'est au départ) | Oui : seules les N dernières sont gardées (5 au départ) |
+| **Manuelle** | `-manuelle` | Quand tu cliques sur « Sauvegarder maintenant » | Jamais : c'est toi qui décides |
+| **Avant un import** | `-avant-import` | Juste avant qu'un import ou une restauration remplace tes données | Jamais |
+
+**Une par jour, au démarrage.** Quelques secondes après l'ouverture (le temps que la fenêtre s'affiche), Penderie regarde s'il y a déjà une sauvegarde automatique **datée d'aujourd'hui**. Sinon, elle en fait une, puis efface les plus anciennes pour n'en garder que N (fonctions `run_automatic` et `prune` de `src-tauri/src/backups.rs`). Pourquoi « une par jour » plutôt que « si la dernière a plus de 24 heures » ? Si tu ouvres Penderie chaque matin vers 9 h, la sauvegarde de la veille aurait parfois 23 h 58 : elle ne se ferait alors qu'un jour sur deux.
+
+**Pas de tâche planifiée, pas de service** : la sauvegarde est faite par l'application elle-même, pendant qu'elle est ouverte. Rien n'est installé dans le système, et tes données ne changent de toute façon que quand Penderie est ouverte : un jour sans Penderie, c'est un jour sans sauvegarde, mais aussi sans rien de nouveau à sauvegarder.
+
+**La place prise.** Une sauvegarde pèse à peu près autant que tes données, photos comprises : l'écran « Tes données » affiche les deux tailles. Si une sauvegarde automatique échoue (disque plein, par exemple), Penderie s'ouvre quand même normalement, et l'écran « Tes données » le signale.
+
+> **Important :** ces sauvegardes sont sur **le même disque** que tes données. Elles te protègent d'une erreur (un vêtement supprimé par mégarde, un import malheureux, une base abîmée), mais **pas** de la perte ou de la panne de l'ordinateur. Pour ça, exporte tes données de temps en temps sur une clé USB ou un autre disque.
+
+### Importer : remplacer, pas mélanger
+
+L'import **remplace** toutes tes données par celles du zip ; il ne les mélange pas. Mélanger deux garde-robes, avec leurs tenues, leur planning, leurs looks et leurs moodboards, donnerait vite un résultat incohérent : deux « T-shirt blanc », des jours portés en double, des looks faits avec les vêtements de quelqu'un d'autre… Remplacer est simple et prévisible, et rien n'est perdu : Penderie garde une copie de tes anciennes données. **« Restaurer »** une sauvegarde de la liste fait exactement la même chose qu'un import (fichier `src-tauri/src/restore.rs`).
+
+Tout se fait **en deux temps**, pour que tu voies ce que contient le fichier avant que rien ne change :
+
+```mermaid
+sequenceDiagram
+    actor Toi
+    participant UI as Interface (DataScreen.svelte, ImportDialog.svelte)
+    participant Rust as Cœur Rust (restore.rs, archive.rs, backups.rs)
+    participant Disque as Dossier Penderie
+    Toi->>UI: « Importer un fichier zip… »
+    UI->>Rust: invoke("choose_import_file")
+    Note over Rust: fenêtre « Ouvrir » du système :<br/>tu choisis le fichier
+    Rust->>Disque: décompresse dans import-en-cours/
+    Note over Rust: vérifie la base (lisible, faite par Penderie,<br/>pas par une version plus récente) ;<br/>met la COPIE à jour si elle est ancienne
+    Rust-->>UI: ce que contient le zip, et tes données actuelles
+    UI-->>Toi: « Importer ces données ? » (curseur sur « Annuler »)
+    Toi->>UI: « Remplacer mes données »
+    UI->>Rust: invoke("confirm_import")
+    Rust->>Disque: sauvegarde « avant-import » de tes données
+    Rust->>Disque: data/ devient data-remplace-…/,<br/>puis import-en-cours/ devient data/
+    Rust->>Disque: efface data-remplace-…/ (sa copie est dans la sauvegarde)
+    Rust-->>UI: c'est fait
+    Note over UI: recharge l'interface :<br/>tous les écrans repartent des nouvelles données
+    UI-->>Toi: « Données importées. Tes données d'avant sont gardées… »
+```
+
+Ce qu'il faut retenir :
+
+- **1er temps, rien ne change.** Le zip est décompressé dans un dossier à part, `import-en-cours/`, puis vérifié : la base doit commencer par la signature de SQLite, passer le contrôle de SQLite (`PRAGMA quick_check`), avoir les tables de Penderie, et ne pas venir d'une version plus récente de l'application. Si elle vient d'une version **plus ancienne**, c'est la **copie** qui est mise à jour par les migrations (section 4). La fenêtre montre alors, côte à côte, ce que contient le fichier et ce que contiennent tes données actuelles. **« Annuler »** efface `import-en-cours/` : il ne s'est rien passé.
+- **2e temps, l'échange.** Penderie fait une sauvegarde « avant-import » de tes données, ferme la base (sous Windows, un fichier ouvert ne peut pas être déplacé), puis échange les dossiers par deux **renommages**. Renommer un dossier est instantané : rien n'est recopié. Si quelque chose échoue en route, tout est remis comme avant.
+- **Si la copie de sécurité est impossible** (base abîmée, disque plein), l'ancien dossier n'est pas effacé : il est renommé `data-mis-de-cote-AAAA-MM-JJ-HHhMM` et reste à côté de `data/`, et le message le dit.
+- **Ton thème et tes réglages de sauvegarde sont gardés** : ce sont des réglages de ton ordinateur, pas de ta garde-robe (section 4). Tout le reste vient du zip.
+- **L'interface est rechargée**, comme une page web qu'on actualise : plutôt que de prévenir chaque écran que tout a changé, on repart de zéro. Le message de fin est gardé le temps du rechargement dans le `sessionStorage` de la fenêtre, une petite mémoire qui s'efface quand Penderie se ferme (`src/lib/reload.ts`).
+
+**Et si le courant coupe pendant un import ?** Au démarrage suivant, Penderie répare avant d'ouvrir quoi que ce soit (fonction `recover_interrupted_import`) : si `data/` manque (coupure entre les deux renommages), elle remet l'ancien dossier, mis de côté juste avant ; puis elle efface `import-en-cours/`. Un test simule ces coupures (`repare_un_import_interrompu`).
+
+### Un zip venu d'ailleurs est lu avec méfiance
+
+Un zip peut avoir été abîmé, modifié, ou fabriqué exprès pour nuire. Avant de lui faire confiance, Penderie prend ses précautions (fonction `extract` de `archive.rs`) :
+
+- **Seuls la base et les photos sont décompressés.** Un programme, un raccourci ou n'importe quel autre fichier glissé dans le zip est ignoré.
+- **Les noms sont vérifiés.** Un chemin qui « remonte » d'un dossier (`../../Documents/…`) est refusé : le zip ne peut rien écrire en dehors de `import-en-cours/`. Une photo doit avoir un nom simple, avec une extension d'image (test `ignore_les_chemins_pieges`).
+- **Les tailles sont limitées.** Une « bombe zip » annonce quelques kilo-octets et en contient des milliards une fois décompressée, pour remplir le disque. Penderie compte ce qu'elle décompresse et s'arrête bien avant : 1 Go pour la base, 100 Mo par photo, 200 000 fichiers au plus. C'est très large pour une vraie garde-robe (1 000 pièces, c'est une base de quelques Mo).
+- **La base est d'abord vérifiée en lecture seule**, avant d'être ouverte normalement.
+
+### Restaurer quand Penderie ne s'ouvre plus
+
+Si la base est abîmée (le disque a eu un problème, le fichier a été modifié par un autre logiciel…), Penderie affiche au démarrage l'écran « Penderie n'a pas pu ouvrir tes données ». Depuis l'étape 6, cet écran propose aussi la **liste des sauvegardes**, avec « Restaurer », et « Importer un fichier zip… » : la réparation se fait en deux clics, sans rien chercher sur le disque. Si les données viennent au contraire d'une version **plus récente** de Penderie, rien n'est proposé : il suffit d'installer la dernière version.
+
+**Sans Penderie, à la main**, c'est possible aussi (c'est écrit dans le `LISEZMOI.txt` de chaque zip) :
+
+1. Ferme Penderie.
+2. Ouvre le dossier `Penderie` (sous Windows, tape `%LOCALAPPDATA%\Penderie` dans la barre d'adresse de l'Explorateur).
+3. Renomme le dossier `data` en `data-ancien`, au cas où.
+4. Décompresse la sauvegarde (clic droit, « Extraire tout… ») et mets son dossier `data` à la place.
+5. Relance Penderie.
+
+### Les limites à connaître
+
+- **Pas de fusion** : importer remplace tout (voir plus haut). Pour réunir deux garde-robes, il faudrait numériser à nouveau les vêtements de l'une dans l'autre.
+- **Pas de copie ailleurs que sur ton disque** : Penderie ne copie rien toute seule sur une clé USB ou dans le cloud. L'export, si : à l'endroit que tu choisis.
+- **Une sauvegarde automatique par jour au plus.** Ce que tu changes dans la journée n'est dans aucune sauvegarde jusqu'au lendemain : avant une grosse opération (« Retirer les exemples », par exemple), « Sauvegarder maintenant » ne coûte rien.
+- **Un zip fait par une version plus récente** de Penderie est refusé : installe d'abord la dernière version.
+- **Les statistiques comptent des jours** : une pièce notée deux fois le même jour ne compte qu'une fois.
+
+---
+
+## 9. La structure des dossiers
 
 ```text
 penderie/
@@ -1156,7 +1347,7 @@ penderie/
 │   ├── App.svelte                 Le cadre : menu latéral + écran choisi, thème, messages
 │   ├── lib/                       Les outils partagés (TypeScript)
 │   │   ├── api.ts                 TOUTES les demandes à Rust (invoke) et la forme des réponses
-│   │   ├── format.ts              Mise en forme des textes : dates, « porté 3 fois »…
+│   │   ├── format.ts              Mise en forme des textes : dates, « porté 3 fois », tailles de fichiers…
 │   │   ├── scan.ts                Outils de la numérisation : lire les fichiers déposés, proposer un nom, messages de la webcam
 │   │   ├── scanMemory.svelte.ts   Retient la catégorie et les saisons d'une photo à la suivante
 │   │   ├── composer.svelte.ts     La tenue en cours : emplacements, cadenas, saison, semaine affichée
@@ -1164,15 +1355,15 @@ penderie/
 │   │   ├── flatlay.ts             Le calcul de la mise à plat d'un look (section 7)
 │   │   ├── lookImage.ts           Le dessin de l'image PNG d'un look, dans un canvas (section 7)
 │   │   ├── days.ts                Petits calculs sur les jours : lundi de la semaine, mois suivant…
-│   │   ├── navigation.ts          La liste des écrans du menu
+│   │   ├── navigation.ts          La liste des écrans : ceux du menu, Numériser et « Tes données »
+│   │   ├── reload.ts              Recharger l'interface après un import, en gardant le message à afficher
 │   │   ├── theme.ts               Thème clair / sombre
-│   │   ├── toasts.svelte.ts       Les petits messages temporaires (« Fiche enregistrée »)
+│   │   ├── toasts.svelte.ts       Les petits messages temporaires (« Fiche enregistrée ») et leur durée
 │   │   └── icons.ts               Le dessin des icônes (traits SVG)
 │   ├── components/                Les morceaux d'interface réutilisables
 │   │   ├── Sidebar.svelte         Le menu latéral
 │   │   ├── Modal.svelte           Une fenêtre par-dessus l'écran (base des autres fenêtres)
 │   │   ├── ConfirmDialog.svelte   La demande de confirmation avant une suppression
-│   │   ├── DataDialog.svelte      La fenêtre « Tes données »
 │   │   ├── Toasts.svelte          L'affichage des messages temporaires
 │   │   └── Icon.svelte            Affiche une icône
 │   ├── screens/                   Les écrans
@@ -1204,8 +1395,14 @@ penderie/
 │   │   │   ├── MoodboardCard.svelte   La carte d'un moodboard : ses looks en éventail
 │   │   │   ├── MoodboardNameDialog.svelte   Créer ou renommer un moodboard
 │   │   │   └── MoodboardLooksDialog.svelte  « Choisir les looks » d'un moodboard
-│   │   ├── ComingSoon.svelte      « Bientôt » : la place des écrans des étapes suivantes
-│   │   └── StartupError.svelte    L'écran affiché si les données n'ont pas pu être ouvertes
+│   │   ├── StatsScreen.svelte     L'écran Statistiques : chiffres, classements, répartitions, pièces oubliées
+│   │   ├── stats/Bar.svelte       Une barre de graphique, avec sa valeur écrite au bout
+│   │   ├── DataScreen.svelte      L'écran « Tes données » : dossier, export, import, sauvegardes
+│   │   ├── data/                  Ses morceaux :
+│   │   │   ├── ImportDialog.svelte    La fenêtre « Importer ces données ? » (aussi pour « Restaurer »)
+│   │   │   └── BackupList.svelte      La liste des sauvegardes (aussi sur l'écran d'erreur)
+│   │   └── StartupError.svelte    L'écran affiché si les données n'ont pas pu être ouvertes,
+│   │                              avec les sauvegardes à restaurer si la base est abîmée
 │   ├── styles/
 │   │   ├── theme.css              Couleurs (clair et sombre), polices, boutons : TOUTES les couleurs sont ici
 │   │   └── fonts.css              Déclaration des polices embarquées
@@ -1232,8 +1429,8 @@ penderie/
 │   │   ├── main.rs                Point d'entrée : lance l'application
 │   │   ├── lib.rs                 Assemble l'application et déclare les commandes
 │   │   ├── commands.rs            Les commandes appelées par l'interface (le « passe-plat »)
-│   │   ├── state.rs               L'état partagé : dossier des données et connexion à la base
-│   │   ├── data_dir.rs            L'emplacement du dossier des données
+│   │   ├── state.rs               L'état partagé : dossier des données, connexion à la base, verrou des fichiers
+│   │   ├── data_dir.rs            L'emplacement du dossier des données et de ses voisins (sauvegardes…)
 │   │   ├── db.rs                  Ouverture de la base et migrations (+ tests)
 │   │   ├── garments.rs            Les fiches : lire, chercher, modifier, supprimer (+ tests)
 │   │   ├── samples.rs             Les vêtements, looks et moodboard d'exemple (+ tests)
@@ -1241,7 +1438,11 @@ penderie/
 │   │   ├── looks.rs               Les looks de la galerie : enregistrer, modifier, retirer, fusionner (+ tests)
 │   │   ├── moodboards.rs          Les moodboards : créer, renommer, choisir leurs looks (+ tests)
 │   │   ├── export.rs              L'export d'une image : photos en octets, vérification, écriture (+ tests)
-│   │   ├── file_dialog.rs         La fenêtre « Enregistrer sous » du système
+│   │   ├── stats.rs               Les statistiques : plus et moins portées, répartitions, pièces oubliées (+ tests)
+│   │   ├── archive.rs             Le fichier zip des sauvegardes et des exports : écrire, lire avec méfiance (+ tests)
+│   │   ├── backups.rs             Les sauvegardes : automatique, manuelle, liste, élagage ; l'export des données (+ tests)
+│   │   ├── restore.rs             Importer ou restaurer : préparer, vérifier, échanger les dossiers, réparer (+ tests)
+│   │   ├── file_dialog.rs         Les fenêtres « Enregistrer sous » et « Ouvrir » du système
 │   │   ├── suggestions.rs         « Surprends-moi » et les suggestions (+ tests)
 │   │   ├── random.rs              Le générateur de hasard de « Surprends-moi » (+ tests)
 │   │   ├── dates.rs               Les jours « AAAA-MM-JJ » : aujourd'hui, vérifier une date (+ tests)
@@ -1252,7 +1453,7 @@ penderie/
 │   │   │   ├── photo.rs           Lire une photo : formats, garde-fous, remise à l'endroit (+ tests)
 │   │   │   ├── cutout.rs          Le détourage : le modèle, puis le nettoyage du masque (+ tests)
 │   │   │   └── color.rs           La couleur dominante et les couleurs proches (+ tests)
-│   │   ├── settings.rs            Les réglages, comme le thème (+ tests)
+│   │   ├── settings.rs            Les réglages : le thème, la sauvegarde automatique (+ tests)
 │   │   ├── text.rs                Comparer des textes sans accents ni majuscules, fabriquer
 │   │   │                          des noms de fichiers (+ tests)
 │   │   ├── error.rs               Les messages d'erreur, en français
@@ -1273,11 +1474,11 @@ penderie/
 
 Les dossiers entre parenthèses sont **produits automatiquement** : on peut les supprimer sans risque, ils seront recréés.
 
-Tes **données** (la base et les photos) ne sont **pas** dans le dossier du projet : elles sont dans le dossier d'application de ton compte (section 4). Le code et les données sont bien séparés.
+Tes **données** (la base et les photos) et leurs sauvegardes ne sont **pas** dans le dossier du projet : elles sont dans le dossier d'application de ton compte (sections 4 et 8). Le code et les données sont bien séparés.
 
 ---
 
-## 9. La compilation
+## 10. La compilation
 
 ### Du code source à l'exécutable
 
@@ -1362,9 +1563,19 @@ fn porter_une_tenue_met_a_jour_les_compteurs() {
 
 Les tests de la base travaillent sur une **base temporaire, en mémoire** (`open_in_memory`), qui disparaît à la fin du test : ils ne touchent jamais à tes vraies données.
 
-Il y a **93 tests** à l'étape 5 (71 à l'étape 4, 48 à l'étape 3, 23 à l'étape 2). Leurs noms sont des phrases en français, pour être lisibles dans le résultat :
+Il y a **114 tests** à l'étape 6 (93 à l'étape 5, 71 à l'étape 4, 48 à l'étape 3, 23 à l'étape 2). Leurs noms sont des phrases en français, pour être lisibles dans le résultat :
 
 ```text
+test archive::tests::accepte_un_zip_fait_a_la_main ... ok
+test archive::tests::ecrit_puis_relit_une_archive ... ok
+test archive::tests::ignore_les_chemins_pieges ... ok
+test archive::tests::reconnait_les_noms_de_photos ... ok
+test archive::tests::refuse_les_zips_inutilisables ... ok
+test backups::tests::departage_deux_sauvegardes_de_la_meme_minute ... ok
+test backups::tests::garde_les_n_dernieres_sauvegardes_automatiques ... ok
+test backups::tests::nomme_et_reconnait_les_sauvegardes ... ok
+test backups::tests::sauvegarde_automatique_au_demarrage ... ok
+test backups::tests::une_sauvegarde_automatique_par_jour ... ok
 test colors::tests::la_palette_est_valide ... ok
 test colors::tests::reconnait_les_codes_couleur ... ok
 test dates::tests::la_date_du_jour_est_au_bon_format ... ok
@@ -1414,6 +1625,13 @@ test outfits::tests::supprimer_un_vetement_range_les_tenues ... ok
 test outfits::tests::une_combinaison_n_est_enregistree_qu_une_fois ... ok
 test random::tests::les_tirages_couvrent_toutes_les_valeurs ... ok
 test random::tests::meme_graine_meme_suite ... ok
+test restore::tests::annuler_ne_change_rien ... ok
+test restore::tests::importer_remplace_les_donnees_et_garde_une_copie ... ok
+test restore::tests::refuse_les_bases_inutilisables ... ok
+test restore::tests::repare_un_import_interrompu ... ok
+test restore::tests::restaure_quand_la_base_est_abimee ... ok
+test restore::tests::une_ancienne_sauvegarde_est_mise_a_jour ... ok
+test restore::tests::une_version_trop_ancienne_de_l_application_ne_propose_pas_de_restaurer ... ok
 test samples::tests::charge_les_exemples_une_seule_fois ... ok
 test samples::tests::les_compteurs_des_exemples_sont_justes ... ok
 test samples::tests::les_images_d_exemple_sont_remplacees_une_fois ... ok
@@ -1448,6 +1666,10 @@ test scan::tests::refuse_un_detourage_vide ... ok
 test scan::tests::verifie_la_taille_du_masque_retouche ... ok
 test settings::tests::enregistre_et_relit_le_theme ... ok
 test settings::tests::refuse_les_reglages_inconnus ... ok
+test settings::tests::reglages_des_sauvegardes ... ok
+test stats::tests::les_plus_et_les_moins_portees ... ok
+test stats::tests::pas_portees_depuis_x_mois ... ok
+test stats::tests::repartition_par_categorie_et_par_couleur ... ok
 test suggestions::tests::les_suggestions_partent_des_pieces_delaissees ... ok
 test suggestions::tests::pas_de_suggestion_sans_haut_ni_bas ... ok
 test suggestions::tests::surprends_moi_change_la_tenue_quand_c_est_possible ... ok
@@ -1459,7 +1681,7 @@ test text::tests::fabrique_des_noms_de_fichiers_sages ... ok
 test text::tests::laisse_le_reste_intact ... ok
 test text::tests::retire_accents_et_majuscules ... ok
 
-test result: ok. 93 passed; 0 failed
+test result: ok. 114 passed; 0 failed
 ```
 
 (Dans ton Terminal, l'ordre peut changer d'une fois à l'autre : les tests tournent en même temps.)
@@ -1469,6 +1691,8 @@ Un test un peu spécial, `detoure_un_objet_sombre_sur_fond_clair` (dans `src-tau
 Les tests de « Surprends-moi » (dans `src-tauri/src/suggestions.rs`) choisissent leur **graine** (section 6) : le « hasard » y est le même à chaque lancement, donc le résultat aussi. `surprends_moi_respecte_la_saison` essaie ainsi 200 graines, et vérifie qu'aucune ne glisse dans une tenue d'été un vêtement qui ne se porte pas l'été (le manteau, le pull, les bottines…).
 
 Les tests de l'export (dans `src-tauri/src/export.rs`) écrivent de vrais fichiers, dans un dossier temporaire qu'ils effacent ensuite. `ecrit_l_image_en_entier` vérifie qu'aucun fichier temporaire ne traîne après l'écriture, et qu'un dossier disparu donne un message clair. `envoie_seulement_les_photos_du_dossier` vérifie qu'une fiche trafiquée (« ../penderie.db » à la place du nom d'une photo) ne permet pas de lire un autre fichier que les photos.
+
+Les tests des sauvegardes et de l'import (dans `archive.rs`, `backups.rs` et `restore.rs`, section 8) fabriquent eux aussi de vrais dossiers `data/`, de vraies sauvegardes et de vrais zips, dans un dossier temporaire. `ignore_les_chemins_pieges` construit un zip piégé (des fichiers nommés `../evil.png`, `/etc/evil.png`, `CON.png`, `script.exe`…) et vérifie que seule la vraie photo est décompressée, et que rien n'est écrit hors du dossier d'import. `une_sauvegarde_automatique_par_jour` vérifie la règle « une par jour » avec des dates fixes, et `garde_les_n_dernieres_sauvegardes_automatiques` que seules les automatiques sont effacées. `importer_remplace_les_donnees_et_garde_une_copie` suit un import de bout en bout : rien ne change avant la confirmation, puis les vêtements du zip sont en place, le thème de l'ordinateur est gardé, et la sauvegarde « avant-import » existe. `repare_un_import_interrompu` simule une coupure de courant entre les deux renommages. Les tests des statistiques (`stats.rs`) créent une petite garde-robe aux jours portés choisis, et comparent chaque classement à la réponse attendue.
 
 ### Bon à savoir
 
@@ -1493,7 +1717,7 @@ Les bibliothèques ne sont compilées qu'une fois : les optimiser ne ralentit qu
 
 ---
 
-## 10. La sécurité
+## 11. La sécurité
 
 Les quatre verrous anti-internet sont décrits dans la section 3. Le reste de cette section sera complété aux étapes 7 et 8 : **signature de code**, **SmartScreen** (Windows), **Gatekeeper** (macOS), **faux positifs des antivirus**, et pourquoi le script d'installation ne demande **jamais** les droits administrateur.
 
@@ -1532,15 +1756,24 @@ Les quatre verrous anti-internet sont décrits dans la section 3. Le reste de ce
 - **Rien de caché dans l'image** : seulement des pixels, sans date, sans nom d'ordinateur, sans position. Le fichier ne contient que les blocs ordinaires d'un PNG (vérifié sur une image exportée).
 - **« Ouvrir le dossier »**, après un export, demande au gestionnaire de fichiers du système (l'Explorateur sous Windows, le Finder sous macOS) d'ouvrir le dossier de l'image : le même mécanisme que « Ouvrir le dossier des données », depuis l'étape 2.
 
+### Ce que l'étape 6 ajoute
+
+- **Toujours aucun réseau** : la CSP et les permissions n'ont pas changé. La bibliothèque **zip** ajoutée ne sait que lire et écrire des fichiers zip (ses options par défaut sont désactivées, section 3). Les fenêtres « Enregistrer sous » et « Ouvrir » sont ouvertes par Rust : la page ne reçoit jamais un chemin du disque.
+- **Un zip venu d'ailleurs est lu avec méfiance** (section 8) : seuls la base et les photos sont décompressés, sous des noms vérifiés ; un chemin qui remonte d'un dossier (`..`) est refusé ; les tailles sont limitées contre les « bombes zip » ; la base est vérifiée en lecture seule avant d'être utilisée. Un programme glissé dans le zip n'est jamais écrit sur le disque, et encore moins lancé.
+- **Rien n'est remplacé sans ton accord** : l'import montre d'abord ce que contient le fichier ; tes données ne bougent qu'après « Remplacer mes données », et une sauvegarde « avant-import » est faite juste avant.
+- **Jamais de dossier perdu** : l'échange des dossiers se fait par renommages, remis en arrière en cas d'échec ; après une coupure de courant, Penderie répare au démarrage (section 8).
+- **Penderie n'efface que ses propres fichiers** : seules les sauvegardes automatiques sont élaguées, et seulement les fichiers dont le nom suit le modèle `penderie-AAAA-MM-JJ-HHhMM-auto.zip`. Un fichier que tu aurais rangé toi-même dans `sauvegardes/` n'est ni listé, ni effacé. Supprimer une sauvegarde de la liste demande confirmation, et Rust refuse tout nom qui ne désigne pas une sauvegarde de ce dossier.
+- **Les sauvegardes restent sur ton ordinateur** : pas de copie dans le cloud. C'est voulu (cahier des charges), mais cela veut dire qu'elles disparaîtraient avec l'ordinateur : l'export sur une clé USB est là pour ça.
+
 ### La marque internet
 
 Une notion utile dès maintenant : la **« marque internet »**. Quand tu télécharges un fichier, Windows (et macOS) lui colle une **étiquette invisible** qui dit « ce fichier vient d'internet ». Grâce à elle, le système se méfie davantage : il affiche un avertissement avant d'ouvrir le fichier, ou bloque les scripts. C'est pour cela que le script de vérification se lance par « Exécuter avec PowerShell », qui autorise ce script précis pour cette fois.
 
 ---
 
-## 11. Les scripts
+## 12. Les scripts
 
-Un **script** est un fichier texte qui contient une suite de commandes, exécutées l'une après l'autre. Les scripts d'installation et de désinstallation de Penderie arriveront à l'étape 7, avec une explication ligne par ligne.
+Un **script** est un fichier texte qui contient une suite de commandes, exécutées l'une après l'autre. Les scripts d'installation et de désinstallation de Penderie arriveront à l'étape 7, avec une explication ligne par ligne. Il faudra alors décider ensemble si la désinstallation garde tes données et tes sauvegardes (les dossiers `data/` et `sauvegardes/`, section 8), et ce qu'elle fait d'un éventuel dossier `data-mis-de-cote-…` laissé par un import.
 
 ### Le script de vérification (`outils/verifier-environnement-windows.ps1`)
 
@@ -1560,7 +1793,7 @@ Le fichier est enregistré en **UTF-8 avec BOM** : une petite marque invisible a
 
 ---
 
-## 12. Git et GitHub
+## 13. Git et GitHub
 
 ### Git : la machine à remonter le temps du projet
 
@@ -1587,7 +1820,8 @@ gitGraph
     commit id: "Étape 3 : numérisation"
     commit id: "Étape 4 : tenues et planning"
     commit id: "Étape 5 : galerie et export"
-    commit id: "Étape 6 (à venir)" type: HIGHLIGHT
+    commit id: "Étape 6 : statistiques et sauvegardes"
+    commit id: "Étape 7 (à venir)" type: HIGHLIGHT
 ```
 
 ### Commandes utiles (dans le dossier du projet)
@@ -1606,7 +1840,7 @@ gitGraph
 
 ---
 
-## 13. « Comment je modifie X ? »
+## 14. « Comment je modifie X ? »
 
 Avant chaque exercice : lance l'application avec `npm run tauri dev` et garde-la ouverte. Pour annuler un exercice : `git restore <nom du fichier>`.
 
@@ -1799,21 +2033,46 @@ const COLORS = {
 
 **Pour annuler** : `git restore src/lib/lookImage.ts`.
 
-### Exercice 8
+### Exercice 8 : changer le nombre de sauvegardes gardées (cœur, un réglage)
 
-*À venir à l'étape 6 :* changer le nombre de sauvegardes conservées.
+- **But :** voir comment un réglage traverse l'application (l'interface propose, Rust vérifie, la base garde), et ce que fait un test quand on change une règle (section 8).
+- **Fichier :** `src-tauri/src/settings.rs`.
+- **À faire :** en haut du fichier, trois endroits décrivent ce réglage :
+
+```rust
+const ALLOWED: &[(&str, &[&str])] = &[
+    // …
+    ("backup_keep", &["3", "5", "10", "20"]),
+];
+
+pub const BACKUP_KEEP_CHOICES: &[u32] = &[3, 5, 10, 20];
+
+pub const BACKUP_KEEP_DEFAULT: u32 = 5;
+```
+
+`BACKUP_KEEP_CHOICES` est la liste des boutons affichés dans « Tes données ». `ALLOWED` est la liste des valeurs que Rust accepte d'enregistrer (écrites en texte, comme tout ce qui est rangé dans la table `settings`). `BACKUP_KEEP_DEFAULT` est le nombre gardé tant que tu n'as rien choisi. Commence par ajouter 7 aux boutons seulement : dans `BACKUP_KEEP_CHOICES`, remplace `&[3, 5, 10, 20]` par `&[3, 5, 7, 10, 20]`, puis enregistre.
+
+- **Ce que tu dois voir :** après la recompilation, l'écran « Tes données » affiche un bouton « 7 ». Clique dessus : un message sur fond rouge dit « Valeur refusée pour le réglage « backup_keep ». » L'interface propose 7, mais Rust, qui garde la porte de la base, ne l'accepte pas. Ajoute maintenant `"7"` dans `ALLOWED` (`&["3", "5", "7", "10", "20"]`), enregistre, et clique à nouveau : c'est accepté.
+- **Puis lance les tests** (`cargo test`, dans `src-tauri`) : `refuse_les_reglages_inconnus` **échoue**. Il vérifiait justement que 7 était refusé (`assert!(set(&connection, "backup_keep", "7").is_err());`). Ce n'est pas une catastrophe : le test te rappelle une règle que tu viens de changer volontairement. Remplace `"7"` par `"8"` dans ce test, relance : tout passe.
+- **Pour aller plus loin :** remplace `BACKUP_KEEP_DEFAULT: u32 = 5` par `7`. Sur des données où tu n'as jamais choisi de nombre, c'est maintenant « 7 » qui est sélectionné. Le test `reglages_des_sauvegardes` passe toujours : il compare avec le nom de la constante, pas avec le chiffre 5.
+- **Ce que tu apprends :** une même règle est écrite à plusieurs endroits (les boutons, la vérification, les tests), qui doivent rester d'accord. C'est Rust qui a le dernier mot : une interface qui se tromperait ne pourrait rien enregistrer d'interdit.
+
+**Pour annuler** : `git restore src-tauri/src/settings.rs`. Si tu avais choisi 7 dans l'application, Penderie revient d'elle-même à 5 : une valeur qui n'est plus dans la liste est ignorée (fonction `backup_keep`).
 
 ---
 
-## 14. Glossaire
+## 15. Glossaire
 
 | Terme | Définition simple |
 |---|---|
 | **Algorithme** | Une suite d'étapes précises pour résoudre un problème : tirer une tenue au hasard, trier les vêtements du plus délaissé au moins délaissé… |
 | **Application de bureau** | Un programme qui s'ouvre dans sa propre fenêtre sur l'ordinateur (par opposition à un site web) |
+| **Archive (zip)** | Un seul fichier qui en contient plusieurs, souvent compressés. Les exports et les sauvegardes de Penderie sont des archives zip, que tous les systèmes savent ouvrir (section 8) |
+| **Arrière-plan (tâche en)** | Un travail que Rust fait à côté, pendant que la fenêtre reste utilisable : exporter, sauvegarder, importer. On parle aussi de *thread* (fil d'exécution) |
 | **Asynchrone (`async`)** | Se dit d'une fonction qui peut attendre (le disque, la base) sans bloquer le reste du programme |
 | **Base de données** | Un ensemble d'informations rangées en tables, qu'on peut interroger rapidement. Dans Penderie : le fichier `penderie.db` |
 | **Blob** | Un paquet d'octets gardé en mémoire par la page (une photo, une image). Son adresse `blob:…` appartient à la page elle-même (section 7) |
+| **Bombe zip** | Un zip piégé, minuscule, qui se « décompresse » en milliards d'octets pour remplir le disque. Penderie compte ce qu'elle décompresse et s'arrête bien avant (section 8) |
 | **Brouillon (numérisation)** | Une photo déjà analysée, gardée en mémoire par Rust en attendant « Enregistrer ». Rien n'est écrit sur le disque avant |
 | **Build Tools (C++)** | Outils de Microsoft nécessaires pour fabriquer un `.exe` sous Windows (dont l'éditeur de liens) |
 | **Cadenas (emplacement gardé)** | Le bouton qui « garde » un emplacement de la tenue : « Surprends-moi » n'y touche pas |
@@ -1830,6 +2089,7 @@ const COLORS = {
 | **Commit** | Une photo du projet enregistrée par Git, avec un message |
 | **Compilateur** | Le programme qui traduit le code source en instructions pour le processeur |
 | **Composant** | Un morceau d'interface réutilisable, dans son propre fichier `.svelte` (par exemple, la carte d'un vêtement) |
+| **Compression** | Écrire les mêmes informations en moins d'octets, en profitant des répétitions. La base se compresse bien ; une photo PNG ou JPEG est déjà compressée |
 | **Crate** | Une bibliothèque Rust (un paquet de code réutilisable) |
 | **CSP** | *Content Security Policy* : la liste de ce que la page a le droit de charger. Tout le reste est bloqué |
 | **CSS** | Le langage qui décrit l'apparence : couleurs, polices, tailles, placement |
@@ -1837,15 +2097,16 @@ const COLORS = {
 | **Dépendance** | Une bibliothèque écrite par d'autres, utilisée par le projet |
 | **Dépôt (repository)** | Un projet suivi par Git, avec tout son historique |
 | **Détourage** | Retirer le fond d'une photo pour ne garder que l'objet (ici, le vêtement) |
-| **Dossier des données** | Le dossier `data/` qui contient la base et les photos, séparé de l'application (section 4) |
+| **Dossier des données** | Le dossier `data/` qui contient la base et les photos, séparé de l'application (section 4). Ses sauvegardes sont rangées à côté, dans `sauvegardes/` |
 | **Emplacement (tenue)** | Une place dans la tenue : Veste, Haut, Bas, Chaussures (un vêtement chacun) ou Accessoires (jusqu'à 4) |
 | **Entraînement** | La fabrication d'un modèle d'IA : on lui montre des milliers d'exemples avec la bonne réponse, et on ajuste ses poids jusqu'à ce qu'il réponde juste |
 | **État partagé** | Une valeur surveillée (`$state`) rangée dans un fichier `.svelte.ts`, que plusieurs écrans utilisent : la tenue en cours, par exemple (`composer.svelte.ts`) |
 | **Exécutable** | Un fichier qui contient un programme prêt à lancer (`.exe` sous Windows) |
 | **EXIF** | Les informations cachées dans une photo : date, modèle de l'appareil, sens de la photo, parfois position GPS. Penderie lit le sens et ne recopie rien |
-| **Export** | Fabriquer un fichier à partir de tes données (ici, l'image PNG d'un look) pour l'emporter ou le partager. Penderie n'envoie jamais rien elle-même : c'est toi qui envoies le fichier |
+| **Export** | Fabriquer un fichier à partir de tes données (l'image PNG d'un look, ou un zip de toutes tes données) pour l'emporter, le garder ou le partager. Penderie n'envoie jamais rien elle-même : c'est toi qui envoies le fichier |
 | **Favori** | Un look marqué d'un cœur. Le filtre « Favoris » de la galerie ne montre que ceux-là |
 | **Fenêtre modale** | Une fenêtre qui s'ouvre par-dessus l'écran et qu'il faut fermer pour continuer (par exemple « Modifier la fiche ») |
+| **Fiche de l'archive** | Le petit fichier `penderie-sauvegarde.json` rangé dans chaque zip de Penderie : sa date, la version de Penderie, la sorte de sauvegarde et ce qu'il contient. On dit aussi *manifeste* (`manifest` dans le code) |
 | **Fichier temporaire** | Un fichier écrit à côté du vrai, puis renommé d'un coup quand tout est écrit : jamais de fichier à moitié écrit, même si le disque est plein |
 | **Framework** | Une boîte à outils qui impose une façon d'organiser le code (Svelte en est un) |
 | **getUserMedia** | La fonction standard des navigateurs (et des WebViews) pour utiliser une caméra, avec autorisation |
@@ -1854,6 +2115,7 @@ const COLORS = {
 | **HTML** | Le langage qui décrit la structure d'une page : titres, textes, boutons |
 | **IA (intelligence artificielle)** | Ici : un programme qui a appris à partir d'exemples, au lieu de suivre des règles écrites à la main |
 | **Idée (look)** | Un look jamais porté : imaginé, pas encore essayé. Le filtre « Idées » de la galerie les rassemble |
+| **Import** | Remettre dans Penderie les données d'un zip exporté (le tien, ou celui de quelqu'un d'autre). L'import **remplace** tes données, après t'avoir montré ce que contient le fichier, et garde une copie de tes données d'avant (section 8) |
 | **Index (base de données)** | Un sommaire qui permet à la base de retrouver vite certaines lignes, comme l'index d'un livre. Un index *unique* interdit en plus deux lignes identiques ; *partiel*, il ne concerne que certaines lignes (`WHERE …`) |
 | **Inférence** | Faire tourner un modèle d'IA déjà entraîné pour obtenir une réponse. *Locale* : sur ton ordinateur, sans internet |
 | **Injection SQL** | Une attaque où un texte tapé est pris pour un ordre SQL. Évitée par les requêtes paramétrées |
@@ -1892,12 +2154,15 @@ const COLORS = {
 | **Release / debug** | Deux façons de compiler : *debug* (rapide à fabriquer, pour tester) et *release* (optimisée, pour livrer) |
 | **Requête (SQL)** | Une phrase en SQL qui demande quelque chose à la base : lire, ajouter, modifier ou supprimer des lignes |
 | **Requête paramétrée** | Une requête avec des cases à remplir (`?1`, `?2`…) dans lesquelles la base place elle-même les valeurs |
+| **Restaurer** | Remettre les données d'une sauvegarde à la place des données actuelles. Dans Penderie, c'est un import fait à partir d'un zip du dossier `sauvegardes/` |
 | **rfd** | *Rusty File Dialog* : la bibliothèque Rust qui ouvre la fenêtre « Enregistrer sous » du système |
 | **Rune (Svelte)** | Un mot spécial de Svelte 5 qui commence par `$` : `$state`, `$derived`, `$props`, `$effect` |
 | **Rust** | Le langage du cœur de l'application : compilé, rapide et très strict |
 | **rustup** | L'installateur et le gestionnaire de versions de Rust |
+| **Sauvegarde** | Un zip de tes données, rangé dans le dossier `sauvegardes/`. *Automatique* : faite au démarrage, une fois par jour au plus, et seules les N dernières sont gardées. *Manuelle* : « Sauvegarder maintenant ». *Avant import* : faite juste avant qu'un import remplace tes données (section 8) |
 | **Script** | Un fichier texte contenant une suite de commandes à exécuter |
 | **SDK** | *Software Development Kit* : un ensemble d'outils et de bibliothèques pour programmer sur un système |
+| **sessionStorage** | Une petite mémoire de la fenêtre, qui survit au rechargement de l'interface mais s'efface quand Penderie se ferme. Elle garde le message de fin d'un import pendant le rechargement |
 | **Signature (d'un fichier)** | Les premiers octets d'un fichier, qui disent son format quel que soit son nom : un PNG commence toujours par les mêmes 8 octets |
 | **SIMD** | Des instructions du processeur qui font plusieurs calculs identiques d'un coup (8 ou 16 multiplications à la fois) |
 | **Snippet (Svelte)** | Un morceau de HTML nommé qu'un composant transmet à un autre (par exemple, les boutons en bas d'une fenêtre) |
@@ -1909,12 +2174,13 @@ const COLORS = {
 | **Tauri** | La boîte à outils qui assemble l'interface web et le cœur Rust en application de bureau |
 | **Tenue** | Un ensemble de vêtements portés ensemble. Une même combinaison n'est enregistrée qu'une fois, même portée plusieurs jours. Enregistrée dans la galerie, elle devient un look |
 | **Test automatique** | Un petit programme qui vérifie qu'un morceau de code fait ce qu'on attend |
-| **Toast** | Un petit message temporaire en bas de l'écran (« Fiche enregistrée »), qui disparaît tout seul |
+| **Toast** | Un petit message temporaire en bas de l'écran (« Fiche enregistrée »), qui disparaît tout seul. Il reste affiché tant que la souris est dessus, le temps de le lire ou de cliquer sur son bouton |
 | **TOML** | Un format de fichier de réglages (utilisé par `Cargo.toml`) |
 | **tract** | La bibliothèque Rust qui exécute le modèle de détourage, à l'intérieur de l'exécutable de Penderie |
 | **Transaction** | Un groupe d'écritures dans la base qui réussit en entier ou pas du tout |
 | **TypeScript** | JavaScript avec des types, vérifiés avant l'exécution |
 | **UTF-8 / BOM** | UTF-8 est la façon standard d'écrire les lettres (accents compris) dans un fichier ; le BOM est une marque au début du fichier qui l'annonce |
+| **`VACUUM INTO`** | La commande SQLite qui écrit une copie complète et cohérente de la base dans un autre fichier, même pendant que l'application s'en sert (section 8) |
 | **Validation** | La vérification des données avant de les enregistrer (nom obligatoire, couleur valide…) |
 | **Variable CSS** | Une valeur nommée (`--color-accent`) réutilisée partout dans les styles |
 | **Vite** | L'outil qui prépare l'interface : il traduit TypeScript et Svelte, et sert l'interface en mode développement |
@@ -1936,7 +2202,7 @@ const COLORS = {
 | **Polices embarquées** (fichiers officiels) | Hors ligne, licence OFL jointe aux fichiers | Google Fonts : nécessite internet |
 | **Pas d'installateur** (`bundle.active = false`) | On livre un zip + un script lisible, comme demandé | Installateurs MSI / DMG |
 | **Données dans le dossier d'application du compte** (`%LOCALAPPDATA%\Penderie\data` sous Windows, `~/Library/Application Support/Penderie/data` sous macOS) | Pas synchronisé avec le cloud : les photos restent sur l'ordinateur, et la base de données ne risque pas d'être abîmée par une synchronisation. Le bouton « Ouvrir le dossier des données » (en bas du menu, « Données stockées sur ce PC ») l'ouvre. *(Choix validé à l'étape 1.)* | Le dossier Documents : souvent synchronisé avec OneDrive ou iCloud |
-| **Sauvegarde automatique faite par l'application**, au démarrage | Les données ne changent que quand l'application est ouverte. Rien n'est installé dans le système, donc rien à désinstaller, et pas de soupçon des antivirus. *(Choix validé à l'étape 1.)* | Une tâche planifiée Windows / un agent macOS : plus complexe, et créer une tâche planifiée par script est une technique classique des logiciels malveillants |
+| **Sauvegarde automatique faite par l'application**, au démarrage, une fois par jour au plus | Les données ne changent que quand l'application est ouverte. Rien n'est installé dans le système, donc rien à désinstaller, et pas de soupçon des antivirus. « Une par jour » plutôt que « si la dernière a plus de 24 heures » : ouverte chaque matin vers 9 h, Penderie ne sauvegarderait sinon qu'un jour sur deux. *(Choix validé à l'étape 1, précisé à l'étape 6.)* | Une tâche planifiée Windows / un agent macOS : plus complexe, et créer une tâche planifiée par script est une technique classique des logiciels malveillants |
 | **SQLite** (bibliothèque `rusqlite`, moteur inclus dans l'exécutable) | Une vraie base de données dans un seul fichier, sans serveur ni installation ; fiable grâce aux transactions ; facile à sauvegarder (on copie un fichier) | Un fichier JSON : tout réécrire à chaque modification, risque de fichier à moitié écrit ; un serveur de base de données (PostgreSQL…) : bien trop lourd pour un usage personnel |
 | **Photos en fichiers, à côté de la base** | La base reste petite et rapide ; les photos restent des fichiers ordinaires, faciles à ouvrir et à sauvegarder | Les images rangées dans la base : base énorme, plus lente à copier |
 | **Compteurs calculés** (nombre de fois porté, dernière fois) | Toujours justes, car calculés à partir de la liste des jours portés | Un compteur rangé à part : risque de devenir faux |
@@ -1949,7 +2215,7 @@ const COLORS = {
 | **tract** pour exécuter le modèle (bibliothèque en pur Rust) | Compilé dans l'exécutable : aucune bibliothèque à livrer à côté, rien de téléchargé, binaire universel Mac sans difficulté | ONNX Runtime : plus rapide sur les gros modèles, mais un fichier `.dll` / `.dylib` à livrer, téléchargé pendant la compilation |
 | **Couleur par k-moyennes et vote, dans l'espace Lab** | Simple, rapide (une fraction de seconde), sans IA, toujours le même résultat pour la même photo | La moyenne de tous les pixels : faussée par les ombres et les détails ; un modèle d'IA des couleurs : lourd pour peu de gain |
 | **Photos enregistrées en PNG transparent, 1 024 pixels au plus** | Transparence conservée, qualité suffisante pour l'écran, dossier des données léger | JPEG : pas de transparence ; la photo en pleine taille : 10 à 30 fois plus lourde |
-| **Bibliothèques optimisées même en mode développement** (`Cargo.toml`) | Le détourage reste rapide pendant les essais ; seule la première compilation est plus longue | Tout compiler sans optimisation : détourage et enregistrement beaucoup plus lents (section 9) |
+| **Bibliothèques optimisées même en mode développement** (`Cargo.toml`) | Le détourage reste rapide pendant les essais ; seule la première compilation est plus longue | Tout compiler sans optimisation : détourage et enregistrement beaucoup plus lents (section 10) |
 | **Webcam par la WebView** (`getUserMedia`) | Une fonction standard : rien à ajouter, la WebView et le système gèrent les autorisations | Une bibliothèque Rust de caméra : du code différent pour chaque système |
 | **Glisser-déposer géré par la page** (`dragDropEnabled: false` dans `tauri.conf.json`) | La page reçoit le contenu des fichiers, comme dans un navigateur, sans connaître leur chemin | Le glisser-déposer de Tauri : donne les chemins des fichiers, qu'il aurait fallu autoriser à lire |
 | **Une tenue = un ensemble unique de vêtements** | Un look porté trois fois est une seule tenue avec trois jours : la galerie dit « Porté 3 fois » | Une nouvelle tenue à chaque fois : des doublons partout |
@@ -1964,3 +2230,15 @@ const COLORS = {
 | **Image dessinée par l'interface (canvas), écrite par Rust** | Le navigateur sait déjà dessiner, écrire avec nos polices et faire des ombres ; Rust garde la main sur le disque | Dessiner l'image en Rust : une bibliothèque de plus, rien que pour écrire du texte |
 | **Photos envoyées en octets pour l'export** | Le canvas n'est pas « marqué » par l'origine `asset`, sans élargir la CSP ni les permissions | Dessiner les photos affichées par `asset` : le navigateur refuserait d'en faire un fichier |
 | **Fenêtre « Enregistrer sous » ouverte par Rust** (bibliothèque `rfd`) | Aucune permission en plus pour la page, qui ne voit jamais un chemin du disque | Les modules `dialog` et `fs` de Tauri : il aurait fallu donner à la page le droit d'écrire des fichiers. Un dossier d'export fixe : il aurait fallu ensuite retrouver le fichier |
+| **Statistiques recalculées à chaque affichage**, classées par Rust (`stats.rs`) | Toujours justes, même juste après un import ; chaque classement est une petite fonction testée | Des totaux rangés dans la base : ils pourraient devenir faux |
+| **Barres en HTML simple** (`Bar.svelte`), avec le nombre écrit au bout | Quelques lignes de code, les couleurs et les polices de Penderie, rien de plus à livrer | Une bibliothèque de graphiques : beaucoup de code pour dessiner des barres |
+| **Exports et sauvegardes en zip ordinaire**, avec une fiche et un LISEZMOI | S'ouvre sans Penderie, sur tous les systèmes : tes données restent lisibles même sans l'application. Un zip fait à la main est accepté aussi | Un format propre à Penderie : illisible sans elle |
+| **Bibliothèque `zip` sans ses options par défaut** (seule la compression « deflate » est activée) | Moins de code compilé dans l'application, rien d'inutile | Les options par défaut : plusieurs méthodes de compression et le chiffrement, dont Penderie n'a pas besoin |
+| **Copie de la base par `VACUUM INTO`** | Une copie complète et cohérente, faite par SQLite lui-même, même pendant que tu utilises Penderie | Copier le fichier `penderie.db` : la copie pourrait être prise au milieu d'un enregistrement |
+| **Sauvegardes rangées à côté de `data/`, pas dedans** | Une sauvegarde ne contient pas les précédentes ; restaurer remplace `data/` sans toucher aux sauvegardes | Un dossier `data/sauvegardes/` : chaque sauvegarde emporterait toutes les autres et grossirait à chaque fois |
+| **N sauvegardes gardées, seulement pour les automatiques** | Penderie n'efface jamais une sauvegarde que tu as demandée (manuelle) ni sa copie de sécurité (avant import) | Une seule limite pour toutes : une sauvegarde importante pourrait disparaître sans que tu le saches |
+| **Un import remplace les données**, après un aperçu, et garde une copie de celles d'avant | Simple et prévisible ; tu vois ce que contient le fichier avant que rien ne change, et rien n'est perdu | Mélanger deux garde-robes : doublons, jours portés en double, looks faits avec les vêtements de quelqu'un d'autre |
+| **Échange des dossiers par deux renommages**, réparé au démarrage s'il est interrompu | Instantané (rien n'est recopié) ; il y a toujours un dossier complet en place, même après une coupure de courant | Recopier les fichiers un par un dans `data/` : lent, et un mélange d'ancien et de nouveau si ça s'arrête en route |
+| **Thème et réglages des sauvegardes gardés lors d'un import** | Ce sont des choix de ton ordinateur, pas de ta garde-robe | Tout reprendre du zip : les données de quelqu'un d'autre changeraient ton thème et tes sauvegardes |
+| **Interface rechargée après un import** | Tous les écrans repartent des nouvelles données, sans risque d'en oublier un | Prévenir chaque écran un par un que tout a changé |
+| **Restauration proposée par l'écran d'erreur** | Quand la base est abîmée, Penderie ne s'ouvre plus : la liste des sauvegardes est là, avec un bouton pour importer un zip | Seulement une explication pour restaurer à la main (elle reste écrite dans le LISEZMOI de chaque zip) |

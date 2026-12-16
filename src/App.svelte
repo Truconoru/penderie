@@ -8,21 +8,22 @@
 -->
 <script lang="ts">
   import { onMount } from "svelte";
-  import DataDialog from "./components/DataDialog.svelte";
   import Sidebar from "./components/Sidebar.svelte";
   import Toasts from "./components/Toasts.svelte";
   import Icon from "./components/Icon.svelte";
-  import ComingSoon from "./screens/ComingSoon.svelte";
+  import DataScreen from "./screens/DataScreen.svelte";
   import GalleryScreen from "./screens/GalleryScreen.svelte";
   import OutfitsScreen from "./screens/OutfitsScreen.svelte";
   import PlanningScreen from "./screens/PlanningScreen.svelte";
   import ScanScreen from "./screens/ScanScreen.svelte";
   import StartupError from "./screens/StartupError.svelte";
+  import StatsScreen from "./screens/StatsScreen.svelte";
   import WardrobeScreen from "./screens/WardrobeScreen.svelte";
   import { api, errorMessage, type AppInfo } from "./lib/api";
   import { composer, showWeekOf } from "./lib/composer.svelte";
   import { gallery } from "./lib/gallery.svelte";
-  import { screenInfo, type ScreenId } from "./lib/navigation";
+  import type { ScreenId } from "./lib/navigation";
+  import { takeNotice } from "./lib/reload";
   import { droppedFiles, isDraggingFiles } from "./lib/scan";
   import { applyTheme, onSystemThemeChange, parseThemeChoice, type ThemeChoice } from "./lib/theme";
   import { showToast } from "./lib/toasts.svelte";
@@ -31,8 +32,7 @@
   let info = $state<AppInfo | null>(null);
   let bridgeError = $state<string | null>(null);
   let screen = $state<ScreenId>("wardrobe");
-  let showData = $state(false);
-  /** Le vêtement à montrer en arrivant sur la garde-robe (après une numérisation). */
+  /** Le vêtement à montrer en arrivant sur la garde-robe (après une numérisation, ou depuis les statistiques). */
   let focusGarmentId = $state<number | null>(null);
   /** Photos glissées sur un autre écran : elles partent vers « Numériser ». */
   let droppedPhotos: File[] = [];
@@ -55,6 +55,12 @@
       // Arrive si la page est ouverte dans un navigateur au lieu de l'application.
       bridgeError = errorMessage(error);
       return;
+    }
+    // Le message laissé avant un rechargement (après un import, une restauration).
+    const notice = takeNotice();
+    if (notice) {
+      const showData = notice.showData && !info.startupError;
+      showToast(notice.text, notice.kind, showData ? { label: "Voir", run: () => navigate("data") } : undefined);
     }
     if (info.startupError) return;
     try {
@@ -95,6 +101,24 @@
     return files;
   }
 
+  /** Un clic dans le menu : l'écran s'ouvre normalement, sans vêtement mis en avant. */
+  function navigate(id: ScreenId) {
+    focusGarmentId = null;
+    screen = id;
+  }
+
+  /** Montre un vêtement dans la garde-robe (sa fiche s'ouvre). */
+  function showGarment(id: number) {
+    focusGarmentId = id;
+    screen = "wardrobe";
+  }
+
+  /** « Créer une tenue avec » : l'écran Tenues part de ce vêtement. */
+  function composeWith(garmentId: number) {
+    composer.request = { kind: "start", garmentId };
+    screen = "outfits";
+  }
+
   async function toggleTheme() {
     themeChoice = theme === "dark" ? "light" : "dark";
     theme = applyTheme(themeChoice);
@@ -123,8 +147,7 @@
       current={screen}
       os={info.os}
       {theme}
-      onnavigate={(id) => (screen = id)}
-      onshowdata={() => (showData = true)}
+      onnavigate={navigate}
       ontoggletheme={toggleTheme}
     />
     <main class="content">
@@ -132,11 +155,7 @@
         <WardrobeScreen
           focusId={focusGarmentId}
           onscan={() => (screen = "scan")}
-          oncompose={(garment) => {
-            // « Créer une tenue avec » : l'écran Tenues part de ce vêtement.
-            composer.request = { kind: "start", garmentId: garment.id };
-            screen = "outfits";
-          }}
+          oncompose={(garment) => composeWith(garment.id)}
         />
       {:else if screen === "outfits"}
         <OutfitsScreen
@@ -183,20 +202,15 @@
         <ScanScreen
           os={info.os}
           takeFiles={takeDroppedPhotos}
-          ondone={(id) => {
-            focusGarmentId = id;
-            screen = "wardrobe";
-          }}
+          ondone={showGarment}
         />
-      {:else}
-        <ComingSoon screen={screenInfo(screen)} />
+      {:else if screen === "stats"}
+        <StatsScreen onopen={showGarment} oncompose={composeWith} onscan={() => (screen = "scan")} />
+      {:else if screen === "data"}
+        <DataScreen {info} />
       {/if}
     </main>
   </div>
-
-  {#if showData}
-    <DataDialog {info} onclose={() => (showData = false)} />
-  {/if}
 {/if}
 
 {#if draggingPhotos}

@@ -50,6 +50,23 @@ impl fmt::Display for AppError {
     }
 }
 
+impl AppError {
+    /// Vrai si l'erreur vient de données abîmées ou illisibles, et pas du
+    /// disque, des droits ou d'une application trop ancienne : restaurer une
+    /// sauvegarde peut alors tout réparer (voir l'écran d'erreur au démarrage).
+    pub fn is_damaged_data(&self) -> bool {
+        match self {
+            AppError::Database(rusqlite::Error::SqliteFailure(failure, _)) => matches!(
+                failure.code,
+                // `Unknown` : l'erreur SQL générale (ex. « table introuvable »),
+                // quand la base n'a pas la forme attendue.
+                ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase | ErrorCode::Unknown
+            ),
+            _ => false,
+        }
+    }
+}
+
 /// Message pour une erreur SQLite, selon sa cause.
 fn database_message(error: &rusqlite::Error) -> String {
     if let rusqlite::Error::SqliteFailure(failure, _) = error {

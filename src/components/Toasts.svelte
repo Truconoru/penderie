@@ -1,15 +1,25 @@
 <!--
   Affiche les messages temporaires (voir src/lib/toasts.svelte.ts).
   « aria-live » : les lecteurs d'écran les annoncent aussi.
+  Tant que la souris est sur un message (ou qu'un de ses boutons est choisi
+  au clavier), il ne disparaît pas.
 -->
 <script lang="ts">
   import Icon from "./Icon.svelte";
-  import { dismissToast, toasts } from "../lib/toasts.svelte";
+  import { dismissToast, pauseToast, resumeToast, toasts } from "../lib/toasts.svelte";
 </script>
 
 <div class="toasts" role="status" aria-live="polite">
   {#each toasts as toast (toast.id)}
-    <div class="toast" class:error={toast.kind === "error"}>
+    <div
+      class="toast"
+      class:error={toast.kind === "error"}
+      role="group"
+      onmouseenter={() => pauseToast(toast.id)}
+      onmouseleave={() => resumeToast(toast.id)}
+      onfocusin={() => pauseToast(toast.id)}
+      onfocusout={() => resumeToast(toast.id)}
+    >
       <Icon name={toast.kind === "error" ? "alert" : "check"} size={18} />
       <span class="text">{toast.text}</span>
       {#if toast.action}
@@ -95,7 +105,7 @@
 
   /* Le bouton d'action (« Ouvrir le dossier »…), en vert clair. */
   .action {
-    min-height: 36px;
+    min-height: var(--touch-min);
     margin-right: -6px;
     padding: 0 12px;
     border: none;

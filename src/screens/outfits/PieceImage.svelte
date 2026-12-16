@@ -55,6 +55,6 @@
     width: 38%;
     aspect-ratio: 1;
     border-radius: 50%;
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+    box-shadow: inset 0 0 0 1px var(--color-dot-ring);
   }
 </style>

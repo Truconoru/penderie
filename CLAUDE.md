@@ -39,7 +39,7 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 | Interface | Svelte 5 + Vite, sans SvelteKit. TypeScript 6 (TypeScript 7 n'est pas encore supporté par `svelte-check`). |
 | Base de données | SQLite via `rusqlite` (option `bundled`) côté Rust ; l'interface passe par des commandes Tauri. Les photos sont des fichiers dans `data/photos/`, la base ne garde que les chemins. |
 | **Emplacement des données** (validé par l'utilisateur le 14/12/2026) | Dossier d'application du compte, **pas** Documents (souvent synchronisé avec OneDrive / iCloud) : Windows `%LOCALAPPDATA%\Penderie\data`, macOS `~/Library/Application Support/Penderie/data`, Linux `~/.local/share/penderie/data`. Bouton « Ouvrir le dossier des données » dans l'app ; chemin écrit dans le LISEZMOI. |
-| **Sauvegarde automatique** (validé par l'utilisateur le 14/12/2026) | Faite **par l'application au démarrage** : copie datée de `data/` si la dernière a plus de 24 h, en gardant les N dernières. **Pas** de tâche planifiée. |
+| **Sauvegarde automatique** (validé par l'utilisateur le 14/12/2026, précisé à l'étape 6) | Faite **par l'application au démarrage** : copie datée de `data/`, en gardant les N dernières. **Pas** de tâche planifiée. Étape 6 : **une par jour au plus** (aucune automatique datée d'aujourd'hui) au lieu de « si la dernière a plus de 24 h » (ouverte chaque matin vers 9 h, l'app ne sauvegarderait qu'un jour sur deux) ; écart signalé à l'utilisateur dans le compte rendu de l'étape 6. |
 | Polices | Inter et Space Grotesk embarquées (`src/assets/fonts/`, licence OFL jointe). |
 | Sécurité réseau | CSP stricte (`src-tauri/tauri.conf.json`), permissions `core:default` uniquement, garde-fou de navigation `src-tauri/src/network_guard.rs` (avec tests). |
 | Identifiant de l'app | `fr.penderie.garderobe` |
@@ -61,6 +61,12 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 | **Export PNG** (étape 5) | Dessiné par l'interface dans un canvas (`src/lib/lookImage.ts`, 1 200 px de large, couleurs fixes du thème clair). Photos reçues **en octets** (`garment_photo`, seulement `data/photos/`) puis Blob / `blob:` : une image `asset` « marquerait » le canvas (autre origine). PNG renvoyé en IPC binaire (en-tête `look-id`) à `export_look_image` : `check_png` (signature, 40 Mo max), « Enregistrer sous » par **rfd 0.18** côté Rust (`file_dialog.rs`, `default-features = false`, Linux `gtk3`), dossier Images puis dernier dossier (en mémoire, `Exports`), `.png` ajouté si absent (refus si ce nom existe), écriture dans `….penderie-tmp` puis `rename`, messages clairs (disque plein, accès refusé…). « Ouvrir le dossier » : `open_in_file_manager`. **Aucune permission ni CSP en plus.** PNG sans métadonnées (IHDR, sBIT, sRGB, IDAT, IEND). |
 | Exemples (étape 5) | Images d'exemple recadrées au plus près du vêtement, remplacées une fois dans `data/photos/` (clé `sample_photos_cropped`). 4 looks d'exemple (« Bureau chic », porté il y a 5 et 12 j ; « Balade au marché », il y a 30 j ; « Dîner en ville » et « Week-end au chalet », idées) + moodboard « Envies d'hiver », ajoutés une fois (clé `sample_looks_offered`), aussi dans une garde-robe de l'étape 4 si les vêtements d'exemple y sont. Retirés avec les exemples (le moodboard est gardé s'il contient d'autres looks). |
 | Divers (étape 5) | Cœur : `--color-heart` (#b5523b, sombre #e58b74). Toasts avec bouton d'action (« Voir », « Ouvrir le dossier »). Défaut de l'étape 4 corrigé : « Hors saison » (`SlotCard.svelte`) chevauchait le nom de l'emplacement, déplacé en bas de la photo. Version 0.5.0. |
+| **Statistiques** (étape 6) | Recalculées à chaque affichage par `stats::compute` (rien de stocké) : la base lit vêtements + nombre de jours portés + dernier jour, Rust classe. Plus portées : 5 (`PODIUM_SIZE`), jours portés desc, dernier jour desc, nom. Moins portées : 5, **hors podium**, jours asc, dernier jour asc (jamais portées d'abord), date d'ajout, nom. Par catégorie (ordre `sort_order`, total porté) ; par couleur (nombre desc, rang dans la palette). « Pas portées depuis » 1 / 3 / 6 / 12 mois (`DORMANT_MONTHS`) : limite `date(aujourd'hui, '-N months', 'floor')` ; jamais portée = oubliée seulement si ajoutée avant la limite (les autres comptées à part, `recent_unworn_count`) ; tri par dernière activité. Interface `StatsScreen.svelte` + `stats/Bar.svelte` (barres HTML, nombre écrit au bout, `--color-chart`), 8 couleurs puis « Afficher les N autres couleurs », 12 pièces oubliées puis « Afficher les N pièces », « Créer une tenue » (même chemin que depuis la garde-robe). |
+| **Archives zip** (étape 6) | Crate `zip` 9.9 avec `default-features = false` et seulement `deflate-flate2-zlib-rs`. Contenu : `penderie-sauvegarde.json` (fiche : `format`, `formatVersion` 1, `appVersion`, `schemaVersion`, `createdAt`, `kind` auto / manuelle / avant-import / export, `counts`), `LISEZMOI.txt` (CRLF, restauration avec et sans Penderie), `data/penderie.db` (deflate), `data/photos/…` (stockées sans recompression). Base copiée par `VACUUM INTO` (`archive::snapshot`, seul moment où la base est verrouillée), zip écrit en arrière-plan dans `….penderie-tmp` + `sync_all` + `rename`. Zip fait à la main accepté (un `penderie.db` avec `photos/` à côté, sans fiche). `archive::extract` : seulement la base et les photos (`is_safe_photo_name` : ASCII, png / jpg / jpeg / webp, noms réservés de Windows refusés), `..` refusé, limites 200 000 entrées, base 1 Go, photo 100 Mo, total 32 Go (`Limits::DEFAULT`). |
+| **Sauvegardes** (étape 6) | Dossier `sauvegardes/` **à côté** de `data/` (pas dedans : sinon chaque zip contiendrait les précédents). Noms `penderie-AAAA-MM-JJ-HHhMM-{auto,manuelle,avant-import}[-N].zip` ; `parse_name` strict : Penderie n'efface que ses propres fichiers. Automatique 5 s après le démarrage (`AUTOMATIC_DELAY`), en arrière-plan, si activée et aucune automatique datée d'aujourd'hui (`is_due`), puis `prune` : N dernières automatiques gardées (réglage `backup_keep` 3 / 5 / 10 / 20, défaut 5 ; `backup_enabled` on / off) ; manuelles et avant-import jamais effacées par Penderie. Tri : `created_at` desc, puis date du fichier, puis numéro, puis nom. Échec de la dernière automatique : affiché dans « Tes données », l'app s'ouvre quand même. |
+| **Import / restauration** (étape 6) | **Remplacement**, jamais de fusion, en deux temps. `restore::prepare` : extraction dans `import-en-cours/`, `check_database` (signature SQLite, `PRAGMA quick_check`, tables `garments` / `categories` / `settings`, version ≤ dernière migration), migration **de la copie**, aperçu (contenu du zip et données actuelles, « Annuler » focalisé, qui efface `import-en-cours/`). `restore::confirm` : réglages locaux lus (`LOCAL_KEYS` : theme, backup_enabled, backup_keep), sauvegarde « avant-import », fermeture de la base, renommages (10 essais espacés de 500 ms : antivirus / indexation sous Windows) `data/` → `data-remplace-<date>` puis `import-en-cours/` → `data/`, retour arrière si échec, réouverture, `restore_local` (une valeur refusée est oubliée), puis `data-remplace-…` effacé si la sauvegarde avant import existe, sinon gardé en `data-mis-de-cote-<date>` (message à l'utilisateur). `recover_interrupted_import` au démarrage (coupure de courant). Interface rechargée (`src/lib/reload.ts` : message gardé dans `sessionStorage`, `location.reload()`). Restaurer une sauvegarde = le même chemin. |
+| Écran « Tes données » (étape 6) | Devient un **écran** (`DataScreen.svelte`, ouvert par « Données stockées sur ce PC » ; `DataDialog.svelte` supprimé) : dossier, export (« Enregistrer sous », `penderie-donnees-AAAA-MM-JJ.zip`, Documents puis dernier dossier), import (« Ouvrir » de rfd, Téléchargements), sauvegardes (interrupteur, nombre gardé, « Sauvegarder maintenant », liste avec Restaurer / corbeille confirmée, « Ouvrir le dossier des sauvegardes »), test du blocage d'internet. `StartupError.svelte` : si la base est abîmée (`restorable` = `is_damaged_data` : DatabaseCorrupt, NotADatabase, Unknown), liste des sauvegardes + « Importer un fichier zip… ». |
+| Divers (étape 6) | Statistiques remplace `ComingSoon.svelte` (supprimé). Toasts : durée = max(minimum, 60 ms × longueur + 2 s s'il y a un bouton), minimum 7 s (erreur), 6 s (bouton), 3,5 s ; pause au survol et au focus, reprise avec au moins 2 s ; bouton d'action de 44 px. `--color-dot-ring` (liseré des pastilles de couleur, visible en thème sombre). Pas de nouvelle migration (schéma version 3). Version 0.6.0. |
 
 ## À décider plus tard
 
@@ -96,8 +102,14 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
   Bureau / Soirée / Week-end / Sport / Idées, cœur, « porté N fois », panneau de détail, Modifier, Ouvrir dans Tenues),
   moodboards (créer, renommer, choisir les looks, supprimer), « Ajouter à la galerie » depuis Tenues, export PNG avec
   « Enregistrer sous ». 4 looks et 1 moodboard d'exemple. 93 tests Rust. Testé sous Linux (Xvfb) seulement, avec la
-  migration d'une base de l'étape 4. **En attente de validation par l'utilisateur.**
-- [ ] Étapes 6 à 9 : voir le cahier des charges.
+  migration d'une base de l'étape 4. **Validée par l'utilisateur** le 15/12/2026.
+- [x] **Étape 6, statistiques + export/import + sauvegarde auto** : écran Statistiques (plus / moins portées,
+  par catégorie, par couleur, pas portées depuis 1 / 3 / 6 / 12 mois avec « Créer une tenue »), écran Tes données
+  (export zip, import avec aperçu et sauvegarde avant import, sauvegarde automatique une fois par jour, N gardées,
+  « Sauvegarder maintenant », liste avec Restaurer / supprimer), restauration depuis l'écran d'erreur au démarrage.
+  114 tests Rust. Testé sous Linux (Xvfb) seulement, avec une base de l'étape 5 (sauvegarde automatique créée au
+  premier lancement). **En attente de la validation de l'utilisateur.**
+- [ ] Étapes 7 à 9 : voir le cahier des charges.
 
 ## Notes pour les étapes suivantes
 
@@ -111,15 +123,18 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 - **Étape 5 (fait)** : les looks sont une table à part (`looks`, une ligne par tenue gardée) ; `tidy`
   garde leurs tenues. Pour l'export, les photos passent en octets (`garment_photo`) : le canvas n'est
   jamais « marqué » par l'origine `asset`.
-- **Étape 6** : l'écran d'erreur dit « Restaure une sauvegarde » quand la base est abîmée :
-  la sauvegarde auto et la façon de restaurer doivent être documentées. L'export / import des
-  données doit garder les tenues, le planning **et** la colonne `garment_wears.from_outfit`, ainsi
-  que la galerie : `looks`, `look_occasions`, `moodboards`, `moodboard_looks` (avec `is_sample`,
-  `created_at`, `added_at`). Les occasions sont des données fixes (migration 003).
+- **Étape 6 (fait)** : l'export copie la base entière (`VACUUM INTO`) : tenues, planning,
+  `from_outfit`, galerie, réglages, tout y est. Une future migration n'a rien à faire pour l'export ;
+  l'import met à jour la **copie** avec les migrations. Si une migration ajoute une table, rien à changer
+  non plus. Si un réglage propre à l'ordinateur est ajouté, l'ajouter à `LOCAL_KEYS` (`settings.rs`).
 - **Étape 7** (scripts) : la WebView crée aussi un dossier à part, nommé d'après l'identifiant :
   `%LOCALAPPDATA%\fr.penderie.garderobe` (WebView2) sous Windows, `~/.local/share/fr.penderie.garderobe`
   sous Linux (macOS : à vérifier à l'étape 8). Le script de désinstallation doit le retirer.
-  Demander à l'utilisateur si la désinstallation garde les données par défaut.
+  Demander à l'utilisateur si la désinstallation garde les données par défaut. Depuis l'étape 6, le
+  dossier `Penderie` contient aussi `sauvegardes/`, et parfois `data-mis-de-cote-…` (ou, après une
+  coupure de courant, `import-en-cours/` et `data-remplace-…`) : la désinstallation doit les traiter
+  comme `data/` (même question). Sous Windows, vérifier sur le PC que l'antivirus ne bloque pas les
+  renommages de l'import (10 essais sur 5 s) et que la sauvegarde automatique ne ralentit pas l'ouverture.
   Joindre au zip les licences des dépendances Rust et JavaScript, **et** celle du modèle
   (`src-tauri/models/LICENCE-u2netp-Apache-2.0.txt` + `LISEZMOI.md`).
   Sous Windows MSVC, `tract-linalg` assemble ses noyaux avec `ml64.exe` (fourni par les outils
@@ -137,7 +152,7 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 
 - `npm install`, `npm run tauri dev`, `npm run check` (dossier du projet)
 - `cargo test`, `cargo clippy --all-targets`, `cargo fmt --check` (dossier `src-tauri`) :
-  aucun avertissement à la fin des étapes 2 à 5 (93 tests), à garder ainsi. Le test
+  aucun avertissement à la fin des étapes 2 à 6 (114 tests), à garder ainsi. Le test
   `cutout::tests::detoure_un_objet_sombre_sur_fond_clair` fait tourner le vrai modèle.
 - Le script PowerShell doit rester en UTF-8 **avec BOM** (sinon Windows PowerShell 5.1
   affiche mal les accents) et sans syntaxe propre à PowerShell 7.

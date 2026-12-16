@@ -31,6 +31,12 @@
   --color-danger-soft: #f8e7e4;
   --color-heart: #b5523b; /* Cœur des looks favoris (terre cuite, assortie à la palette) */
   --color-overlay: rgba(28, 27, 25, 0.45); /* Voile derrière les fenêtres */
+  /* Barres des graphiques (Statistiques) : le vert de l'accent, un peu plus
+     vif pour rester bien lisible (vérifié : contraste et saturation suffisants). */
+  --color-chart: #117555;
+  /* Liseré des pastilles de couleur : visible autour du blanc (thème clair)
+     et autour du bleu marine ou du noir (thème sombre). */
+  --color-dot-ring: rgba(0, 0, 0, 0.18);
   --color-sidebar-text: #dcd8cf;
   --color-sidebar-muted: #9d988e;
   --color-sidebar-hover: rgba(255, 255, 255, 0.06);
@@ -78,6 +84,8 @@
   --color-danger-soft: #3a221e;
   --color-heart: #e58b74;
   --color-overlay: rgba(0, 0, 0, 0.6);
+  --color-chart: #338d6b;
+  --color-dot-ring: rgba(255, 255, 255, 0.3);
   --shadow-card: none;
   --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.5);
   --photo-shadow: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.35));
@@ -342,12 +350,13 @@ button:disabled {
   font-size: 13px;
 }
 
-/* Pastille de couleur d'un vêtement. Le liseré reste visible sur le blanc. */
+/* Pastille de couleur d'un vêtement. Le liseré la détache du fond (blanc
+   sur fond clair, bleu marine sur fond sombre…). */
 .color-dot {
   display: inline-block;
   flex: none;
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+  box-shadow: inset 0 0 0 1px var(--color-dot-ring);
 }

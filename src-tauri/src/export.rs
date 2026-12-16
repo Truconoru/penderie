@@ -107,23 +107,25 @@ pub fn look_file_name(look_name: &str) -> String {
     }
 }
 
-/// Si le nom choisi ne finit pas par « .png » (« mon look »), l'ajoute :
-/// sans cette extension, l'image ne s'ouvrirait pas d'un double-clic.
+/// Si le nom choisi ne finit pas par la bonne extension (« mon look » au
+/// lieu de « mon look.png »), l'ajoute : sans elle, le fichier ne s'ouvrirait
+/// pas d'un double-clic. `extension` : « png » pour une image, « zip » pour
+/// l'export des données.
 ///
 /// Si un fichier porte déjà ce nouveau nom, on refuse : la fenêtre
 /// « Enregistrer sous » n'a demandé de confirmation que pour le nom tapé.
-pub fn with_png_extension(path: PathBuf) -> Result<PathBuf, AppError> {
-    let is_png = path
+pub fn with_extension(path: PathBuf, extension: &str) -> Result<PathBuf, AppError> {
+    let has_extension = path
         .extension()
-        .is_some_and(|extension| extension.eq_ignore_ascii_case("png"));
-    if is_png {
+        .is_some_and(|current| current.eq_ignore_ascii_case(extension));
+    if has_extension {
         return Ok(path);
     }
     let mut file_name: OsString = path
         .file_name()
         .ok_or_else(|| AppError::Invalid("Ce nom de fichier est invalide.".into()))?
         .to_os_string();
-    file_name.push(".png");
+    file_name.push(format!(".{extension}"));
     let with_extension = path.with_file_name(&file_name);
     if with_extension.exists() {
         return Err(AppError::Invalid(format!(
@@ -221,16 +223,21 @@ mod tests {
     #[test]
     fn ajoute_l_extension_png() {
         let folder = temp_folder("extension");
-        let png = |name: &str| with_png_extension(folder.join(name)).unwrap();
+        let png = |name: &str| with_extension(folder.join(name), "png").unwrap();
         assert_eq!(png("mon look"), folder.join("mon look.png"));
         assert_eq!(png("Look.PNG"), folder.join("Look.PNG")); // déjà la bonne extension
         assert_eq!(png("photo.jpg"), folder.join("photo.jpg.png"));
         // « pris.png » existe : taper « pris » ne doit pas l'écraser sans prévenir.
         std::fs::write(folder.join("pris.png"), b"ancien").unwrap();
         assert!(matches!(
-            with_png_extension(folder.join("pris")),
+            with_extension(folder.join("pris"), "png"),
             Err(AppError::Invalid(_))
         ));
+        // Pareil pour l'export des données, en « .zip ».
+        assert_eq!(
+            with_extension(folder.join("mes donnees"), "zip").unwrap(),
+            folder.join("mes donnees.zip")
+        );
         std::fs::remove_dir_all(&folder).unwrap();
     }
 

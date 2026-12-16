@@ -10,6 +10,9 @@
       contenu…
       {#snippet footer()} boutons… {/snippet}
     </Modal>
+
+  `closable={false}` : la fenêtre ne peut pas être fermée (pendant une opération
+  qu'on ne peut pas interrompre, comme le remplacement des données).
 -->
 <script lang="ts">
   import { onMount, type Snippet } from "svelte";
@@ -21,12 +24,14 @@
     children,
     footer,
     width = 520,
+    closable = true,
   }: {
     title: string;
     onclose: () => void;
     children: Snippet;
     footer?: Snippet;
     width?: number;
+    closable?: boolean;
   } = $props();
 
   const titleId = $props.id();
@@ -46,7 +51,12 @@
     pressedOnBackdrop = event.target === dialog;
   }
   function onClick(event: MouseEvent) {
-    if (pressedOnBackdrop && event.target === dialog) dialog.close();
+    if (closable && pressedOnBackdrop && event.target === dialog) dialog.close();
+  }
+
+  // La touche Échap déclenche « cancel » : on l'ignore si la fenêtre ne doit pas se fermer.
+  function onCancel(event: Event) {
+    if (!closable) event.preventDefault();
   }
 </script>
 
@@ -56,13 +66,14 @@
   aria-labelledby={titleId}
   style:width="min({width}px, calc(100vw - 48px))"
   onclose={onclose}
+  oncancel={onCancel}
   onpointerdown={onPointerDown}
   onclick={onClick}
 >
   <div class="frame">
     <header>
       <h2 id={titleId}>{title}</h2>
-      <button type="button" class="close" aria-label="Fermer" onclick={() => dialog.close()}>
+      <button type="button" class="close" aria-label="Fermer" disabled={!closable} onclick={() => dialog.close()}>
         <Icon name="close" />
       </button>
     </header>
@@ -125,7 +136,11 @@
     color: var(--color-text-muted);
   }
 
-  .close:hover {
+  .close:disabled {
+    opacity: 0.4;
+  }
+
+  .close:hover:not(:disabled) {
     background: var(--color-hover);
     color: var(--color-text);
   }

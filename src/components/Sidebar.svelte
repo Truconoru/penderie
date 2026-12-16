@@ -2,7 +2,7 @@
   Le menu latéral, toujours visible à gauche :
   - en haut, le nom de l'application et les 5 écrans ;
   - en bas, le gros bouton jaune « Numériser » et la mention
-    « Données stockées sur ce PC » (un clic ouvre la fenêtre « Tes données »).
+    « Données stockées sur ce PC » (un clic ouvre l'écran « Tes données »).
 -->
 <script lang="ts">
   import Icon from "./Icon.svelte";
@@ -14,14 +14,12 @@
     os,
     theme,
     onnavigate,
-    onshowdata,
     ontoggletheme,
   }: {
     current: ScreenId;
     os: string;
     theme: Theme;
     onnavigate: (screen: ScreenId) => void;
-    onshowdata: () => void;
     ontoggletheme: () => void;
   } = $props();
 
@@ -67,7 +65,13 @@
       Numériser
     </button>
 
-    <button type="button" class="data-link" onclick={onshowdata}>
+    <button
+      type="button"
+      class="data-link"
+      class:active={current === "data"}
+      aria-current={current === "data" ? "page" : undefined}
+      onclick={() => onnavigate("data")}
+    >
       <Icon name="lock" size={16} />
       <span>Données stockées sur {deviceName}</span>
     </button>
@@ -204,6 +208,11 @@
   .theme:hover {
     background: var(--color-sidebar-hover);
     color: var(--color-sidebar-text);
+  }
+
+  .data-link.active {
+    background: var(--color-sidebar-active);
+    color: #ffffff;
   }
 
   .theme {

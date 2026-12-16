@@ -113,3 +113,35 @@ export function defaultLookName(day: string): string {
   const text = DAY_MONTH.format(date); // « 1 mai », « 15 décembre »
   return `Look du ${date.getDate() === 1 ? text.replace(/^1(?=\s)/, "1er") : text}`;
 }
+
+const SIZE = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
+
+/** Une taille de fichier : « 850 Ko », « 2,4 Mo », « 1,2 Go ». */
+export function fileSize(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${SIZE.format(Math.max(1, Math.round(bytes / 1024)))} Ko`;
+  if (bytes < 1024 ** 3) return `${SIZE.format(bytes / 1024 ** 2)} Mo`;
+  return `${SIZE.format(bytes / 1024 ** 3)} Go`;
+}
+
+/**
+ * Une date et une heure ("2026-12-15 09:30", heure de l'ordinateur), dans une phrase :
+ * « aujourd'hui à 9 h 30 », « hier à 18 h 05 », « le 3 décembre 2026 à 9 h 30 ».
+ */
+export function dateTimePhrase(dateTime: string, today: Date = new Date()): string {
+  const day = dateTime.slice(0, 10);
+  const [hours, minutes] = dateTime.slice(11, 16).split(":");
+  const days = daysAgo(day, today);
+  const when = days === 0 ? "aujourd'hui" : days === 1 ? "hier" : `le ${longDate(day)}`;
+  return `${when} à ${Number(hours)} h ${minutes}`;
+}
+
+/** La même chose, seule sur sa ligne : « Aujourd'hui à 9 h 30 », « 3 décembre 2026 à 9 h 30 ». */
+export function dateTimeLabel(dateTime: string, today: Date = new Date()): string {
+  return capitalize(dateTimePhrase(dateTime, today).replace(/^le /, ""));
+}
+
+/** « il y a 3 jours » (en minuscules, pour la suite d'une phrase). */
+export function relativeDayLower(day: string, today?: Date): string {
+  const text = relativeDay(day, today);
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}

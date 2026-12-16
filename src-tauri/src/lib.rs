@@ -14,7 +14,11 @@
 //! - looks.rs          : les looks de la galerie (nom, occasions, favori) ;
 //! - moodboards.rs     : les moodboards (groupes de looks par thème) ;
 //! - export.rs         : l'export d'un look en image PNG ;
-//! - file_dialog.rs    : la fenêtre « Enregistrer sous » du système ;
+//! - stats.rs          : les statistiques (pièces les plus / moins portées…) ;
+//! - backups.rs        : les sauvegardes (automatique, manuelle) et l'export des données ;
+//! - archive.rs        : le format des sauvegardes (un fichier .zip) ;
+//! - restore.rs        : l'import des données et la restauration d'une sauvegarde ;
+//! - file_dialog.rs    : les fenêtres « Enregistrer sous » et « Ouvrir » du système ;
 //! - suggestions.rs    : « Surprends-moi » et les suggestions de tenues ;
 //! - random.rs         : le petit générateur de hasard de « Surprends-moi » ;
 //! - dates.rs          : la date du jour et la vérification des dates ;
@@ -27,6 +31,8 @@
 //! - error.rs          : les messages d'erreur ;
 //! - network_guard.rs  : le garde-fou qui empêche d'aller sur internet.
 
+mod archive;
+mod backups;
 mod colors;
 mod commands;
 mod data_dir;
@@ -42,10 +48,12 @@ mod network_guard;
 mod outfits;
 mod random;
 mod reference_data;
+mod restore;
 mod samples;
 mod scan;
 mod settings;
 mod state;
+mod stats;
 mod suggestions;
 mod text;
 
@@ -68,10 +76,16 @@ pub fn run() {
         .manage(scan::Drafts::default())
         // Le dossier de la dernière image exportée (voir export.rs).
         .manage(export::Exports::default())
-        // Au démarrage : ouvre le dossier des données et la base (voir state.rs).
+        // Les sauvegardes et l'export des données (voir backups.rs).
+        .manage(backups::Backups::default())
+        // L'import en attente de confirmation (voir restore.rs).
+        .manage(restore::Imports::default())
+        // Au démarrage : ouvre le dossier des données et la base (voir state.rs),
+        // puis lance la sauvegarde automatique, quelques secondes plus tard.
         .setup(|app| {
             let state = state::AppState::open(app.handle());
             app.manage(state);
+            backups::start_automatic(app.handle().clone());
             #[cfg(target_os = "linux")]
             enable_webcam_on_linux(app);
             Ok(())
@@ -91,6 +105,17 @@ pub fn run() {
             commands::get_settings,
             commands::set_setting,
             commands::open_data_folder,
+            commands::get_stats,
+            commands::backup_overview,
+            commands::backup_now,
+            commands::delete_backup,
+            commands::open_backups_folder,
+            commands::export_data,
+            commands::open_data_export_folder,
+            commands::choose_import_file,
+            commands::prepare_restore,
+            commands::confirm_import,
+            commands::cancel_import,
             commands::surprise_outfit,
             commands::suggest_outfits,
             commands::list_calendar,

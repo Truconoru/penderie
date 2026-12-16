@@ -10,6 +10,10 @@
 //!
 //! En mode développement (`npm run tauri dev`), le dossier s'appelle
 //! `Penderie-dev` : tes essais n'abîment pas tes vraies données.
+//!
+//! À côté de `data/`, dans le même dossier `Penderie` :
+//! - `sauvegardes/` : les sauvegardes (fichiers .zip, voir backups.rs) ;
+//! - `import-en-cours/` : n'existe que le temps d'un import (voir restore.rs).
 
 use std::path::{Path, PathBuf};
 
@@ -33,6 +37,24 @@ impl DataDir {
     /// Le dossier des photos de vêtements.
     pub fn photos_dir(&self) -> PathBuf {
         self.root.join("photos")
+    }
+
+    /// Le dossier des sauvegardes, À CÔTÉ de `data/` et jamais dedans : une
+    /// sauvegarde ne contient donc pas les sauvegardes précédentes.
+    pub fn backups_dir(&self) -> PathBuf {
+        self.root.with_file_name("sauvegardes")
+    }
+
+    /// Le dossier où un import est décompressé et vérifié, avant de prendre
+    /// la place de `data/`.
+    pub fn import_dir(&self) -> PathBuf {
+        self.root.with_file_name("import-en-cours")
+    }
+
+    /// Le nom donné à l'ancien `data/` quand un import le remplace, par
+    /// exemple « data-remplace-2026-12-15-09h30 ».
+    pub fn set_aside_dir(&self, label: &str, stamp: &str) -> PathBuf {
+        self.root.with_file_name(format!("data-{label}-{stamp}"))
     }
 
     /// Crée les dossiers s'ils n'existent pas encore (sans effacer quoi que ce soit).

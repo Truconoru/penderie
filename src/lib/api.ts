@@ -19,6 +19,8 @@ export type AppInfo = {
   dataDir: string | null;
   /** Problème rencontré au démarrage (base abîmée, disque plein…). */
   startupError: string | null;
+  /** Vrai si les données semblent abîmées : on propose de restaurer une sauvegarde. */
+  canRestore: boolean;
 };
 
 export type Category = { code: string; label: string; labelPlural: string };
@@ -173,6 +175,125 @@ export type Moodboard = {
   createdAt: string;
 };
 
+/** Un vêtement dans les statistiques (voir src-tauri/src/stats.rs). */
+export type GarmentStat = {
+  id: number;
+  name: string;
+  category: string;
+  colorName: string;
+  colorHex: string;
+  photoPath: string | null;
+  /** Nombre de jours où il a été porté. */
+  wearCount: number;
+  /** Dernier jour porté, "AAAA-MM-JJ". */
+  lastWornOn: string | null;
+  /** Le jour où il a été ajouté, "AAAA-MM-JJ". */
+  addedOn: string;
+};
+
+/** Une catégorie et son nombre de pièces. */
+export type CategoryShare = {
+  code: string;
+  /** Le nom au pluriel, ex. "Hauts". */
+  label: string;
+  garmentCount: number;
+  /** Le total des « porté » de ses pièces. */
+  wearCount: number;
+};
+
+/** Une couleur et son nombre de pièces. */
+export type ColorShare = { name: string; hex: string; garmentCount: number };
+
+/** Tout ce qu'affiche l'écran Statistiques. */
+export type Stats = {
+  garmentCount: number;
+  neverWornCount: number;
+  /** Pièces portées au moins une fois depuis le 1er du mois. */
+  wornThisMonthCount: number;
+  /** Les plus portées (5 au plus), de la plus portée à la moins portée. */
+  mostWorn: GarmentStat[];
+  /** Les moins portées (5 au plus), jamais portées d'abord, sans celles du podium. */
+  leastWorn: GarmentStat[];
+  /** Toutes les catégories, dans l'ordre des filtres. */
+  byCategory: CategoryShare[];
+  /** Les couleurs, de la plus fréquente à la plus rare. */
+  byColor: ColorShare[];
+  /** La durée choisie pour « pas portées depuis… » (1, 3, 6 ou 12 mois). */
+  dormantMonths: number;
+  /** Le jour limite, "AAAA-MM-JJ". */
+  dormantSince: string;
+  /** Les pièces pas portées depuis ce jour, de la plus oubliée à la moins oubliée. */
+  dormant: GarmentStat[];
+  /** Pièces ajoutées depuis ce jour et jamais portées (pas comptées dans `dormant`). */
+  recentUnwornCount: number;
+};
+
+/** Les sortes de sauvegardes (la fin du nom du fichier). */
+export type BackupKind = "auto" | "manuelle" | "avant-import";
+
+/** Une sauvegarde du dossier « sauvegardes » (voir src-tauri/src/backups.rs). */
+export type BackupFile = {
+  /** Ex. "penderie-2026-12-15-09h30-auto.zip". */
+  fileName: string;
+  kind: BackupKind;
+  /** "AAAA-MM-JJ HH:MM", à l'heure de l'ordinateur. */
+  createdAt: string;
+  /** Taille en octets. */
+  size: number;
+};
+
+/** Les sauvegardes et leurs réglages. */
+export type BackupOverview = {
+  /** Chemin complet du dossier des sauvegardes. */
+  folder: string;
+  enabled: boolean;
+  /** Nombre de sauvegardes automatiques gardées, et les choix possibles. */
+  keep: number;
+  keepChoices: number[];
+  /** De la plus récente à la plus ancienne. */
+  backups: BackupFile[];
+  /** La place prise par les données (base + photos), en octets. */
+  dataSize: number;
+  /** Le problème de la dernière sauvegarde automatique (ex. disque plein). */
+  lastError: string | null;
+};
+
+/** Ce que contiennent des données (affiché avant un import). */
+export type DataCounts = {
+  garments: number;
+  sampleGarments: number;
+  looks: number;
+  moodboards: number;
+  /** Jours du planning qui ont au moins une tenue. */
+  plannedDays: number;
+  photos: number;
+};
+
+/** Un zip prêt à être importé, en attente de confirmation (voir src-tauri/src/restore.rs). */
+export type ImportPreview = {
+  fileName: string;
+  /** Quand et par quelle version le zip a été fait (null pour un zip fait à la main). */
+  createdAt: string | null;
+  appVersion: string | null;
+  /** Ce que contient le zip. */
+  incoming: DataCounts;
+  /** Vêtements dont la photo manque dans le zip. */
+  missingPhotos: number;
+  /** Ce que contiennent les données actuelles (null si elles sont illisibles). */
+  current: DataCounts | null;
+};
+
+/** Le résultat d'un import réussi. */
+export type ImportDone = {
+  /** La sauvegarde « avant import » des anciennes données. */
+  safetyBackup: string | null;
+  /** Le dossier où les anciennes données ont été mises de côté (si la sauvegarde a échoué). */
+  setAside: string | null;
+};
+
+/** Un export des données réussi. */
+export type Exported = { fileName: string; size: number };
+
 export type SurpriseRequest = {
   season: string;
   /** Les vêtements de la tenue affichée. */
@@ -222,6 +343,25 @@ export const api = {
   deleteMoodboard: (id: number) => invoke<void>("delete_moodboard", { id }),
   setMoodboardLooks: (id: number, lookIds: number[]) =>
     invoke<Moodboard>("set_moodboard_looks", { id, lookIds }),
+
+  // Statistiques
+  getStats: (months: number) => invoke<Stats>("get_stats", { months }),
+
+  // Tes données : sauvegardes, export et import
+  backupOverview: () => invoke<BackupOverview>("backup_overview"),
+  backupNow: () => invoke<BackupFile>("backup_now"),
+  deleteBackup: (fileName: string) => invoke<void>("delete_backup", { fileName }),
+  openBackupsFolder: () => invoke<void>("open_backups_folder"),
+  /** Demande où enregistrer le zip, puis l'écrit (null = annulé). */
+  exportData: () => invoke<Exported | null>("export_data"),
+  openDataExportFolder: () => invoke<void>("open_data_export_folder"),
+  /** Choisir un zip, puis le décompresser et le vérifier (null = annulé). Rien n'est encore remplacé. */
+  chooseImportFile: () => invoke<ImportPreview | null>("choose_import_file"),
+  /** Préparer la restauration d'une sauvegarde de la liste (comme un import). */
+  prepareRestore: (fileName: string) => invoke<ImportPreview>("prepare_restore", { fileName }),
+  /** Remplacer les données par celles de l'import préparé. */
+  confirmImport: () => invoke<ImportDone>("confirm_import"),
+  cancelImport: () => invoke<void>("cancel_import"),
 
   // Exporter un look en image : les photos arrivent en octets bruts, et l'image
   // dessinée repart de la même façon (numéro du look dans l'en-tête « look-id »).

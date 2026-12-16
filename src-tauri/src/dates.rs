@@ -14,6 +14,15 @@ pub fn today(connection: &Connection) -> Result<String, AppError> {
     Ok(connection.query_row("SELECT date('now', 'localtime')", [], |row| row.get(0))?)
 }
 
+/// La date et l'heure actuelles, à l'heure de l'ordinateur :
+/// « 2026-12-15 09:30:12 » (pour dater les sauvegardes).
+/// Demandées à SQLite : une base vide, en mémoire, suffit pour lire
+/// l'horloge (même quand le fichier des données est illisible).
+pub fn local_now() -> Result<String, AppError> {
+    let clock = Connection::open_in_memory()?;
+    Ok(clock.query_row("SELECT datetime('now', 'localtime')", [], |row| row.get(0))?)
+}
+
 /// Vérifie qu'un jour est une vraie date au format « AAAA-MM-JJ ».
 pub fn check_day(day: &str) -> Result<(), AppError> {
     if is_valid_day(day) {

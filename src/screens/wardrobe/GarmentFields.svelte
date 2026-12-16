@@ -280,7 +280,7 @@
   .color-chip .color-dot {
     box-shadow:
       0 0 0 2px var(--color-card),
-      inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+      inset 0 0 0 1px var(--color-dot-ring);
   }
 
   .detected {
@@ -316,7 +316,7 @@
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+    box-shadow: inset 0 0 0 1px var(--color-dot-ring);
     color: transparent;
     transition: transform 0.1s;
   }
