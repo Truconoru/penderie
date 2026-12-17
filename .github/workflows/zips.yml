@@ -20,6 +20,8 @@ on:
   # Quand une étiquette de version (v0.8.0, v1.0.0…) est envoyée.
   push:
     tags: ["v*"]
+    # TEMPORAIRE (essais de l'étape 8 sur la branche etape-8) : retiré avant la fusion dans main.
+    branches: [etape-8]
 
 # Droits donnés au workflow : seulement lire le projet.
 permissions:
