@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Penderie",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "identifier": "fr.penderie.garderobe",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -28,7 +28,7 @@
         "default-src": "'self'",
         "script-src": "'self'",
         "style-src": "'self' 'unsafe-inline'",
-        "img-src": "'self' asset: http://asset.localhost data: blob:",
+        "img-src": "'self' asset: http://asset.localhost blob:",
         "font-src": "'self'",
         "connect-src": "ipc: http://ipc.localhost",
         "object-src": "'none'",
@@ -40,7 +40,7 @@
         "default-src": "'self'",
         "script-src": "'self'",
         "style-src": "'self' 'unsafe-inline'",
-        "img-src": "'self' asset: http://asset.localhost data: blob:",
+        "img-src": "'self' asset: http://asset.localhost blob:",
         "font-src": "'self'",
         "connect-src": "ipc: http://ipc.localhost ws://127.0.0.1:1420",
         "object-src": "'none'",

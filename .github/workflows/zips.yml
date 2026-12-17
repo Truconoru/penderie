@@ -7,7 +7,7 @@
 #
 #  Pour le lancer : onglet « Actions » du dépôt, « Fabriquer les zips »
 #  (à gauche), bouton « Run workflow ». Il démarre aussi tout seul quand une
-#  étiquette de version (par exemple v0.8.0) est envoyée.
+#  étiquette de version (par exemple v0.9.0) est envoyée.
 #  Les zips sont ensuite en bas de la page du « run », partie « Artifacts »
 #  (gardés 90 jours). Pas à pas : docs/GITHUB_PAS_A_PAS.md.
 # =============================================================================
@@ -17,7 +17,7 @@ name: Fabriquer les zips
 on:
   # À la demande : bouton « Run workflow ».
   workflow_dispatch:
-  # Quand une étiquette de version (v0.8.0, v1.0.0…) est envoyée.
+  # Quand une étiquette de version (v0.9.0, v1.0.0…) est envoyée.
   push:
     tags: ["v*"]
 

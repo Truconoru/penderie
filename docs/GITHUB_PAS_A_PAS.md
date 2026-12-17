@@ -126,12 +126,12 @@ Les durées sont celles mesurées en décembre 2026 ; les deux essais commencent
 ## 4. Récupérer le zip Mac
 
 1. Sur la page de la fabrication (onglet **Actions**, puis la ligne de la fabrication), descends jusqu'à la partie **Artifacts**, sous le schéma des jobs.
-2. Clique sur **Penderie-0.8.0-macos.zip** (le numéro est celui de la version ; environ 37 Mo). Le navigateur télécharge le zip **tel quel**, dans ton dossier Téléchargements.
+2. Clique sur **Penderie-0.9.0-macos.zip** (le numéro est celui de la version ; environ 37 Mo). Le navigateur télécharge le zip **tel quel**, dans ton dossier Téléchargements.
 3. **Ne l'ouvre pas** et ne le recompresse pas sous Windows (voir la partie 5).
 
 Tu trouveras au même endroit :
 
-- **Penderie-0.8.0-windows-x64.zip** : le zip Windows, fabriqué par GitHub (bonus ; celui que tu fabriques sur ton PC reste la référence) ;
+- **Penderie-0.9.0-windows-x64.zip** : le zip Windows, fabriqué par GitHub (bonus ; celui que tu fabriques sur ton PC reste la référence) ;
 - **capture-mac-…** et **capture-windows** : des captures d'écran de Penderie ouverte sur les ordinateurs de GitHub, la preuve qu'elle s'est bien lancée. Celles-là sont dans un zip (GitHub range les captures ainsi).
 
 Les artifacts sont gardés **90 jours**, puis effacés. Garde le zip Mac sur ton PC ; s'il a disparu de GitHub, relance simplement une fabrication.
@@ -139,7 +139,7 @@ Les artifacts sont gardés **90 jours**, puis effacés. Garde le zip Mac sur ton
 **Pour vérifier le zip** (facultatif) : le job « Zip Mac » affiche son **empreinte SHA-256** (clique sur le job, puis sur l'étape « Fabriquer le zip (outils/fabriquer-zip-macos.sh) » ; c'est la dernière ligne). Calcule celle du fichier téléchargé, dans le Terminal Windows :
 
 ```powershell
-Get-FileHash $HOME\Downloads\Penderie-0.8.0-macos.zip
+Get-FileHash $HOME\Downloads\Penderie-0.9.0-macos.zip
 ```
 
 Les deux empreintes doivent être identiques (sans tenir compte des majuscules).
@@ -163,7 +163,7 @@ Les deux empreintes doivent être identiques (sans tenir compte des majuscules).
 **Ce que tu peux lui demander de vérifier la première fois** (les ordinateurs de GitHub ne savent pas le faire) :
 
 - que « Ouvrir quand même » (Réglages Système > Confidentialité et sécurité) a bien permis de lancer Installer Penderie ;
-- que Penderie s'ouvre depuis le Launchpad, et que les vêtements d'exemple s'affichent ;
+- que Penderie s'ouvre depuis le Launchpad (« Apps » sur macOS 26), et que les vêtements d'exemple s'affichent ;
 - que la webcam marche (écran Numériser), après avoir répondu « Autoriser » au Mac ;
 - que glisser une photo du Finder dans l'écran Numériser marche ;
 - qu'un look s'exporte en image (Galerie) et que « Exporter mes données… » (écran Tes données) crée bien un zip.
@@ -212,7 +212,7 @@ Le dépôt a été créé **public**.
 | Qui voit le code | Tout le monde | Toi, et les personnes que tu invites |
 | Qui peut télécharger les zips (artifacts) | Toute personne connectée à GitHub | Toi, et les personnes que tu invites |
 | Qui peut modifier | Toi seul (et les personnes que tu invites) | Pareil |
-| GitHub Actions | Gratuit, sans limite | Gratuit dans la limite de 12 dollars de calcul par mois : environ 190 minutes de Mac, soit 8 fabrications des zips par mois |
+| GitHub Actions | Gratuit, sans limite | Gratuit dans la limite de 12 dollars de calcul par mois : environ 190 minutes de Mac, soit environ 8 fabrications des zips par mois (une vingtaine de minutes de Mac chacune, plus la partie Windows) |
 
 Le code ne contient aucune donnée personnelle : tes vêtements et tes photos restent sur ton ordinateur. Rendre le dépôt public n'expose donc que le code de Penderie.
 

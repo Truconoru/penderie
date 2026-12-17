@@ -64,7 +64,7 @@ Pour remettre ces données dans Penderie
 ---------------------------------------
 
 Le plus simple : dans Penderie, clique sur « Données stockées sur ce PC »
-(ou « sur ce Mac »), en bas du menu, puis sur « Importer des données… »
+(ou « sur ce Mac »), en bas du menu, puis sur « Importer un fichier zip… »
 et choisis ce fichier. Attention : l'import REMPLACE les données actuelles
 (Penderie en fait d'abord une copie de sécurité).
 

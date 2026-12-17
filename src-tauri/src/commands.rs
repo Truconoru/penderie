@@ -445,7 +445,7 @@ pub async fn open_data_export_folder(backups: State<'_, Backups>) -> Result<(), 
     open_in_file_manager(&folder)
 }
 
-/// « Importer des données… » : choisis un fichier .zip (fenêtre « Ouvrir »),
+/// « Importer un fichier zip… » : choisis un fichier .zip (fenêtre « Ouvrir »),
 /// puis Penderie le décompresse et le vérifie, sans toucher à tes données.
 /// Renvoie ce qu'il contient, pour confirmation (rien si tu as annulé).
 #[tauri::command]

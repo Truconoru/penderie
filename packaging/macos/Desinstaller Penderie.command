@@ -49,7 +49,8 @@ BUNDLE_ID="fr.penderie.garderobe"
 LIBRARY="$HOME/Library"
 # Le dossier de tes données : ce script n'y touche jamais.
 DATA_DIR="$LIBRARY/Application Support/Penderie"
-# L'outil de macOS qui présente une application au Launchpad et à Spotlight.
+# L'outil de macOS qui présente une application au Launchpad (appelé « Apps »
+# depuis macOS 26) et à Spotlight.
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 
 

@@ -1,12 +1,20 @@
 # Comprendre le projet Penderie
 
-Ce document explique **comment Penderie est construite**, pour apprendre les bases de l'informatique à travers un vrai projet. Il grandit avec l'application : il est complété à chaque étape.
+Ce document explique **comment Penderie est construite**, pour apprendre les bases de l'informatique à travers un vrai projet. Il a grandi avec l'application, étape par étape : le journal ci-dessous dit ce que chacune a ajouté. Si tu modifies Penderie, garde-le à jour de la même façon.
 
-> **État actuel : étape 8 sur 9, la version Mac.** Penderie range les vêtements dans une base de données sur ton ordinateur et affiche la garde-robe (grille, filtres, recherche, fiche, modification, suppression). L'écran **Numériser** (étape 3) ajoute tes propres vêtements : photo, **détourage automatique** par un petit modèle d'IA qui tourne sur ton ordinateur, retouche du contour, fiche pré-remplie. Depuis l'étape 4, l'écran **Tenues** compose une tenue (Veste, Haut, Bas, Chaussures et accessoires), en tire une au hasard avec « Surprends-moi », propose des tenues autour des pièces délaissées, la prévoit dans la semaine ou la note « portée aujourd'hui » ; l'écran **Planning** montre le mois, avec les tenues portées et prévues. Depuis l'étape 5, l'écran **Galerie** rassemble tes **looks** (les tenues que tu enregistres), posés « à plat » comme sur une photo prise d'en haut, avec des filtres par occasion, un cœur pour les favoris, des **moodboards** pour les regrouper par thème, et l'**export d'un look en image PNG** pour le partager. Depuis l'étape 6, l'écran **Statistiques** montre les pièces les plus et les moins portées, la répartition par catégorie et par couleur, et celles que tu n'as pas mises depuis des mois ; l'écran **Tes données** exporte toute la garde-robe dans un fichier zip (pour la sauvegarder ou la donner à quelqu'un), l'importe, et garde des **sauvegardes** datées, dont une automatique par jour. Depuis l'étape 7, Penderie se livre sous Windows dans un simple **fichier zip** : on le décompresse, on double-clique sur **« Installer Penderie »**, et elle apparaît sur le Bureau et dans le menu Démarrer, sans droits administrateur ; la désinstallation garde tes données. Depuis l'étape 8, elle existe aussi pour **Mac** (puce Apple et Intel, macOS 11 ou plus récent) : comme il n'y a pas de Mac ici, c'est un Mac prêté par **GitHub Actions** qui la compile, fabrique le zip et l'essaie, à la demande ; sur le Mac, elle s'installe de la même façon, par un double-clic sur « Installer Penderie ». Il reste la relecture finale (étape 9).
+> **État actuel : les 9 étapes sont faites (version 0.9.0).** Penderie est complète :
+>
+> - **Garde-robe** (étape 2) : tes vêtements, rangés dans une base de données sur ton ordinateur, avec une grille, des filtres, une recherche, une fiche à modifier ou à supprimer.
+> - **Numériser** (étape 3) : une photo, le **détourage automatique** par un petit modèle d'IA qui tourne sur ton ordinateur, la retouche du contour, une fiche pré-remplie.
+> - **Tenues** et **Planning** (étape 4) : composer une tenue (Veste, Haut, Bas, Chaussures et accessoires), en tirer une au hasard avec « Surprends-moi », des suggestions autour des pièces délaissées, la prévoir dans la semaine ou la noter « portée aujourd'hui » ; le mois, avec les tenues portées et prévues.
+> - **Galerie** (étape 5) : tes **looks** (les tenues que tu enregistres), posés « à plat » comme sur une photo prise d'en haut, des filtres par occasion, un cœur pour les favoris, des **moodboards**, et l'**export d'un look en image PNG** pour le partager.
+> - **Statistiques** et **Tes données** (étape 6) : les pièces les plus et les moins portées, la répartition par catégorie et par couleur, celles que tu n'as pas mises depuis des mois ; l'export et l'import de toute la garde-robe dans un fichier zip, et des **sauvegardes** datées, dont une automatique par jour.
+> - **Le zip à donner** (étapes 7 et 8) : pour Windows et pour **Mac** (puce Apple et Intel, macOS 11 ou plus récent). On le décompresse, on double-clique sur **« Installer Penderie »**, sans droits administrateur ; la désinstallation garde tes données. Comme il n'y a pas de Mac ici, c'est un Mac prêté par **GitHub Actions** qui compile la version Mac, fabrique le zip et l'essaie.
+> - **La relecture finale** (étape 9) : ce guide, le LISEZMOI et les autres documents relus et comparés au code, et les exercices refaits pour vérifier qu'ils marchent.
 
 **Comment le lire :**
 
-- Pas besoin de tout lire d'un coup. Les sections marquées *« à venir »* seront écrites aux étapes suivantes.
+- Pas besoin de tout lire d'un coup : chaque section se lit seule, et renvoie aux autres quand il le faut.
 - Les mots techniques sont expliqués dans le **glossaire** (section 15).
 - Le texte `écrit comme ceci` est du code, un nom de fichier ou une commande à taper.
 - Les schémas s'affichent tout seuls sur GitHub et dans VS Code (avec une extension « Mermaid »). Ailleurs, tu verras leur texte, qui reste lisible.
@@ -23,6 +31,7 @@ Ce document explique **comment Penderie est construite**, pour apprendre les bas
 | 6. Statistiques et sauvegardes | Écran Statistiques : pièces les plus et les moins portées, répartition par catégorie et par couleur, pièces pas portées depuis 1, 3, 6 ou 12 mois (avec « Créer une tenue »). Écran Tes données : export de toutes les données dans un fichier zip, import avec aperçu et confirmation (copie de sécurité juste avant), sauvegardes datées (automatique une fois par jour au démarrage, manuelle, nombre gardé réglable, restaurer, supprimer). Restauration possible depuis l'écran d'erreur si la base est abîmée. Les messages temporaires restent affichés tant que la souris est dessus | 1, 2, 3, 4, **8** (nouvelle), 9, 10, 11, 12, 13, 14, 15 et l'annexe |
 | 7. Packaging Windows | Le zip à donner : `Penderie.exe`, « Installer Penderie » et « Desinstaller Penderie » (un double-clic, sans ouvrir PowerShell), les scripts `setup.ps1` et `uninstall.ps1` commentés ligne par ligne, un LISEZMOI pour une personne qui ne connaît pas l'informatique, et les licences. L'installation copie Penderie dans ton compte (`%LOCALAPPDATA%\Programs\Penderie`), crée les raccourcis du Bureau et du menu Démarrer et l'ajoute à Paramètres > Applications ; la désinstallation retire tout cela et garde tes données et tes sauvegardes. Un double-clic sur `outils\fabriquer-zip-windows.cmd` compile Penderie et fabrique le zip | 2, 3, 4, 9, 10, **11**, **12**, 13, 14, 15 et l'annexe |
 | 8. GitHub Actions et version Mac | Le projet sur GitHub (dépôt `Truconoru/penderie`) et deux workflows GitHub Actions : « Vérifications » (compilation et tests sous Linux à chaque envoi) et « Fabriquer les zips » (à la demande : Penderie compilée pour les deux sortes de Mac en un seul programme **universel**, signée « ad hoc », zip Mac fabriqué puis essayé sur trois Mac ; zip Windows en bonus, essayé sur un Windows). Le zip Mac : `Penderie.app`, « Installer Penderie » et « Desinstaller Penderie » (scripts bash commentés ligne par ligne, lancés par un double-clic dans le Finder), le LISEZMOI (partie Mac en premier) et les licences. Penderie sur Mac : la phrase de la demande d'accès à la caméra, un menu en français, les raccourcis ⌘. Le guide `docs/GITHUB_PAS_A_PAS.md` | 2, 3, 4, 9, 10, 11, **12**, **13**, 14, 15 et l'annexe |
+| 9. Relecture finale | Relecture de ce guide, du LISEZMOI, du README et des autres guides, comparés au code : chiffres, chemins, noms de boutons et explications des scripts mis à jour. Exercices refaits dans une copie du projet (l'exercice 4 passe maintenant par `GarmentFields.svelte`, les champs partagés par « Modifier la fiche » et « Numériser »). « Apps » remplace le Launchpad depuis macOS 26, dans les scripts Mac et la documentation. Le LISEZMOI explique mieux les sauvegardes. La page n'a plus le droit d'afficher des images `data:`, dont rien ne se servait. Version 0.9.0 | 1, 3, 5, 8, 9, 10, 11, 12, 13, 14, 15 et l'annexe |
 
 Les numéros de la dernière colonne sont ceux d'aujourd'hui : l'étape 4 a inséré la section 6, l'étape 5 la section 7, l'étape 6 la section 8, et les sections suivantes ont avancé d'un cran à chaque fois.
 
@@ -115,7 +124,7 @@ sequenceDiagram
     Note over Rust: garde ceux qui contiennent « hiver »,<br/>sans tenir compte des accents
     Rust-->>Pont: la liste des vêtements trouvés
     Pont-->>UI: la même liste, traduite en JSON
-    UI-->>Toi: affiche les 6 cartes trouvées
+    UI-->>Toi: affiche les 9 cartes trouvées
 ```
 
 1. Tu tapes « hiver » dans la barre de recherche. L'écran `src/screens/WardrobeScreen.svelte` attend 200 millisecondes que tu aies fini de taper, pour ne pas lancer une recherche à chaque lettre.
@@ -303,7 +312,7 @@ Une **WebView**, c'est un **navigateur sans barre d'adresse ni onglets**, intég
 | macOS | **WKWebView** | Safari (moteur WebKit) |
 | Linux | **WebKitGTK** | WebKit |
 
-Conséquence : l'application est **légère** (une dizaine de Mo, contre 150 Mo et plus pour une application Electron, qui embarque un navigateur complet). Revers de la médaille : les trois moteurs ont de petites différences, donc on teste sur chaque système.
+Conséquence : l'application reste **légère**. Penderie pèse une cinquantaine de Mo sous Windows, modèle d'IA compris (section 10), alors qu'une application Electron, qui embarque un navigateur complet, dépasse souvent 150 Mo avant même d'avoir son propre contenu. Revers de la médaille : les trois moteurs ont de petites différences, donc on teste sur chaque système.
 
 ### « Technologie web » ne veut pas dire « internet »
 
@@ -329,13 +338,13 @@ L'application doit être 100 % hors ligne. Plutôt que de compter sur la bonne v
 | `default-src` | `'self'` | Par défaut, seulement depuis l'application elle-même |
 | `script-src` | `'self'` | Le code JavaScript : seulement celui de l'application |
 | `style-src` | `'self' 'unsafe-inline'` | Les styles de l'application, y compris ceux que Svelte ajoute directement dans la page |
-| `img-src` | `'self' asset: http://asset.localhost data: blob:` | Les images de l'application, les photos de tes vêtements (adresse spéciale `asset`, expliquée plus bas), et celles fabriquées en mémoire par la page (adresses `data:` et `blob:` ; par exemple les photos qui servent à dessiner l'image d'un look, section 7) |
+| `img-src` | `'self' asset: http://asset.localhost blob:` | Les images de l'application, les photos de tes vêtements (adresse spéciale `asset`, expliquée plus bas), et celles fabriquées en mémoire par la page (adresses `blob:` ; par exemple les photos qui servent à dessiner l'image d'un look, section 7). Les adresses `data:` (une image écrite en toutes lettres dans la page) ne sont pas autorisées : rien ne s'en sert |
 | `font-src` | `'self'` | Les polices : seulement celles embarquées |
 | `connect-src` | `ipc: http://ipc.localhost` | Les échanges de données : **uniquement** le pont vers Rust. Aucune adresse internet. |
 | `object-src`, `frame-src` | `'none'` | Aucun module externe, aucune page dans la page |
 | `base-uri`, `form-action` | `'none'` | Empêche de détourner les liens et les formulaires |
 
-Le bouton **« Vérifier le blocage d'internet »** (en bas du menu, clique sur « Données stockées sur ce PC ») tente volontairement une connexion, et montre qu'elle est refusée par la règle `connect-src`. L'adresse utilisée se termine par `.invalid`, un nom réservé qui n'existe nulle part : même si la CSP manquait, rien ne pourrait partir.
+Le bouton **« Vérifier le blocage d'internet »** (dans l'écran « Tes données » : en bas du menu, clique sur « Données stockées sur ce PC », ou « sur ce Mac ») tente volontairement une connexion, et montre qu'elle est refusée par la règle `connect-src`. L'adresse utilisée se termine par `.invalid`, un nom réservé qui n'existe nulle part : même si la CSP manquait, rien ne pourrait partir.
 
 **Verrou 2 : les permissions (« capabilities »).** Avec Tauri 2, l'interface n'a **aucun pouvoir** par défaut. On lui en donne au cas par cas dans `src-tauri/capabilities/default.json`. Nous n'accordons que `core:default` (gérer la fenêtre, recevoir des événements). Il n'y a **pas** de module `http` (qui permettrait à Rust de faire des requêtes pour l'interface), **pas** de module d'ouverture de liens, **pas** de mise à jour automatique.
 
@@ -366,7 +375,7 @@ Cette porte est **limitée au seul dossier des photos**. Dans `tauri.conf.json`,
 | Clé | Valeur | Rôle |
 |---|---|---|
 | `productName` | `Penderie` | Le nom affiché de l'application |
-| `version` | `0.8.0` | Le numéro de version (augmenté à chaque étape : 0.8.0 pour l'étape 8). Il est écrit dans chaque sauvegarde (section 8), dans le nom des zips, dans `Penderie.exe` (Propriétés > Détails) et dans le `Info.plist` de `Penderie.app`, où les scripts d'installation le lisent (section 12) |
+| `version` | `0.9.0` | Le numéro de version (augmenté à chaque étape : 0.9.0 pour l'étape 9). Il est écrit dans chaque sauvegarde (section 8), dans le nom des zips, dans `Penderie.exe` (Propriétés > Détails) et dans le `Info.plist` de `Penderie.app`, où les scripts d'installation le lisent (section 12) |
 | `identifier` | `fr.penderie.garderobe` | L'identifiant unique de l'application, utilisé par macOS (sous forme de « nom de domaine à l'envers ») |
 | `build.devUrl` | `http://127.0.0.1:1420` | Où trouver l'interface en mode développement |
 | `build.frontendDist` | `../dist` | Où trouver l'interface fabriquée par Vite, pour l'embarquer |
@@ -387,7 +396,7 @@ Cette porte est **limitée au seul dossier des photos**. Dans `tauri.conf.json`,
 
 La même interface tourne sur Mac, avec trois différences.
 
-**Le moteur de la page est celui de Safari** (WKWebView). Il est mis à jour avec macOS, pas séparément comme WebView2 sous Windows, et pas non plus avec Safari : sur le Mac de GitHub sous macOS 15, Safari était en version 27, mais le moteur prêté aux applications était resté celui de macOS 15, de l'époque de Safari 18. Un vieux macOS a donc un vieux moteur : par exemple, la fenêtre de confirmation de Penderie (l'élément HTML `<dialog>`) demande le moteur de Safari 15.4, arrivé avec les mises à jour de macOS 11. D'où la règle du LISEZMOI : « macOS 11 ou plus récent, **à jour** ». Pour les rares réglages de couleur que ce moteur ne connaît qu'à partir de Safari 16.2 (`color-mix`), le CSS donne d'abord une couleur de secours, que les moteurs plus anciens utilisent à la place (`src/App.svelte`, `src/screens/ScanScreen.svelte`).
+**Le moteur de la page est celui de Safari** (WKWebView). Il est mis à jour avec macOS, pas séparément comme WebView2 sous Windows, et pas non plus avec Safari : sur le Mac de GitHub sous macOS 15, Safari était en version 27, mais le moteur prêté aux applications était resté celui de macOS 15, de l'époque de Safari 18. Un vieux macOS a donc un vieux moteur : par exemple, la fenêtre de confirmation de Penderie (l'élément HTML `<dialog>`) demande le moteur de Safari 15.4, arrivé avec les mises à jour de macOS 11. D'où la règle du LISEZMOI : « macOS 11 (Big Sur) ou plus récent, **avec ses dernières mises à jour** ». Pour les rares réglages de couleur que ce moteur ne connaît qu'à partir de Safari 16.2 (`color-mix`), le CSS donne d'abord une couleur de secours, que les moteurs plus anciens utilisent à la place (`src/App.svelte`, `src/screens/ScanScreen.svelte`).
 
 Un vieux moteur a aussi ses vieilles habitudes. Chaque navigateur applique d'abord **ses propres styles par défaut** (la « feuille de style du navigateur ») : c'est elle qui donne une bordure grise à un bouton sans style. Jusqu'à macOS 15, celle du moteur de Safari ajoute aux boutons `align-items: flex-start` (« ne pas étirer le contenu »), ce que ne font ni le moteur de Windows ni celui de Linux. La capture d'écran prise par GitHub Actions sur un Mac sous macOS 15 l'a montré : les cartes de la garde-robe s'affichaient **sans photo**. Une carte est un bouton qui range son contenu en colonne ; sa photo n'a pas de contenu à elle (l'image est posée par-dessus, en `position: absolute`), donc, non étirée, elle prenait une largeur nulle, et sa hauteur, calculée par `aspect-ratio: 1`, était nulle aussi. La correction tient en une ligne, `align-items: stretch`, écrite dans les quatre sortes de cartes (garde-robe, choix d'un vêtement, looks, moodboards) : un style écrit par la page passe toujours avant celui du navigateur. Elle a été vérifiée dans le moteur de macOS 15, sur un Mac de GitHub (photo de 0 × 0 point avant, de 195 × 195 après). **À retenir** : un bouton qui range son contenu avec `display: flex` ou `grid` doit fixer lui-même son alignement (`align-items`, ou `place-items` pour une grille).
 
@@ -796,7 +805,7 @@ Le masque est une image en niveaux de gris de la taille de la photo, à **un oct
 
 - la **gomme** peint du noir dans le masque (elle efface), le **pinceau** peint du blanc (il fait réapparaître) ;
 - les parties retirées restent visibles en transparence, teintées de rouge, pour savoir où repasser le pinceau ;
-- **Annuler** (ou Ctrl+Z) revient en arrière, jusqu'à 15 gestes ; « Détourage automatique » reprend le masque du modèle ; « Tout garder » rend toute la photo opaque.
+- **Annuler** (ou Ctrl+Z, ⌘Z sur Mac) revient en arrière, jusqu'à 15 gestes ; « Détourage automatique » reprend le masque du modèle ; « Tout garder » rend toute la photo opaque.
 
 Le dessin se fait dans un **canvas**, une zone de la page où le code peut dessiner pixel par pixel. À la validation, le masque retouché repart vers Rust, qui recalcule la couleur.
 
@@ -1185,7 +1194,7 @@ Une garde-robe créée par une version précédente reçoit ces looks au premier
 
 ## 8. Les statistiques et tes données
 
-L'étape 6 ajoute deux écrans. **Statistiques**, dans le menu, dit ce que tu portes et ce que tu oublies. **Tes données**, qui s'ouvre en cliquant sur « Données stockées sur ce PC » en bas du menu, montre où sont tes données et permet de les **exporter**, de les **importer** et de les **sauvegarder**. Comme pour l'image d'un look, tout passe par des **fichiers** : Penderie ne communique jamais.
+L'étape 6 ajoute deux écrans. **Statistiques**, dans le menu, dit ce que tu portes et ce que tu oublies. **Tes données**, qui s'ouvre en cliquant sur « Données stockées sur ce PC » (« sur ce Mac » sur un Mac) en bas du menu, montre où sont tes données et permet de les **exporter**, de les **importer** et de les **sauvegarder**. Comme pour l'image d'un look, tout passe par des **fichiers** : Penderie ne communique jamais.
 
 ### L'écran Statistiques en un coup d'œil
 
@@ -1346,9 +1355,9 @@ Si la base est abîmée (le disque a eu un problème, le fichier a été modifi�
 **Sans Penderie, à la main**, c'est possible aussi (c'est écrit dans le `LISEZMOI.txt` de chaque zip) :
 
 1. Ferme Penderie.
-2. Ouvre le dossier `Penderie` (sous Windows, tape `%LOCALAPPDATA%\Penderie` dans la barre d'adresse de l'Explorateur).
+2. Ouvre le dossier `Penderie` (sous Windows, tape `%LOCALAPPDATA%\Penderie` dans la barre d'adresse de l'Explorateur ; sur Mac, dans le Finder, menu Aller, « Aller au dossier… », tape `~/Library/Application Support/Penderie`).
 3. Renomme le dossier `data` en `data-ancien`, au cas où.
-4. Décompresse la sauvegarde (clic droit, « Extraire tout… ») et mets son dossier `data` à la place.
+4. Décompresse la sauvegarde (sous Windows : clic droit, « Extraire tout… » ; sur Mac : double-clic) et mets son dossier `data` à la place.
 5. Relance Penderie.
 
 ### Les limites à connaître
@@ -1503,7 +1512,8 @@ penderie/
 ├── docs/
 │   ├── COMPRENDRE_LE_PROJET.md    Ce document
 │   ├── CAHIER_DES_CHARGES.md      La demande initiale, complète (ce que l'application doit faire)
-│   └── INSTALLER_LES_OUTILS_WINDOWS.md  Préparer ton PC pour développer
+│   ├── INSTALLER_LES_OUTILS_WINDOWS.md  Préparer ton PC pour développer
+│   └── GITHUB_PAS_A_PAS.md        GitHub au quotidien : cloner, fabriquer les zips, les donner
 │
 ├── outils/                        LES OUTILS DU DÉVELOPPEUR (ils ne sont pas livrés)
 │   ├── verifier-environnement-windows.cmd  Double-clic : lance la vérification ci-dessous
@@ -1629,7 +1639,7 @@ fn porter_une_tenue_met_a_jour_les_compteurs() {
 
 Les tests de la base travaillent sur une **base temporaire, en mémoire** (`open_in_memory`), qui disparaît à la fin du test : ils ne touchent jamais à tes vraies données.
 
-Il y a **114 tests** à l'étape 6 (93 à l'étape 5, 71 à l'étape 4, 48 à l'étape 3, 23 à l'étape 2). Leurs noms sont des phrases en français, pour être lisibles dans le résultat :
+Il y a **115 tests** depuis l'étape 8 (114 aux étapes 6 et 7, 93 à l'étape 5, 71 à l'étape 4, 48 à l'étape 3, 23 à l'étape 2). Leurs noms sont des phrases en français, pour être lisibles dans le résultat :
 
 ```text
 test archive::tests::accepte_un_zip_fait_a_la_main ... ok
@@ -1674,6 +1684,7 @@ test looks::tests::retirer_un_look_garde_le_planning ... ok
 test looks::tests::supprimer_un_vetement_le_retire_du_look ... ok
 test looks::tests::un_look_garde_sa_tenue_hors_du_planning ... ok
 test looks::tests::un_look_rejoint_la_tenue_gardee ... ok
+test macos_menu::tests::le_menu_se_branche_sur_tauri ... ok
 test moodboards::tests::choisir_les_looks_d_un_moodboard ... ok
 test moodboards::tests::creer_renommer_et_supprimer ... ok
 test network_guard::tests::accepte_les_adresses_de_l_application ... ok
@@ -1747,7 +1758,7 @@ test text::tests::fabrique_des_noms_de_fichiers_sages ... ok
 test text::tests::laisse_le_reste_intact ... ok
 test text::tests::retire_accents_et_majuscules ... ok
 
-test result: ok. 114 passed; 0 failed
+test result: ok. 115 passed; 0 failed
 ```
 
 (Dans ton Terminal, l'ordre peut changer d'une fois à l'autre : les tests tournent en même temps.)
@@ -1760,9 +1771,11 @@ Les tests de l'export (dans `src-tauri/src/export.rs`) écrivent de vrais fichie
 
 Les tests des sauvegardes et de l'import (dans `archive.rs`, `backups.rs` et `restore.rs`, section 8) fabriquent eux aussi de vrais dossiers `data/`, de vraies sauvegardes et de vrais zips, dans un dossier temporaire. `ignore_les_chemins_pieges` construit un zip piégé (des fichiers nommés `../evil.png`, `/etc/evil.png`, `CON.png`, `script.exe`…) et vérifie que seule la vraie photo est décompressée, et que rien n'est écrit hors du dossier d'import. `une_sauvegarde_automatique_par_jour` vérifie la règle « une par jour » avec des dates fixes, et `garde_les_n_dernieres_sauvegardes_automatiques` que seules les automatiques sont effacées. `importer_remplace_les_donnees_et_garde_une_copie` suit un import de bout en bout : rien ne change avant la confirmation, puis les vêtements du zip sont en place, le thème de l'ordinateur est gardé, et la sauvegarde « avant-import » existe. `repare_un_import_interrompu` simule une coupure de courant entre les deux renommages. Les tests des statistiques (`stats.rs`) créent une petite garde-robe aux jours portés choisis, et comparent chaque classement à la réponse attendue.
 
+Le menu du Mac (`macos_menu.rs`, section 3) n'est branché que sur Mac, mais il est compilé partout : `le_menu_se_branche_sur_tauri` vérifie, sous Windows et Linux aussi, que sa fonction a bien la forme attendue par Tauri. Une faute dans ce fichier se voit donc tout de suite, sans attendre le Mac de GitHub.
+
 ### Bon à savoir
 
-- **La première compilation est longue** (une dizaine de minutes depuis l'étape 3) : Cargo compile environ 460 bibliothèques, dont **tract**, le moteur du détourage, qui est grosse. Les suivantes ne recompilent que ce qui a changé (une demi-minute environ).
+- **La première compilation est longue** (une dizaine de minutes depuis l'étape 3) : Cargo compile environ 300 bibliothèques (301 mesurées par GitHub pour la version Windows), dont **tract**, le moteur du détourage, qui est grosse. Les suivantes ne recompilent que ce qui a changé (une demi-minute environ).
 - Le dossier `src-tauri/target/` peut peser **plusieurs Go**. Pour le vider : `cargo clean` dans `src-tauri` (il sera recréé à la prochaine compilation).
 - **Debug ou release ?** En mode développement, Rust compile vite mais produit un programme plus lent (« debug »). La version finale est compilée avec toutes les optimisations (« release ») : plus long à fabriquer, plus rapide à l'usage.
 
@@ -1788,8 +1801,8 @@ Pour donner Penderie à quelqu'un, il faut la **version finale** : compilée en 
 1. **vérifie** les outils (Node.js, npm, Cargo), le numéro de version (le même dans `tauri.conf.json`, `package.json` et `Cargo.toml`), l'encodage des scripts livrés (section 12) et les listes de licences (voir plus bas) ;
 2. **installe** les bibliothèques JavaScript si le dossier `node_modules` manque (`npm ci`, qui reprend exactement les versions de `package-lock.json`) ;
 3. **compile** avec `tauri build --no-bundle` : Vite prépare l'interface (`npm run build`), puis Cargo compile le Rust en mode release. `--no-bundle` veut dire « pas d'installateur, seulement le programme » : `src-tauri\target\release\penderie.exe`. Le script vérifie ensuite que la version inscrite dans le programme est la bonne ;
-4. **rassemble** les fichiers à livrer dans `livraison\Penderie-0.8.0-windows-x64\` ;
-5. **fabrique** `livraison\Penderie-0.8.0-windows-x64.zip`, puis affiche sa taille et son **empreinte SHA-256**.
+4. **rassemble** les fichiers à livrer dans `livraison\Penderie-0.9.0-windows-x64\` ;
+5. **fabrique** `livraison\Penderie-0.9.0-windows-x64.zip`, puis affiche sa taille et son **empreinte SHA-256**.
 
 La première fois, la compilation release prend **10 minutes ou plus** : c'est une compilation à part, qui ne réutilise pas celle du mode développement. Les fois suivantes, seul ce qui a changé est recompilé. Le dossier `livraison\` est ignoré par Git (`.gitignore`) : on le refabrique quand on veut.
 
@@ -1821,7 +1834,7 @@ Le programme pèse **une cinquantaine de Mo** (le zip, compressé, 17 Mo). C'est
 
 En revanche, le WebView2 lui-même (le moteur d'affichage, qui pèse plus de 100 Mo) n'est **pas** dans le zip : il est déjà installé sur Windows 10 et 11, et Microsoft le met à jour tout seul, comme le navigateur Edge. Le script d'installation vérifie qu'il est là.
 
-Tauri inscrit aussi dans le programme des **informations** que Windows affiche : clic droit sur `Penderie.exe`, **Propriétés**, onglet **Détails** : description (« Penderie »), version (0.8.0), nom du produit, copyright. Le script d'installation y lit la version, pour savoir si c'est une mise à jour (section 12).
+Tauri inscrit aussi dans le programme des **informations** que Windows affiche : clic droit sur `Penderie.exe`, **Propriétés**, onglet **Détails** : description (« Penderie »), version (0.9.0), nom du produit, copyright. Le script d'installation y lit la version, pour savoir si c'est une mise à jour (section 12).
 
 Le programme n'est **ni compressé, ni brouillé, ni signé** : il est livré tel que le compilateur le produit. La section 11 explique pourquoi.
 
@@ -1856,8 +1869,8 @@ Sans Mac, impossible de compiler la version Mac chez toi : Apple ne fournit ses 
 2. **prépare** les bibliothèques JavaScript (`npm ci`) et les deux **cibles** de Rust : `aarch64-apple-darwin` (puce Apple) et `x86_64-apple-darwin` (Intel) ;
 3. **compile** avec `tauri build --target universal-apple-darwin --bundles app` : le Rust est compilé **deux fois**, une par processeur, puis l'outil `lipo` d'Apple colle les deux programmes en un seul, « universel ». Tauri range le tout dans `Penderie.app` et le **signe ad hoc** (section 11) ;
 4. **vérifie** le programme : les deux processeurs sont là (`lipo -archs`), chacun demande macOS 11 au minimum (`otool`), la signature est intacte (`codesign --verify`), et le `Info.plist` contient la bonne version, l'identifiant, le texte de la caméra et la langue française ;
-5. **rassemble** les fichiers à livrer dans `livraison/Penderie-0.8.0-macos/` ;
-6. **fabrique** `livraison/Penderie-0.8.0-macos.zip`, le rouvre ailleurs pour vérifier que les droits et la signature ont survécu, puis affiche sa taille et son empreinte SHA-256.
+5. **rassemble** les fichiers à livrer dans `livraison/Penderie-0.9.0-macos/` ;
+6. **fabrique** `livraison/Penderie-0.9.0-macos.zip`, le rouvre ailleurs pour vérifier que les droits et la signature ont survécu, puis affiche sa taille et son empreinte SHA-256.
 
 Sur Mac, une application n'est pas un fichier mais un **dossier** qui se présente comme un fichier (un « paquet », *bundle*) : le Finder affiche `Penderie.app` comme une seule icône. Dedans :
 
@@ -1955,6 +1968,10 @@ Les quatre verrous anti-internet sont décrits dans la section 3. Cette section 
 - **La caméra** : macOS demande ton accord la première fois, avec le texte de `Info.plist` (section 3). Penderie, de son côté, n'accepte toujours que la caméra (section 3, étape 3). La désinstallation fait oublier cet accord au Mac.
 - **La CSP et les permissions n'ont pas changé** : la version Mac a exactement les mêmes verrous anti-internet.
 - **Les ordinateurs de GitHub ne reçoivent que le droit de lire le projet** (`permissions: contents: read` dans les workflows) : ils ne peuvent rien modifier dans le dépôt, et aucun mot de passe ni « secret » ne leur est confié.
+
+### Ce que l'étape 9 ajoute
+
+- **Une porte de moins dans la CSP** : la relecture finale a vérifié que plus rien n'utilise les adresses `data:` pour les images (ni le code de l'interface, ni ce que Vite fabrique, ni les écrans de numérisation, qui dessinent dans un canvas). Elles ont donc été retirées de la règle `img-src` (section 3). C'est la règle de toute la sécurité de Penderie : on n'autorise que ce qui sert.
 
 ### La signature de code
 
@@ -2082,7 +2099,7 @@ Pour le lancer : double-clic sur `outils\verifier-environnement-windows.cmd`, ju
 
 ```mermaid
 flowchart TD
-    Z["Penderie-0.8.0-windows-x64.zip<br/>reçu, avec la marque internet"] -- "clic droit, Extraire tout" --> D["Dossier extrait<br/>par exemple dans Téléchargements"]
+    Z["Penderie-0.9.0-windows-x64.zip<br/>reçu, avec la marque internet"] -- "clic droit, Extraire tout" --> D["Dossier extrait<br/>par exemple dans Téléchargements"]
     D -- "double-clic" --> CMD["Installer Penderie.cmd"]
     CMD -- "lance PowerShell" --> SETUP["setup.ps1"]
     SETUP --> P["%LOCALAPPDATA%\Programs\Penderie<br/>Penderie.exe, uninstall.ps1, LISEZMOI, licences"]
@@ -2164,7 +2181,7 @@ Ouvre `packaging/windows/setup.ps1` à côté de ce texte : chaque ligne y est p
 
 ```text
 En-tête            ce que fait le script, et ce qu'il ne fait jamais
-param(...)         deux options pour les essais : -NoPause, -NoLaunch
+param(...)         trois options pour les essais : -NoPause, -NoLaunch, -Yes
 Réglages           toute erreur arrête le script
 Petites fonctions  afficher, poser une question, trouver un dossier, créer un raccourci…
 try {
@@ -2184,13 +2201,14 @@ try {
 ```powershell
 param(
     [switch]$NoPause,
-    [switch]$NoLaunch
+    [switch]$NoLaunch,
+    [switch]$Yes
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 2.0
 ```
 
-- `param(...)` déclare les **options** que le script accepte. Un `[switch]` est un interrupteur : présent (`-NoPause`), il vaut vrai ; absent, faux. Le double-clic ne passe aucune option : elles servent aux essais (voir « Comment ces scripts ont été vérifiés »).
+- `param(...)` déclare les **options** que le script accepte. Un `[switch]` est un interrupteur : présent (`-NoPause`), il vaut vrai ; absent, faux. Le double-clic ne passe aucune option : elles servent aux essais (voir « Comment ces scripts ont été vérifiés »). `-NoPause` : ne pas attendre la touche Entrée à la fin ; `-NoLaunch` : ne pas proposer d'ouvrir Penderie ; `-Yes` : répondre « oui » à toutes les questions sans les poser, pour l'essai automatique sur un Windows de GitHub (section 13).
 - `$ErrorActionPreference = 'Stop'` : par défaut, PowerShell affiche une erreur puis **continue** avec la commande suivante. Pour une installation, continuer à moitié serait dangereux : avec `Stop`, la moindre erreur saute directement au bloc `catch` de la fin.
 - `Set-StrictMode -Version 2.0` : PowerShell signale une variable jamais remplie (une faute de frappe dans son nom), au lieu de faire comme si elle était vide.
 
@@ -2199,7 +2217,7 @@ Set-StrictMode -Version 2.0
 | Fonction | Ce qu'elle fait |
 |---|---|
 | `Write-Step`, `Write-Info`, `Write-Done`, `Write-Caution` | Affichent un titre (en bleu), une information, ce qui est fait (`[OK]`, en vert), un avertissement (`[!]`, en jaune) |
-| `Read-YesNo` | Pose une question oui / non. Entrée donne la réponse par défaut, écrite en majuscule : `(O/n)` veut dire « oui par défaut » |
+| `Read-YesNo` | Pose une question oui / non. Entrée donne la réponse par défaut, écrite en majuscule : `(O/n)` veut dire « oui par défaut ». Avec l'option `-Yes`, répond « oui » sans rien demander |
 | `Exit-Setup` | Attend la touche Entrée (le temps de lire), puis termine avec un code de sortie |
 | `Assert-SupportedWindows` | S'arrête si ce n'est pas Windows 10 ou 11 en 64 bits |
 | `Test-Elevated` | Dit si le script tourne en administrateur |
@@ -2232,7 +2250,7 @@ $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\fr.pe
 
 Les emplacements utilisés ensuite (voir le tableau « Ce qui est où »). `HKCU:` est le registre de ton compte, que PowerShell parcourt comme un disque.
 
-Viennent ensuite, dans l'ordre : le zip a-t-il été extrait **dans** le dossier d'installation (refusé : remplacer l'ancienne version effacerait le script en pleine installation) ; quelle version est installée et laquelle arrive (« Mise à jour de Penderie : 0.6.0 -> 0.7.0 ») ; une version **plus ancienne** demande confirmation, « non » par défaut ; WebView2 est-il là (sinon, un avertissement) ; le script tourne-t-il en administrateur (section 11) ; Penderie est-elle ouverte (alors : « Ferme sa fenêtre », puis Entrée).
+Viennent ensuite, dans l'ordre : le zip a-t-il été extrait **dans un sous-dossier** du dossier d'installation (refusé : remplacer l'ancienne version effacerait le script en pleine installation ; extrait dans le dossier lui-même, les fichiers sont déjà à leur place, et il n'y a rien à copier) ; quelle version est installée et laquelle arrive (« Mise à jour de Penderie : 0.8.0 -> 0.9.0 ») ; une version **plus ancienne** demande confirmation, « non » par défaut ; WebView2 est-il là (sinon, un avertissement) ; le script tourne-t-il en administrateur (section 11) ; Penderie est-elle ouverte (alors : « Ferme sa fenêtre », puis Entrée).
 
 **2. La marque internet**
 
@@ -2250,7 +2268,7 @@ New-Item -ItemType Directory -Path $installDir -Force | Out-Null
 Copy-Item -LiteralPath $sourceExe -Destination $installDir
 ```
 
-L'ancienne version est supprimée **en entier** avant la copie : un fichier qui n'existe plus dans la nouvelle version ne traîne pas. Ce dossier ne contient que le programme : tes données sont ailleurs. `| Out-Null` jette le compte rendu de `New-Item`, qui encombrerait l'écran. Les fichiers copiés sont ensuite débloqués eux aussi, par précaution.
+L'ancienne version est supprimée **en entier** avant la copie : un fichier qui n'existe plus dans la nouvelle version ne traîne pas. Ce dossier ne contient que le programme : tes données sont ailleurs. `| Out-Null` jette le compte rendu de `New-Item`, qui encombrerait l'écran. Après `Penderie.exe`, le script copie de la même façon `uninstall.ps1` (pour le bouton « Désinstaller » de Paramètres > Applications), le LISEZMOI et le dossier `licences`. Les fichiers copiés sont ensuite débloqués eux aussi, par précaution.
 
 **4. Les raccourcis**
 
@@ -2275,11 +2293,11 @@ Set-RegistryValue $Key 'DisplayName' 'Penderie' 'String'
 Set-RegistryValue $Key 'UninstallString' $command 'String'
 ```
 
-Windows remplit sa liste d'applications à partir de clés du registre, une par application. Le script en crée une dans `HKCU`, la partie de ton compte : `DisplayName` (le nom affiché), `DisplayVersion`, `Publisher`, `DisplayIcon`, `EstimatedSize` (la taille, en Ko) et surtout `UninstallString`, la commande lancée par le bouton **Désinstaller** : la même que dans « Desinstaller Penderie.cmd », vers le `uninstall.ps1` copié avec le programme. L'opérateur `-f` remplit les cases `{0}` et `{1}` d'un texte modèle.
+Windows remplit sa liste d'applications à partir de clés du registre, une par application. Le script en crée une dans `HKCU`, la partie de ton compte : `DisplayName` (le nom affiché), `DisplayVersion`, `Publisher`, `DisplayIcon`, `InstallLocation` (le dossier du programme), `InstallDate`, `EstimatedSize` (la taille, en Ko), `NoModify` et `NoRepair` (pas de bouton « Modifier » ni « Réparer ») et surtout `UninstallString`, la commande lancée par le bouton **Désinstaller** : la même que dans « Desinstaller Penderie.cmd », vers le `uninstall.ps1` copié avec le programme. L'opérateur `-f` remplit les cases `{0}` et `{1}` d'un texte modèle.
 
 **La fin, et le bloc `catch`**
 
-Le script affiche un résumé (où est le programme, où sont tes données), propose « Ouvrir Penderie maintenant ? (O/n) » et termine avec le code 0. `Start-Process` ouvre Penderie **à part** : fermer la fenêtre noire ne la ferme pas.
+Le script affiche un résumé (où est le programme, où sont tes données), propose « Ouvrir Penderie maintenant ? (O/n) » (sauf s'il tourne en administrateur : voir section 11) et termine avec le code 0. `Start-Process` ouvre Penderie **à part** : fermer la fenêtre noire ne la ferme pas.
 
 ```powershell
 } catch {
@@ -2296,7 +2314,7 @@ Relancer l'installation, avec le même zip ou celui d'une nouvelle version, est 
 
 ### `uninstall.ps1`, bloc par bloc
 
-Le script de désinstallation reprend les mêmes réglages et les mêmes petites fonctions. Son déroulé :
+Le script de désinstallation reprend les mêmes réglages et les mêmes petites fonctions, avec deux options d'essai : `-NoPause`, et `-Yes`, qui ne demande pas de confirmation. Son déroulé (les points 3 à 6 s'appellent « 1. Raccourcis » à « 4. Cache d'affichage » dans le script et à l'écran) :
 
 1. Il **affiche ce qui va être retiré** et ce qui sera **gardé** (tes données et tes sauvegardes, avec leur chemin), puis demande **« Désinstaller Penderie ? (o/N) »**. La réponse par défaut est **non** : un appui trop rapide sur Entrée n'efface rien.
 2. Il se place dans ton dossier personnel (`Set-Location`) : Windows refuse de supprimer un dossier dans lequel un programme « se trouve », et le script peut avoir été lancé depuis le dossier du programme. Puis il attend que Penderie soit fermée.
@@ -2361,7 +2379,7 @@ Ces essais ne remplacent pas **un vrai Windows** : c'est le test de l'étape 7 s
 
 ```mermaid
 flowchart TD
-    Z["Penderie-0.8.0-macos.zip<br/>reçu, avec la marque internet"] -- "double-clic" --> D["Dossier extrait<br/>par exemple dans Téléchargements"]
+    Z["Penderie-0.9.0-macos.zip<br/>reçu, avec la marque internet"] -- "double-clic" --> D["Dossier extrait<br/>par exemple dans Téléchargements"]
     D -- "double-clic, puis Ouvrir quand même" --> CMD["Installer Penderie.command<br/>dans le Terminal"]
     CMD --> P["Applications<br/>Penderie.app"]
     P -- "Launchpad, Spotlight ou Finder" --> APP["Penderie"]
@@ -2376,7 +2394,7 @@ Sur Mac, il n'y a ni raccourcis ni « Paramètres > Applications » à remplir :
 | Quoi | Où | Créé par | La désinstallation… |
 |---|---|---|---|
 | Le programme | `/Applications/Penderie.app` (ou `~/Applications/Penderie.app` pour une session standard) | Installer Penderie | le supprime |
-| Les fichiers temporaires (cache, stockage de la page, état de la fenêtre, préférences) | `~/Library/Caches`, `~/Library/WebKit`, `~/Library/HTTPStorages`, `~/Library/Saved Application State`, `~/Library/Preferences`, au nom de `fr.penderie.garderobe` | macOS et WebKit, quand Penderie est ouverte | les supprime (ils ne contiennent aucun vêtement) |
+| Les fichiers temporaires (cache, stockage de la page, état de la fenêtre, préférences) | `~/Library/Caches`, `~/Library/WebKit`, `~/Library/HTTPStorages`, `~/Library/Saved Application State`, `~/Library/Application Support`, `~/Library/Preferences`, au nom de `fr.penderie.garderobe` | macOS et WebKit, quand Penderie est ouverte | les supprime (ils ne contiennent aucun vêtement) |
 | L'autorisation d'utiliser la caméra | réglages de macOS (Confidentialité et sécurité > Caméra) | ta réponse à la première ouverture de la webcam | la fait oublier (`tccutil reset`) |
 | **Tes données et tes sauvegardes** | `~/Library/Application Support/Penderie` | Penderie, à sa première ouverture | **les garde** |
 
@@ -2410,16 +2428,16 @@ Un fichier **`.command`** est un script que le Finder ouvre avec l'application *
     3. .Penderie-installation-<date>.app  →  Penderie.app         (la nouvelle prend sa place)
     ```
 
-    Si la copie échoue, l'ancienne version n'a pas bougé ; si l'échange échoue, l'ancienne est remise en place. Ensuite seulement, l'ancienne est effacée. `ditto` est l'outil de copie d'Apple, conseillé pour les applications : il garde tout (droits, signature). Un nom qui commence par un point est **caché** dans le Finder ; la date dans le nom évite toute confusion avec les restes d'une installation interrompue, que le script efface au début.
-7. **Le Launchpad** : `lsregister -f` présente tout de suite Penderie au Launchpad et à Spotlight (sinon, macOS la trouve tout seul un peu plus tard).
-8. **Fin** : où est Penderie, où sont tes données (« Installer, mettre à jour ou désinstaller Penderie n'y touche jamais »), puis « Ouvrir Penderie maintenant ? [O/n] » (`open`, comme un double-clic dans le Finder) et « Appuie sur Entrée, puis ferme cette fenêtre. ». Codes de sortie : 0 = réussi ou annulé, 2 = problème expliqué.
+    Si la copie échoue, l'ancienne version n'a pas bougé ; si l'échange échoue, l'ancienne est remise en place. Ensuite seulement, l'ancienne est effacée. `ditto` est l'outil de copie d'Apple, conseillé pour les applications : il garde tout (droits, signature). Un nom qui commence par un point est **caché** dans le Finder ; la date et le numéro du script (`$$`) dans le nom évitent toute confusion avec les restes d'une installation interrompue, que le script efface au début (la désinstallation aussi).
+7. **Le Launchpad** : `lsregister -f` présente tout de suite Penderie au Launchpad (appelé « Apps » depuis macOS 26) et à Spotlight (sinon, macOS la trouve tout seul un peu plus tard).
+8. **Fin** : où est Penderie (« dans le Launchpad », ou « dans Apps » à partir de macOS 26 : le script compare le premier nombre de la version de macOS à 26), où sont tes données (« Installer, mettre à jour ou désinstaller Penderie n'y touche jamais »), puis « Ouvrir Penderie maintenant ? [O/n] » (`open`, comme un double-clic dans le Finder) et « Appuie sur Entrée, puis ferme cette fenêtre. ». Codes de sortie : 0 = réussi ou annulé, 2 = problème expliqué.
 
 ### `Desinstaller Penderie.command`, bloc par bloc
 
 1. **Ce qui va se passer** : les `Penderie.app` trouvés (seulement s'ils portent l'identifiant de Penderie), les fichiers temporaires, et ce qui sera **gardé** (tes données, avec leur chemin). Puis « Désinstaller Penderie ? [o/N] » : **non** par défaut.
 2. **Fermeture** : attend que Penderie soit fermée.
 3. **Les fichiers temporaires** : l'autorisation de la caméra est oubliée (`tccutil reset Camera fr.penderie.garderobe`, avant de retirer le programme, que macOS doit encore connaître), puis chaque dossier temporaire est effacé par la fonction `remove_temporary`, qui refuse tout chemin ne contenant pas l'identifiant de Penderie : même avec une faute de frappe, elle ne peut rien effacer d'autre. Les préférences passent par `defaults delete`, qui prévient macOS (il les garde aussi en mémoire).
-4. **Le programme** : chaque `Penderie.app` à nous est retiré du Launchpad (`lsregister -u`) puis effacé. Si macOS refuse (Penderie installée par une autre session, ou protégée), le script le dit et explique comment la mettre à la corbeille avec le Finder ; le code de sortie est alors 2.
+4. **Le programme** : chaque `Penderie.app` à nous est retiré du Launchpad et de Spotlight (`lsregister -u`) puis effacé, avec les restes cachés d'une installation interrompue. Si macOS refuse (Penderie installée par une autre session, ou protégée), le script le dit et explique comment la mettre à la corbeille avec le Finder ; le code de sortie est alors 2.
 5. **Fin** : le rappel que tes données sont gardées, comment les effacer toi-même, et un conseil pour l'icône gardée dans le Dock, qu'un script ne peut pas retirer proprement. Si rien n'était installé, le script le dit.
 
 ### Les notions de bash
@@ -2446,7 +2464,7 @@ Un fichier **`.command`** est un script que le Finder ouvre avec l'application *
 2. **Des simulations** sous Linux, avec **bash 3.2**, la version des Mac : les commandes propres à macOS (`sw_vers`, `defaults`, `ditto`, `xattr`, `pgrep`, `open`, `tccutil`) ont été remplacées par des doublures, et les scripts lancés sous un compte ordinaire dans 35 situations : installation neuve (dans Applications, et dans `~/Applications` pour une session standard), réinstallation, mise à jour, version plus récente déjà installée (refus, Entrée seule, réponse incomprise, oui), autre programme du même nom, zip incomplet ou recompressé, macOS 10.15, Penderie ouverte, ancienne version impossible à effacer, Penderie installée par une session administratrice, copie qui échoue, lancement avec `sudo`, restes d'une installation interrompue ; puis désinstallation complète, aux deux endroits, annulée, sans rien d'installé, avec un autre programme du même nom, impossible… Au total 170 vérifications, dont, à chaque fois, que les données restent intactes.
 3. **Un vrai essai sur des Mac** : à chaque fabrication, GitHub installe, ouvre, ferme et désinstalle Penderie sur trois Mac (section 10).
 
-Restent à essayer sur le vrai Mac : « Ouvrir quand même », la question de macOS pour le dossier Téléchargements, et la webcam.
+Restent à essayer sur le vrai Mac : « Ouvrir quand même », la question de macOS pour le dossier Téléchargements, la webcam, le glisser-déposer d'une photo, et les deux exports (l'image d'un look, le zip des données).
 
 ---
 
@@ -2465,7 +2483,7 @@ Restent à essayer sur le vrai Mac : « Ouvrir quand même », la question de ma
 | **Push** | Envoyer ses commits vers le dépôt distant |
 | **Pull** | Récupérer les commits du dépôt distant |
 | **Clone** | Télécharger un dépôt distant complet sur son ordinateur |
-| **Étiquette** (*tag*) | Un nom posé sur un commit, par exemple `v0.8.0` : « cette photo-là, c'est la version 0.8.0 » |
+| **Étiquette** (*tag*) | Un nom posé sur un commit, par exemple `v0.9.0` : « cette photo-là, c'est la version 0.9.0 » |
 | **Release** | Une page de GitHub consacrée à une version (une étiquette), avec un texte et des fichiers à télécharger, par exemple les zips |
 
 Notre règle : **un commit par étape**, avec un message clair qui commence par « Étape N : ».
@@ -2481,7 +2499,7 @@ gitGraph
     commit id: "Étape 6 : statistiques et sauvegardes"
     commit id: "Étape 7 : packaging Windows"
     commit id: "Étape 8 : version Mac"
-    commit id: "Étape 9 (à venir)" type: HIGHLIGHT
+    commit id: "Étape 9 : relecture finale"
 ```
 
 ### Commandes utiles (dans le dossier du projet)
@@ -2523,7 +2541,7 @@ Le dépôt de Penderie est **`Truconoru/penderie`** (`https://github.com/Trucono
 - tout le monde peut lire le code et son historique, et télécharger les zips fabriqués par GitHub Actions (avec un compte GitHub) ; personne d'autre que toi ne peut le modifier ;
 - les ordinateurs de GitHub Actions sont **gratuits, sans limite** pour un dépôt public.
 
-Un dépôt **privé** n'est visible que par toi et les personnes que tu invites. GitHub Actions y est gratuit dans une limite mensuelle : avec un compte gratuit, 12 dollars de calcul par mois, et les minutes de Mac coûtent cher (environ 6 centimes la minute, contre moins d'1 centime sous Linux), soit environ 190 minutes de Mac par mois. Une fabrication des zips en utilise une quarantaine (voir `docs/GITHUB_PAS_A_PAS.md`). Sans moyen de paiement enregistré, GitHub arrête simplement les fabrications une fois la limite atteinte : **rien n'est jamais facturé**. On peut passer d'un mode à l'autre à tout moment (Settings, tout en bas, « Change repository visibility »).
+Un dépôt **privé** n'est visible que par toi et les personnes que tu invites. GitHub Actions y est gratuit dans une limite mensuelle : avec un compte gratuit, 12 dollars de calcul par mois, et les minutes de Mac coûtent cher (environ 6 centimes la minute, contre moins d'1 centime sous Linux), soit environ 190 minutes de Mac par mois. Une fabrication des zips en utilise une vingtaine, plus un quart d'heure de Windows, qui coûte aussi un peu : environ 8 fabrications par mois (voir `docs/GITHUB_PAS_A_PAS.md`). Sans moyen de paiement enregistré, GitHub arrête simplement les fabrications une fois la limite atteinte : **rien n'est jamais facturé**. On peut passer d'un mode à l'autre à tout moment (Settings, tout en bas, « Change repository visibility »).
 
 Le code de Penderie ne contient aucune donnée personnelle (ni vêtements, ni photos, ni mot de passe) : tes données restent sur ton ordinateur, dans un autre dossier (section 4).
 
@@ -2547,17 +2565,17 @@ Les deux workflows de Penderie :
 
 ```mermaid
 flowchart TD
-    PUSH["Tu envoies tes commits<br/>(git push)"] --> V["Vérifications<br/>(Linux, 1 à 10 minutes)"]
+    PUSH["Tu envoies tes commits<br/>(git push)"] --> V["Vérifications<br/>(Linux, 1 à 3 minutes,<br/>une dizaine la première fois)"]
     V --> V1["npm ci, check, build"]
     V --> V2["cargo fmt, clippy, test"]
     V --> V3["Info.plist, licences, ShellCheck"]
-    BTN["Bouton Run workflow<br/>ou étiquette v0.8.0"] --> M["Zip Mac<br/>(Mac à puce Apple)"]
+    BTN["Bouton Run workflow<br/>ou étiquette v0.9.0"] --> M["Zip Mac<br/>(Mac à puce Apple)"]
     BTN --> W["Zip Windows<br/>(bonus)"]
-    M --> MZ[("Penderie-0.8.0-macos.zip")]
+    M --> MZ[("Penderie-0.9.0-macos.zip")]
     M --> E1["Essai sur ce Mac"]
     MZ --> E2["Essai sur un Mac Intel"]
     MZ --> E3["Essai sur le macOS le plus récent"]
-    W --> WZ[("Penderie-0.8.0-windows-x64.zip")]
+    W --> WZ[("Penderie-0.9.0-windows-x64.zip")]
     W --> E4["Essai sur ce Windows"]
 ```
 
@@ -2599,7 +2617,7 @@ Avant chaque exercice : lance l'application avec `npm run tauri dev` et garde-la
 ```
 
 - **Ce que tu dois voir :** dans le Terminal, Cargo recompile (quelques secondes), puis l'application redémarre. Choisis un vêtement et clique sur « Modifier la fiche » : une 21e pastille, lavande, apparaît au bout de la palette (laisse la souris dessus pour voir son nom). Choisis-la et enregistre : la pastille de la carte devient lavande.
-- **Pour aller plus loin :** remplace le code par `"#B9A7G6"` (G n'est pas un chiffre hexadécimal, voir « Code couleur » dans le glossaire). Après la recompilation, choisis cette pastille et enregistre : Rust refuse la fiche avec le message « Le code de la couleur est invalide. ». Ferme ensuite l'application et lance `cargo test` dans le dossier `src-tauri` : le test `la_palette_est_valide` échoue avec le message « code invalide pour Lavande ». Les tests attrapent ce genre d'erreur avant qu'elle n'arrive dans l'application.
+- **Pour aller plus loin :** remplace le code par `"#B9A7G6"` (G n'est pas un chiffre hexadécimal, voir « Code couleur » dans le glossaire). Après la recompilation, choisis cette pastille et enregistre : Rust refuse la fiche avec le message « Le code de la couleur est invalide. ». Ferme ensuite l'application et lance `cargo test` dans le dossier `src-tauri` : deux tests échouent. `la_palette_est_valide` le dit clairement : « code invalide pour Lavande ». `retrouve_chaque_couleur_de_la_palette`, qui fabrique une photo unie de chaque pastille pour vérifier que la détection des couleurs la reconnaît, s'arrête aussi : il ne sait pas lire « G6 ». Les tests attrapent ce genre d'erreur avant qu'elle n'arrive dans l'application.
 - **Ce que tu apprends :** l'interface et le cœur sont deux programmes différents ; le cœur doit être **recompilé** à chaque modification. La palette n'est définie qu'à un seul endroit, côté Rust : l'interface la demande avec la commande `color_palette`.
 
 ### Exercice 3 : ajouter une catégorie « Robes » (base de données, SQL)
@@ -2627,7 +2645,7 @@ const MIGRATIONS: &[&str] = &[
 
 - **Ce que tu dois voir :** après la recompilation, un filtre **« Robes »** apparaît au-dessus de la grille, et la catégorie « Robe » est proposée dans « Modifier la fiche ». Tes vêtements sont toujours là : la base a été **complétée**, pas recréée.
 - **Ce que tu apprends :** les catégories sont des **données** (des lignes de la table `categories`), pas du code : l'interface affiche ce que la base contient. Et une migration fait évoluer une base existante.
-- **Remarque :** si tu lances `cargo test`, le test `une_base_neuve_recoit_toutes_les_migrations` échoue, car il vérifie qu'il y a 5 catégories. Ici, le changement est voulu : il faudrait donc mettre le test à jour (6 au lieu de 5).
+- **Remarque :** si tu lances `cargo test`, deux tests échouent : `une_base_neuve_recoit_toutes_les_migrations`, qui vérifie qu'il y a 5 catégories, et `repartition_par_categorie_et_par_couleur` (dans `stats.rs`), qui attend la liste exacte des catégories des statistiques, vides comprises. Ici, le changement est voulu : il faudrait donc mettre ces tests à jour (6 catégories au lieu de 5, et `("Robes", 0, 0)` au bout de la liste attendue).
 - **Et dans l'écran Tenues ?** Une robe y est rangée avec les accessoires : Penderie ne connaît que 4 emplacements principaux (`MAIN_SLOTS`, dans `src/lib/composer.svelte.ts` et `src-tauri/src/outfits.rs`). Lui donner sa vraie place (une robe remplace le haut et le bas) demanderait de modifier ces deux fichiers : un bon exercice pour plus tard.
 
 **Pour annuler** (application fermée) : supprime le fichier `004_robes.sql`, tape `git restore src-tauri/src/db.rs`, puis supprime le dossier `data` **de développement** : `%LOCALAPPDATA%\Penderie-dev\data` sous Windows, `~/Library/Application Support/Penderie-dev/data` sous macOS. Il ne contient que des données d'essai, et sera recréé avec les exemples au lancement suivant. Pourquoi ce dernier geste ? Ta base d'essai a déjà reçu la migration n° 4. Sans lui, Penderie y verrait une base « plus récente » qu'elle et refuserait d'y toucher : c'est la protection décrite à la section 4.
@@ -2669,11 +2687,30 @@ Et dans `CleanInput`, sous `brand: Option<String>,`, ajoute `size: Option<String
 - Dans la fonction `insert` : ajoute `, size` à la fin de la liste des colonnes (après `is_sample`), `, ?8` à la fin de `VALUES (…)`, et `clean.size` à la fin de `params![…]` (après `is_sample`, avec une virgule).
 - Dans la fonction `update` : remplace `updated_at = datetime(…)` par `size = ?7, updated_at = datetime(…)`, et ajoute `clean.size` à la fin de `params![…]` (après `id`).
 
-**6. Suivre le compilateur.** Lance l'application : Rust signale (en rouge) chaque endroit où une `GarmentInput` est fabriquée sans taille, avec le message `` missing field `size` ``. Il y en a un dans `samples.rs`, et plusieurs dans les tests (`garments.rs`, `outfits.rs`, `samples.rs`, `scan/mod.rs`, `looks.rs`, `moodboards.rs`, `export.rs`), que `cargo test` signalera. À chacun, ajoute `size: None,` sous la ligne `brand: …` (`None` = « pas de taille »). Dans `suggestions.rs`, les tests fabriquent directement des fiches `Garment` : ajoute-leur aussi `size: None,`.
+**6. Suivre le compilateur.** Lance l'application : Rust signale (en rouge) chaque endroit où une `GarmentInput` est fabriquée sans taille, avec le message `` missing field `size` ``. Il y en a un dans `samples.rs`, et plusieurs dans les tests (`garments.rs`, `outfits.rs`, `samples.rs`, `scan/mod.rs`, `looks.rs`, `moodboards.rs`, `export.rs`, `stats.rs`, `archive.rs`, `restore.rs`), que `cargo test` signalera. À chacun, ajoute `size: None,` sous la ligne `brand: …` (`None` = « pas de taille »). Dans `suggestions.rs`, les tests fabriquent directement des fiches `Garment` : ajoute-leur aussi `size: None,`.
 
-**7. TypeScript** (`src/lib/api.ts`). Sous `brand: string | null;`, qui apparaît deux fois (dans `Garment` et dans `GarmentInput`), ajoute `size: string | null;`. Lance `npm run check` : il signale le formulaire, qui n'envoie pas encore la taille.
+**7. TypeScript** (`src/lib/api.ts`). Sous `brand: string | null;`, qui apparaît deux fois (dans `Garment` et dans `GarmentInput`), ajoute `size: string | null;`. Lance `npm run check` : il signale les deux écrans qui fabriquent une fiche, « Modifier la fiche » (`src/screens/wardrobe/GarmentForm.svelte`) et la dernière étape de « Numériser » (`src/screens/scan/DetailsStep.svelte`) : ils n'envoient pas encore la taille.
 
-**8. Le formulaire** (`src/screens/wardrobe/GarmentForm.svelte`). Trois ajouts, chacun juste sous son équivalent pour la marque (`brand`) :
+**8. Les champs** (`src/screens/wardrobe/GarmentFields.svelte`). Les champs d'une fiche sont dans ce composant, que les deux écrans affichent. Trois ajouts, chacun juste sous son équivalent pour la marque (`brand`) : dans la liste des `$props()`, dans la description de leurs types, puis après le bloc `<div class="field">` du champ « Marque » :
+
+```svelte
+size = $bindable(),
+```
+
+```svelte
+size: string;
+```
+
+```svelte
+<div class="field">
+  <label for="{uid}-size">Taille <span class="optional">(facultatif)</span></label>
+  <input id="{uid}-size" class="input" bind:value={size} maxlength="10" autocomplete="off" />
+</div>
+```
+
+Relance `npm run check` : il signale maintenant aussi que les deux écrans ne donnent pas la taille au composant.
+
+**9. Les deux écrans.** Dans `GarmentForm.svelte`, trois ajouts, chacun juste sous son équivalent pour la marque :
 
 ```svelte
 let size = $state(initial.size ?? "");
@@ -2684,13 +2721,12 @@ size: size.trim() || null,
 ```
 
 ```svelte
-<div class="field">
-  <label for="{uid}-size">Taille <span class="optional">(facultatif)</span></label>
-  <input id="{uid}-size" class="input" bind:value={size} maxlength="10" autocomplete="off" />
-</div>
+bind:size
 ```
 
-**9. Le panneau de détail** (`src/screens/wardrobe/GarmentDetail.svelte`). Dans `<dl class="facts">`, après le bloc `<div>` des saisons, ajoute :
+Dans `DetailsStep.svelte`, les mêmes, sauf le premier, qui devient `let size = $state("");` : un vêtement qu'on numérise n'a pas encore de taille. `bind:size` « lie » la variable de l'écran à celle du composant : ce que tu tapes dans le champ arrive dans `size`. Relance `npm run check` : il ne trouve plus rien.
+
+**10. Le panneau de détail** (`src/screens/wardrobe/GarmentDetail.svelte`). Dans `<dl class="facts">`, après le bloc `<div>` des saisons, ajoute :
 
 ```svelte
 {#if garment.size}
@@ -2701,14 +2737,14 @@ size: size.trim() || null,
 {/if}
 ```
 
-- **Ce que tu dois voir :** dans « Modifier la fiche », un champ « Taille » sous « Marque ». Tape « M » et enregistre : la ligne « Taille : M » apparaît dans le panneau de droite, sous les saisons. Ferme et relance l'application : la taille est toujours là, elle est bien dans la base.
+- **Ce que tu dois voir :** dans « Modifier la fiche », un champ « Taille » sous « Marque ». Tape « M » et enregistre : la ligne « Taille : M » apparaît dans le panneau de droite, sous les saisons. Ferme et relance l'application : la taille est toujours là, elle est bien dans la base. Le même champ apparaît à la dernière étape de « Numériser ».
 - **Ce que tu apprends :** une information traverse quatre couches (base, Rust, pont, interface). Le compilateur Rust et `npm run check` signalent beaucoup d'oublis, mais pas tous : une colonne oubliée dans une requête SQL ne se voit qu'à l'usage. C'est pour cela qu'on écrit des tests.
 - **Pour aller plus loin :** dans `validate`, refuse une taille de plus de 10 caractères, sur le modèle de la marque.
 
 **Pour annuler** (application fermée) : supprime `004_taille.sql`, puis tape :
 
 ```bash
-git restore src-tauri/src/db.rs src-tauri/src/garments.rs src-tauri/src/samples.rs src-tauri/src/outfits.rs src-tauri/src/suggestions.rs src-tauri/src/scan/mod.rs src-tauri/src/looks.rs src-tauri/src/moodboards.rs src-tauri/src/export.rs src/lib/api.ts src/screens/wardrobe/GarmentForm.svelte src/screens/wardrobe/GarmentDetail.svelte
+git restore src-tauri/src/db.rs src-tauri/src/garments.rs src-tauri/src/samples.rs src-tauri/src/outfits.rs src-tauri/src/suggestions.rs src-tauri/src/scan/mod.rs src-tauri/src/looks.rs src-tauri/src/moodboards.rs src-tauri/src/export.rs src-tauri/src/stats.rs src-tauri/src/archive.rs src-tauri/src/restore.rs src/lib/api.ts src/screens/wardrobe/GarmentFields.svelte src/screens/wardrobe/GarmentForm.svelte src/screens/scan/DetailsStep.svelte src/screens/wardrobe/GarmentDetail.svelte
 ```
 
 Supprime enfin le dossier `data` de développement, comme à l'exercice 3.
@@ -2807,7 +2843,7 @@ $shortcut.Description = 'Penderie : ta garde-robe, sur ton ordinateur'
 
 Remplace le texte entre apostrophes, par exemple par `'Penderie : mes vêtements et mes tenues'`. Si ton texte contient lui-même une apostrophe (« l'armoire »), double-la (`'l''armoire'`) : sinon PowerShell croirait que le texte s'arrête là. Avant d'enregistrer, regarde en bas à droite de VS Code : il doit être écrit **UTF-8 with BOM**. Enregistre.
 
-Double-clique ensuite sur `outils\fabriquer-zip-windows.cmd`, dans le dossier du projet (quelques minutes : le Rust n'a presque rien à recompiler). Ouvre le dossier `livraison\Penderie-0.8.0-windows-x64` : c'est le contenu du zip avant compression, inutile d'extraire quoi que ce soit. Double-clique sur **Installer Penderie**.
+Double-clique ensuite sur `outils\fabriquer-zip-windows.cmd`, dans le dossier du projet (quelques minutes : le Rust n'a presque rien à recompiler). Ouvre le dossier `livraison\Penderie-0.9.0-windows-x64` : c'est le contenu du zip avant compression, inutile d'extraire quoi que ce soit. Double-clique sur **Installer Penderie**.
 
 - **Ce que tu dois voir :** passe la souris sur l'icône « Penderie » du Bureau : une info-bulle affiche ton nouveau texte. Il apparaît aussi dans clic droit sur l'icône, **Propriétés**, case « Commentaire ».
 - **Pour aller plus loin :** dans VS Code, clique sur « UTF-8 with BOM » en bas à droite, choisis « Save with Encoding » (« Enregistrer avec l'encodage »), puis **UTF-8** (sans BOM). Relance la fabrication du zip : elle s'arrête tout de suite, en rouge, avec « packaging\windows\setup.ps1 doit être enregistré en « UTF-8 avec BOM » ». Sans ce garde-fou, le zip partirait avec un script dont tous les accents s'afficheraient mal chez la personne qui le reçoit (« Vérifications » deviendrait « VÃ©rifications »). Remets « UTF-8 with BOM », enregistre, relance : tout repart.
@@ -2908,14 +2944,14 @@ Sur GitHub, lance ensuite « Fabriquer les zips » (`docs/GITHUB_PAS_A_PAS.md`, 
 | **Encodage** | La façon d'écrire les lettres en octets dans un fichier texte. Les lettres accentuées s'écrivent différemment selon l'encodage : d'où l'« UTF-8 avec BOM » des scripts PowerShell (section 12) |
 | **Entraînement** | La fabrication d'un modèle d'IA : on lui montre des milliers d'exemples avec la bonne réponse, et on ajuste ses poids jusqu'à ce qu'il réponde juste |
 | **État partagé** | Une valeur surveillée (`$state`) rangée dans un fichier `.svelte.ts`, que plusieurs écrans utilisent : la tenue en cours, par exemple (`composer.svelte.ts`) |
-| **Étiquette (tag)** | Un nom posé sur un commit, comme `v0.8.0`. Envoyer sur GitHub une étiquette qui commence par `v` lance la fabrication des zips (section 13) |
+| **Étiquette (tag)** | Un nom posé sur un commit, comme `v0.9.0`. Envoyer sur GitHub une étiquette qui commence par `v` lance la fabrication des zips (section 13) |
 | **Exécutable** | Un fichier qui contient un programme prêt à lancer : `Penderie.exe` sous Windows ; sur Mac, `Penderie.app/Contents/MacOS/penderie` |
 | **EXIF** | Les informations cachées dans une photo : date, modèle de l'appareil, sens de la photo, parfois position GPS. Penderie lit le sens et ne recopie rien |
 | **Export** | Fabriquer un fichier à partir de tes données (l'image PNG d'un look, ou un zip de toutes tes données) pour l'emporter, le garder ou le partager. Penderie n'envoie jamais rien elle-même : c'est toi qui envoies le fichier |
 | **Faux positif** | Un programme honnête signalé à tort comme dangereux par un antivirus. Penderie évite ce qui attire les soupçons (section 11) |
 | **Favori** | Un look marqué d'un cœur. Le filtre « Favoris » de la galerie ne montre que ceux-là |
-| **Feuille de style du navigateur** | Les styles qu'un navigateur applique d'office, avant ceux de la page : la bordure d'un bouton, la marge d'un titre… Ils changent d'un moteur à l'autre ; ceux de l'ancien moteur du Mac cachaient les photos des cartes (section 3) |
 | **Fenêtre modale** | Une fenêtre qui s'ouvre par-dessus l'écran et qu'il faut fermer pour continuer (par exemple « Modifier la fiche ») |
+| **Feuille de style du navigateur** | Les styles qu'un navigateur applique d'office, avant ceux de la page : la bordure d'un bouton, la marge d'un titre… Ils changent d'un moteur à l'autre ; ceux de l'ancien moteur du Mac cachaient les photos des cartes (section 3) |
 | **Fiche de l'archive** | Le petit fichier `penderie-sauvegarde.json` rangé dans chaque zip de Penderie : sa date, la version de Penderie, la sorte de sauvegarde et ce qu'il contient. On dit aussi *manifeste* (`manifest` dans le code) |
 | **Fichier `.command`** | Un script bash qu'un double-clic ouvre dans le Terminal du Mac : « Installer Penderie », « Desinstaller Penderie » (section 12) |
 | **Fichier de commandes (`.cmd`)** | Le plus ancien type de script de Windows, qu'un double-clic exécute. Les lanceurs « Installer Penderie » et « Desinstaller Penderie » en sont (section 12) |
@@ -2943,7 +2979,7 @@ Sur GitHub, lance ensuite « Fabriquer les zips » (`docs/GITHUB_PAS_A_PAS.md`, 
 | **JSON** | Un format texte pour ranger des données : `{"nom": "valeur"}` |
 | **k-moyennes (k-means)** | Une méthode qui range des valeurs (ici des couleurs) en *k* groupes de valeurs voisines |
 | **Lab** | Un espace de couleurs construit pour imiter la vision humaine : `L` = clarté, `a` = du vert au rouge, `b` = du bleu au jaune |
-| **Launchpad** | L'écran du Mac qui montre toutes les applications en grandes icônes. Penderie y apparaît dès qu'elle est dans le dossier Applications : pas besoin de raccourci |
+| **Launchpad** | L'écran du Mac qui montre toutes les applications en grandes icônes (remplacé par « Apps » depuis macOS 26). Penderie y apparaît dès qu'elle est dans le dossier Applications : pas besoin de raccourci |
 | **Licence** | Le texte qui dit ce qu'on a le droit de faire avec un logiciel, une police ou un modèle. Les licences *libres* (MIT, Apache 2.0, OFL…) permettent de les utiliser et de les redistribuer gratuitement, à condition de joindre leur texte : d'où le dossier `licences` du zip (section 10) |
 | **lipo** | L'outil d'Apple qui assemble ou examine un binaire universel : `lipo -archs` affiche les processeurs qu'un programme connaît, `x86_64 arm64` pour Penderie (section 10) |
 | **LOCALAPPDATA** (`%LOCALAPPDATA%`) | Une façon courte d'écrire, sous Windows, le dossier `C:\Users\<ton nom>\AppData\Local`, propre à ton compte. On peut la taper dans la barre d'adresse de l'Explorateur. Penderie y range son programme (`Programs\Penderie`) et tes données (`Penderie`) |
@@ -2959,7 +2995,7 @@ Sur GitHub, lance ensuite « Fabriquer les zips » (`docs/GITHUB_PAS_A_PAS.md`, 
 | **Node.js** | Un programme qui exécute du JavaScript en dehors d'un navigateur ; il fait tourner Vite |
 | **Notarisation** | La vérification d'un programme par les serveurs d'Apple, réservée aux détenteurs d'un Developer ID : un programme notarisé s'ouvre sans alerte. Penderie ne l'est pas (section 11) |
 | **npm** | Le gestionnaire de paquets de Node.js : il télécharge les bibliothèques JavaScript |
-| **Numéro de version** | Trois nombres, comme 0.8.0 : le premier change pour une grosse nouveauté, le deuxième pour un ajout, le troisième pour une correction. Celui de Penderie est écrit dans `tauri.conf.json`, `package.json` et `Cargo.toml`, et inscrit dans `Penderie.exe` et dans le `Info.plist` de `Penderie.app` |
+| **Numéro de version** | Trois nombres, comme 0.9.0 : le premier change pour une grosse nouveauté, le deuxième pour un ajout, le troisième pour une correction. Celui de Penderie est écrit dans `tauri.conf.json`, `package.json` et `Cargo.toml`, et inscrit dans `Penderie.exe` et dans le `Info.plist` de `Penderie.app` |
 | **Occasion** | Ce pour quoi un look est fait : Bureau, Soirée, Week-end, Sport. Un look peut en avoir plusieurs, ou aucune |
 | **OFL** | *SIL Open Font License* : licence libre des polices Inter et Space Grotesk (usage et redistribution gratuits) |
 | **ONNX** | Un format de fichier standard pour les modèles d'IA, lisible par différents moteurs (comme le PDF pour les documents) |
@@ -3047,7 +3083,7 @@ Sur GitHub, lance ensuite « Fabriquer les zips » (`docs/GITHUB_PAS_A_PAS.md`, 
 | **Compteurs calculés** (nombre de fois porté, dernière fois) | Toujours justes, car calculés à partir de la liste des jours portés | Un compteur rangé à part : risque de devenir faux |
 | **Recherche faite par Rust** | Mêmes règles partout (sans accents, plusieurs mots), vérifiées par un test, réutilisables par les écrans suivants | Une recherche écrite dans l'interface : à refaire pour chaque écran |
 | **Vêtements d'exemple ajoutés au premier lancement, une seule fois** | Découvrir l'application avant d'avoir numérisé ses vêtements ; marqués comme exemples pour être retirés d'un clic sans toucher aux vrais | Une garde-robe vide au départ : moins parlant ; des exemples mélangés aux vrais vêtements : impossibles à retirer proprement |
-| **Images d'exemple dessinées pour le projet** (SVG converti en PNG, puis compressé avec l'outil libre pngquant) | Aucun souci de droits d'auteur ; fichiers légers (12 à 49 Ko chacun, 364 Ko pour les 13) | Des photos trouvées sur internet : droits d'auteur incertains |
+| **Images d'exemple dessinées pour le projet** (SVG converti en PNG, puis compressé avec l'outil libre pngquant) | Aucun souci de droits d'auteur ; fichiers légers (15 à 49 Ko chacun, 350 Ko pour les 13) | Des photos trouvées sur internet : droits d'auteur incertains |
 | **Thème sombre par variables CSS** | Une seule liste de couleurs à changer (`:root[data-theme="dark"]`), le reste de l'interface suit | Un deuxième jeu de styles complet : double travail |
 | **Fenêtres avec l'élément HTML `<dialog>`** | Le navigateur gère lui-même le clavier (Échap pour fermer, la touche Tab reste dans la fenêtre) et l'accessibilité | Une bibliothèque d'interface toute faite : plus lourde, une dépendance de plus |
 | **Détourage par le modèle u2netp** (4,6 Mo, licence Apache 2.0) | Léger, rapide, licence libre (usage et redistribution gratuits), bon résultat sur un fond uni. *(Comparaison montrée à l'étape 3.)* | IS-Net : 39 fois plus lourd et 5 fois plus lent ; RMBG : licence non commerciale ; un service en ligne : interdit (tout reste hors ligne) |
@@ -3095,7 +3131,7 @@ Sur GitHub, lance ensuite « Fabriquer les zips » (`docs/GITHUB_PAS_A_PAS.md`, 
 | **Un seul programme universel** (puce Apple et Intel) | Un seul zip, qui marche sur tous les Mac : la personne n'a pas à savoir quel processeur a le sien. *(Demandé dans le cahier des charges.)* | Deux zips, un par sorte de Mac : deux fois plus légers, mais il faudrait choisir le bon |
 | **macOS 11 au minimum** | La première version des Mac à puce Apple ; une fois à jour, son moteur Safari connaît tout ce que l'interface utilise | Viser plus ancien : un moteur de page trop vieux pour l'interface, sur des Mac qu'Apple ne met plus à jour |
 | **Signature ad hoc, sans notarisation ni runtime renforcé** | Gratuite, suffisante pour un usage personnel, et obligatoire pour qu'un Mac à puce Apple lance le programme. Le runtime renforcé ne sert qu'à la notarisation | Un Developer ID et la notarisation : 99 dollars par an, un compte Apple à gérer, et l'envoi de chaque version aux serveurs d'Apple |
-| **Installation dans Applications, ou dans le dossier Applications du compte s'il ne peut pas écrire dans le premier** | Le dossier habituel : Penderie apparaît dans le Launchpad, le Finder et Spotlight, sans mot de passe d'administrateur | Demander le mot de passe d'administrateur : interdit par le cahier des charges. Lancer Penderie depuis le dossier du zip : facile à jeter avec les téléchargements, et absente du Launchpad |
+| **Installation dans Applications, ou dans le dossier Applications du compte s'il ne peut pas écrire dans le premier** | Le dossier habituel : Penderie apparaît dans le Launchpad (« Apps » depuis macOS 26), le Finder et Spotlight, sans mot de passe d'administrateur | Demander le mot de passe d'administrateur : interdit par le cahier des charges. Lancer Penderie depuis le dossier du zip : facile à jeter avec les téléchargements, et absente du Launchpad |
 | **Scripts Mac en bash 3.2**, lancés par un double-clic (`.command`) | Rien à installer : bash 3.2 est sur tous les Mac, et un `.command` s'ouvre dans le Terminal. ShellCheck, l'outil de relecture, connaît bash | zsh, l'autre langage de script du Mac : ShellCheck ne sait pas le relire. Un installateur `.pkg` : une boîte noire, qui demande souvent le mot de passe d'administrateur |
 | **Quarantaine retirée seulement des fichiers apportés par le zip** | Le script ne touche à rien d'autre que ce qu'il installe | Retirer la quarantaine de tout le dossier où le zip a été ouvert (souvent Téléchargements) : d'autres fichiers perdraient leur protection |
 | **Zip Mac fabriqué par `ditto`, l'outil d'Apple** | Il garde le droit d'exécution et la signature, sans ajouter de dossier caché `__MACOSX` | Le « Compresser » du Finder : ajoute des fichiers cachés. Compresser sous Windows : perd le droit d'exécution |

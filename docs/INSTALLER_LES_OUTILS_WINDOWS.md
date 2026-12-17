@@ -174,7 +174,7 @@ npm run tauri dev
 Ce que fait cette commande :
 
 1. elle démarre **Vite**, qui prépare l'interface et la sert à l'adresse `http://127.0.0.1:1420` (visible uniquement depuis ton PC) ;
-2. elle compile le cœur **Rust** (la **première fois : 3 à 10 minutes**, car Rust compile environ 400 bibliothèques ; ensuite, quelques secondes) ;
+2. elle compile le cœur **Rust** (la **première fois : une dizaine de minutes**, car Rust compile environ 300 bibliothèques, dont le moteur du détourage ; ensuite, quelques secondes) ;
 3. elle ouvre la fenêtre de Penderie.
 
 Pendant que l'application tourne, si tu modifies un fichier de l'interface (`src\...`), la fenêtre se met à jour toute seule. Si tu modifies un fichier Rust (`src-tauri\src\...`), l'application est recompilée puis relancée.
@@ -190,7 +190,7 @@ Le zip contient Penderie prête à installer, avec les scripts d'installation et
 1. Ferme Penderie si elle est ouverte, et arrête `npm run tauri dev` s'il tourne (`Ctrl+C` dans son Terminal).
 2. Dans l'Explorateur, ouvre le dossier du projet, puis le dossier `outils`.
 3. Double-clique sur **`fabriquer-zip-windows.cmd`**. Une fenêtre noire s'ouvre et affiche chaque étape. La première fois, la compilation prend **10 minutes ou plus** ; ensuite, quelques minutes.
-4. À la fin, elle affiche « Zip prêt. », le chemin du zip (`livraison\Penderie-0.8.0-windows-x64.zip`, dans le dossier du projet), sa taille (17 Mo environ) et son empreinte SHA-256. Appuie sur une touche pour fermer.
+4. À la fin, elle affiche « Zip prêt. », le chemin du zip (`livraison\Penderie-0.9.0-windows-x64.zip`, dans le dossier du projet), sa taille (17 Mo environ) et son empreinte SHA-256. Appuie sur une touche pour fermer.
 
 Si quelque chose ne va pas, le message en rouge dit quoi faire (voir aussi la section 8). Un avertissement en jaune « Listes de licences : PAS à jour » veut dire qu'une bibliothèque a changé depuis la dernière génération des listes de licences : le zip est fabriqué quand même, mais relance ensuite `node outils/generer-licences.mjs` dans le dossier du projet. Il faut pour cela installer **cargo-about**, une seule fois :
 

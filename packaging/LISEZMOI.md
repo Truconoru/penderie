@@ -17,20 +17,23 @@ Sommaire :
 
 ## Sur un Mac
 
-Il faut macOS 11 (Big Sur) ou plus récent, à jour. Penderie fonctionne
-sur les Mac à puce Apple (M1, M2…) comme sur les Mac à processeur Intel.
+Il faut macOS 11 (Big Sur) ou plus récent, avec ses dernières mises à
+jour. Penderie fonctionne sur les Mac à puce Apple (M1, M2…) comme sur les
+Mac à processeur Intel.
 
 ### Installer Penderie
 
 1. Double-clique sur le fichier zip (Penderie-…-macos.zip). Un dossier du
    même nom apparaît à côté, en général dans Téléchargements. (Si Safari
    l'a déjà ouvert tout seul, le dossier est déjà là.)
-2. Ouvre ce dossier et double-clique sur **Installer Penderie**.
+2. Ouvre ce dossier et double-clique sur **Installer Penderie** (et pas
+   sur Penderie elle-même).
 3. La première fois, le Mac refuse de l'ouvrir. Il affiche par exemple
    « Apple n'a pas pu confirmer que « Installer Penderie.command » ne
    contenait pas de logiciel malveillant », ou « … provient d'un
    développeur non identifié ». C'est normal (voir juste en dessous) :
-   clique sur **Terminé** (ou **OK**).
+   clique sur **Terminé** (ou **OK**, ou **Annuler**), mais pas sur
+   « Placer dans la corbeille ».
 4. Ouvre les **Réglages Système** (menu Pomme, tout en haut à gauche de
    l'écran), puis **Confidentialité et sécurité**. Descends jusqu'à la
    partie « Sécurité » : une ligne dit que « Installer Penderie » a été
@@ -73,7 +76,8 @@ fichiers : le Mac ne bloque plus Penderie quand tu l'ouvres.
 
 ### Ouvrir Penderie
 
-Penderie est dans le dossier **Applications** et dans le **Launchpad**.
+Penderie est dans le dossier **Applications** et dans le **Launchpad**
+(remplacé par **Apps** depuis macOS 26).
 Tu peux aussi la chercher avec Spotlight (la loupe tout en haut à droite
 de l'écran) : tape « Penderie ».
 
@@ -126,7 +130,8 @@ Il faut Windows 10 ou Windows 11.
    choisis « Extraire tout… », puis « Extraire ». Un dossier s'ouvre.
    Important : extrais toujours le zip d'abord. Ne lance rien directement
    depuis l'intérieur du zip.
-2. Dans ce dossier, double-clique sur **Installer Penderie**.
+2. Dans ce dossier, double-clique sur **Installer Penderie** (et pas sur
+   Penderie elle-même).
 3. Windows affiche peut-être une alerte bleue « Windows a protégé votre
    ordinateur ». Clique sur **Informations complémentaires**, puis sur
    **Exécuter quand même**. S'il demande « Voulez-vous exécuter ce
@@ -228,10 +233,11 @@ données.
 
 Une fois par jour, quelques secondes après l'ouverture, Penderie fait une
 copie de toutes tes données dans le dossier « sauvegardes ». Elle garde
-les 5 dernières (réglable : 3, 5, 10 ou 20). Tout se règle dans l'écran
-« Tes données » (« Données stockées sur ce Mac » ou « sur ce PC », en bas
-du menu), qui permet aussi de « Sauvegarder maintenant » et de revenir à
-une sauvegarde avec « Restaurer ».
+les 5 dernières. Tout se règle dans l'écran « Tes données » (« Données
+stockées sur ce Mac » ou « sur ce PC », en bas du menu) : combien en
+garder (3, 5, 10 ou 20), ou arrêter les sauvegardes automatiques. Le même
+écran permet de « Sauvegarder maintenant » et de revenir à une sauvegarde
+avec « Restaurer ».
 
 ### Sauvegarder sur une clé USB (conseillé)
 

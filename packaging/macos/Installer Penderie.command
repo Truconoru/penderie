@@ -53,7 +53,8 @@ BUNDLE_ID="fr.penderie.garderobe"
 MIN_MACOS_MAJOR=11
 # Le dossier de tes données (cité dans les messages ; ce script n'y touche pas).
 DATA_DIR="$HOME/Library/Application Support/Penderie"
-# L'outil de macOS qui présente une application au Launchpad et à Spotlight.
+# L'outil de macOS qui présente une application au Launchpad (appelé « Apps »
+# depuis macOS 26) et à Spotlight.
 LSREGISTER="/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 
 
@@ -408,8 +409,15 @@ done_msg "Penderie est installée dans $TARGET_DIR."
 
 # --- Fin ---------------------------------------------------------------------
 step "C'est fini."
-# Où est quoi.
-info "Penderie est dans le dossier Applications et dans le Launchpad."
+# Où est quoi. Depuis macOS 26, le Launchpad a laissé la place à « Apps ».
+LAUNCHER="le Launchpad"
+case "$MACOS_MAJOR" in
+    # Version illisible (pas un nombre) : on garde « le Launchpad ».
+    "" | *[!0-9]*) ;;
+    # macOS 26 ou plus récent : « Apps ».
+    *) if [ "$MACOS_MAJOR" -ge 26 ]; then LAUNCHER="Apps"; fi ;;
+esac
+info "Penderie est dans le dossier Applications et dans $LAUNCHER."
 if [ "$TARGET_DIR" != "/Applications" ]; then
     # Le dossier Applications personnel n'est pas celui du Finder : on le précise.
     info "(Dans le dossier Applications de ton dossier personnel : $TARGET_DIR.)"
