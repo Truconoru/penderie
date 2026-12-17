@@ -9,7 +9,7 @@
 #  (à gauche), bouton « Run workflow ». Il démarre aussi tout seul quand une
 #  étiquette de version (par exemple v0.8.0) est envoyée.
 #  Les zips sont ensuite en bas de la page du « run », partie « Artifacts »
-#  (gardés 90 jours). Pas à pas : docs/COMPRENDRE_LE_PROJET.md.
+#  (gardés 90 jours). Pas à pas : docs/GITHUB_PAS_A_PAS.md.
 # =============================================================================
 
 name: Fabriquer les zips
