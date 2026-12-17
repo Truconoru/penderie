@@ -1,6 +1,7 @@
 #!/bin/bash
-# TEMPORAIRE (branche essai-safari) : ouvre la page d'essai dans Safari
-# (WebDriver), affiche les mesures des cartes et garde des captures.
+# TEMPORAIRE (branche essai-safari) : ouvre l'interface de Penderie (avec de
+# fausses données) dans Safari par WebDriver, mesure les photos des cartes et
+# prend une capture de chaque écran, avant et après la correction.
 #     bash essai-safari/safari.sh <dossier avec avant/ et apres/> <dossier des captures>
 set -euo pipefail
 PAGES="$1"
@@ -30,28 +31,53 @@ wd() {
 value() {
     python3 -c "import json, sys; v = json.load(sys.stdin)['value']; print($1)"
 }
+# Capture de la page -> $1.png
+shot() {
+    wd GET "/session/$SESSION/screenshot" |
+        python3 -c "import base64, json, sys; open(sys.argv[1], 'wb').write(base64.b64decode(json.load(sys.stdin)['value']))" \
+            "$SHOTS/$1.png"
+}
+# Clic sur le premier élément trouvé par l'expression XPath $1.
+click() {
+    local body element
+    body="$(python3 -c 'import json, sys; print(json.dumps({"using": "xpath", "value": sys.argv[1]}))' "$1")"
+    element="$(wd POST "/session/$SESSION/element" "$body" | value "list(v.values())[0]")"
+    wd POST "/session/$SESSION/element/$element/click" '{}' > /dev/null
+}
+MEASURE='const size = (e) => { const b = e.getBoundingClientRect(); return Math.round(b.width) + " x " + Math.round(b.height); };
+return JSON.stringify({
+  fenetre: innerWidth + " x " + innerHeight,
+  photos_des_cartes: [...document.querySelectorAll(".grid .photo")].slice(0, 6).map(size),
+  planches: [...document.querySelectorAll(".flatlay")].slice(0, 6).map(size),
+  erreurs: window.__errors || [],
+});'
+measure() {
+    local body
+    body="$(python3 -c 'import json, sys; print(json.dumps({"script": sys.argv[1], "args": []}))' "$MEASURE")"
+    wd POST "/session/$SESSION/execute/sync" "$body" | value "v"
+}
 
 SESSION="$(wd POST /session '{"capabilities":{"alwaysMatch":{"browserName":"safari"}}}' | value "v['sessionId']")"
-wd POST "/session/$SESSION/window/rect" '{"width":1280,"height":900}' > /dev/null
+# La taille de la fenêtre de Penderie sur l'écran du Mac de GitHub.
+wd POST "/session/$SESSION/window/rect" '{"x":0,"y":0,"width":1024,"height":768}' > /dev/null
 
 for variant in avant apres; do
-    for view in cartes choix; do
-        wd POST "/session/$SESSION/url" "{\"url\":\"http://localhost:8000/$variant/index.html?vue=$view\"}" > /dev/null
-        result=""
-        for _ in $(seq 1 30); do
-            result="$(wd POST "/session/$SESSION/execute/sync" \
-                '{"script":"return window.__results ? JSON.stringify(window.__results, null, 1) : \"\"","args":[]}' |
-                value "v")"
-            if [ -n "$result" ]; then
-                break
-            fi
-            sleep 1
-        done
-        echo "===== $variant, $view"
-        echo "${result:-(pas de résultat)}"
-        wd GET "/session/$SESSION/screenshot" |
-            python3 -c "import base64, json, sys; open(sys.argv[1], 'wb').write(base64.b64decode(json.load(sys.stdin)['value']))" \
-                "$SHOTS/$variant-$view.png"
+    echo "===== $variant"
+    wd POST "/session/$SESSION/url" "{\"url\":\"http://localhost:8000/$variant/app.html\"}" > /dev/null
+    sleep 3
+    echo "Garde-robe : $(measure)"
+    shot "$variant-1-garde-robe"
+    number=2
+    for screen in Tenues Galerie Planning Statistiques; do
+        click "//button[contains(@class, 'menu-item')][contains(., '$screen')]"
+        sleep 2
+        echo "$screen : $(measure)"
+        shot "$variant-$number-$(echo "$screen" | tr '[:upper:]' '[:lower:]')"
+        number=$((number + 1))
     done
+    click "//button[contains(@class, 'data-link')]"
+    sleep 2
+    echo "Tes données : $(measure)"
+    shot "$variant-$number-donnees"
 done
 wd DELETE "/session/$SESSION" > /dev/null || true
