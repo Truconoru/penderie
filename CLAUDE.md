@@ -72,7 +72,17 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 | **Désinstallation Windows** (étape 7) | Liste ce qui part / ce qui reste, confirmation (défaut **non**), `Set-Location` dans le profil, attente de la fermeture. Ordre : raccourcis (seulement ceux dont la cible = l'exe installé, même renommés), programme, clé de registre (après le programme : relançable si échec), cache WebView2 `%LOCALAPPDATA%\fr.penderie.garderobe` (échec toléré). **Garde tout `%LOCALAPPDATA%\Penderie`** (data, sauvegardes, `data-mis-de-cote-…`). Message différent si rien n'était installé. |
 | **Scripts .ps1 / .cmd** (étape 7) | `.ps1` : UTF-8 **avec BOM**, CRLF (`.gitattributes`), Windows PowerShell 5.1 (pas de syntaxe PS 7), `$ErrorActionPreference = 'Stop'`, `Set-StrictMode -Version 2.0`, `try`/`catch`, `-LiteralPath`, commentés ligne par ligne, options d'essai `-NoPause`, `-NoLaunch` (setup), `-Yes` (uninstall). `.cmd` : UTF-8 **sans BOM**, CRLF, `echo` sans accents (accents seulement dans les `rem`), `goto` plutôt que blocs `( )`, powershell.exe par chemin complet. Vérifiés sous Linux : analyse syntaxique PS 5.1 + simulation (pwsh, doublures de Windows) de 13 scénarios d'installation / désinstallation et 5 de fabrication (scripts dans le scratchpad, non versionnés). |
 | **Licences** (étape 7) | `outils/generer-licences.mjs` (`node`, ~1 min ; `--check` = code 0 / 1) : **cargo-about 0.9.3** (`cargo install cargo-about --locked --features cli`), une liste par système (`packaging/licences/bibliotheques-rust-{windows,macos,linux}.txt`), `about.toml` (licences acceptées, sans *workarounds* : celui de tract perdait les textes hors ligne), `publish = false` + `[private] ignore = true` ; JavaScript = build Vite **en mémoire** (seuls `svelte` et `@tauri-apps/api` sont embarqués) ; `microsoft-webview2-sdk.txt` (licence BSD du chargeur WebView2, compilé dans l'exe MSVC) ; empreinte SHA-256 des « nom version » de `Cargo.lock` et `package-lock.json` (`empreinte-des-dependances.txt`). **À relancer après tout changement de dépendances.** |
-| **Infos de l'exe** (étape 7) | `bundle.publisher` « Penderie (projet personnel) » et `bundle.copyright` « Penderie, projet personnel, 2026 » (`tauri.conf.json`) : tauri-build écrit CompanyName, LegalCopyright, ProductName, FileDescription, FileVersion / ProductVersion (= version) et l'icône. Pas de signature, pas d'UPX, pas de `[profile.release]` particulier. Exe ≈ 55 Mo estimé (59 Mo en compilation croisée MinGW sans symboles), zip ≈ 21 Mo. Version 0.7.0. |
+| **Infos de l'exe** (étape 7) | `bundle.publisher` « Penderie (projet personnel) » et `bundle.copyright` « Penderie, projet personnel, 2026 » (`tauri.conf.json`) : tauri-build écrit CompanyName, LegalCopyright, ProductName, FileDescription, FileVersion / ProductVersion (= version) et l'icône. Pas de signature, pas d'UPX, pas de `[profile.release]` particulier. Exe ≈ 55 Mo estimé (59 Mo en compilation croisée MinGW sans symboles), zip ≈ 21 Mo estimé (17 Mo mesuré à l'étape 8, vraie compilation MSVC). Version 0.7.0. |
+| **Dépôt GitHub** (étape 8) | `Truconoru/penderie`, **public** (choisi par l'utilisateur dans le formulaire ; conséquences expliquées : code lisible par tous, Actions gratuites sans limite ; privé = 12 $ de calcul par mois ≈ 190 min de Mac ≈ 8 fabrications d'après les durées mesurées). Écriture de Claude : application GitHub « Claude » à installer sur le dépôt (sinon `push` → 403). Commits de Claude signés `Claude <noreply@anthropic.com>` ; l'utilisateur est invité à configurer Git avec son adresse **noreply** GitHub (`docs/GITHUB_PAS_A_PAS.md`). |
+| **Version Mac** (étape 8) | Binaire **universel** : `tauri build --target universal-apple-darwin --bundles app` (marche avec `bundle.active: false`). `bundle.macOS` : `minimumSystemVersion` « 11.0 » (Tauri le passe en `MACOSX_DEPLOYMENT_TARGET`), `signingIdentity` « - » (ad hoc), `hardenedRuntime: false` (ne sert qu'à la notarisation). `src-tauri/Info.plist`, fusionné par Tauri : `NSCameraUsageDescription`, `CFBundleDevelopmentRegion` fr + `CFBundleLocalizations` [fr], `LSApplicationCategoryType` lifestyle. Menu français `src-tauri/src/macos_menu.rs` (`#[cfg(target_os = "macos")]`, avec test). ⌘Z affiché sur Mac (`MaskEditor`). Couleur de secours avant chaque `color-mix` (Safari < 16.2). « Données stockées sur ce Mac » (déjà dans `Sidebar.svelte`). Version 0.8.0. |
+| **Cartes sur Mac** (étape 8) | Défaut vu sur la capture de la CI (macOS 15.8.3) : cartes de la garde-robe sans photo. Cause mesurée sur les Mac de GitHub (puce Apple et Intel) : la WKWebView de macOS 15 utilise le WebKit **du système** (20621.3.11, branche 7621, époque Safari 18), pas celui de Safari 27.2 installé à côté (20625). Jusqu'à la branche 7621 (sources vérifiées de 610, macOS 11, à 7621 ; retiré à partir de 7622, Safari 26), la feuille de style de WebKit donne `align-items: flex-start` aux boutons : dans un `<button>` en colonne, `.photo` (`aspect-ratio`, contenu en `position: absolute`) n'est pas étirée, donc 0 × 0. Correction : `align-items: stretch` sur les 4 cartes en colonne (`GarmentCard .card`, `GarmentPicker .tile`, `LookCard .main`, `MoodboardCard .card`) ; les autres boutons en flex ou en grille fixaient déjà leur alignement. Vérifié : WKWebView de macOS 15 (0 × 0 → 195 × 195), Chromium avec la règle simulée en `@layer` (8 écrans identiques au pixel près avec et sans la règle), Safari 27.2 inchangé. **Règle** : tout bouton en `display: flex` ou `grid` fixe lui-même `align-items` (ou `place-items`). |
+| **Zip Mac** (étape 8) | `Penderie-<v>-macos.zip`, à la racine : `Penderie.app`, `Installer Penderie.command`, `Desinstaller Penderie.command`, `LISEZMOI.md`, `licences/` (liste Rust **macOS** copiée sous le nom `bibliotheques-rust.txt`, JS, 2 OFL, u2netp + son LISEZMOI ; pas de WebView2). Fabriqué par `outils/fabriquer-zip-macos.sh` (bash, `set -euo pipefail` ; jamais `grep -q` / `awk … exit` / `head` dans un tube : here-strings) : versions, scripts LF + 755, licences `--check` ; `npm ci` ; cibles Rust ; build ; PlistBuddy (identifiant, version, `LSMinimumSystemVersion` 11.0, texte de la caméra **affiché**, région fr) ; `lipo -archs` = x86_64 + arm64 ; `minos` 11.0 par architecture (`otool -l`) ; `codesign --verify --deep --strict` + `Signature=adhoc` ; `ditto -c -k --norsrc --noextattr --noacl` (droits gardés, pas de `__MACOSX`) ; `zipinfo` (`-rwxr-xr-x`) ; réextraction + codesign ; taille et SHA-256 (dernière ligne). Mesuré en décembre 2026 : compilation 9 min (x86_64) + 6 min (arm64), job 17 min, `Penderie.app` ≈ 124 Mo, zip ≈ 37 Mo, exécutable `Contents/MacOS/penderie` (minuscule) ; avertissement sans gravité de l'éditeur de liens (`reducing alignment of section __TEXT,__text`). |
+| **Installation Mac** (étape 8) | `Installer Penderie.command` (bash **3.2**, LF, 755, commenté ligne par ligne ; `--yes`, `--no-launch` pour la CI) : refuse root ; macOS ≥ 11 (`sw_vers`) ; vérifie l'identifiant et l'exécutable du `.app` ; quarantaine retirée (`xattr -dr`) **seulement** des 5 éléments du zip ; `/Applications` si inscriptible, sinon `~/Applications` — **jamais sudo** ; version installée plus récente → question (défaut non) ; attend la fermeture (`pgrep -f "Penderie.app/Contents/MacOS/"` ; plus de clavier = arrêt expliqué) ; `ditto` vers `.Penderie-installation-<date>-<pid>.app`, puis échange par `mv` (ancienne → `.Penderie-ancienne-…`, effacée ensuite ; restes nettoyés au départ) ; `lsregister -f` ; « Ouvrir Penderie maintenant ? » (O/n). Comparaison de versions par `IFS=. read -r -a`. Codes 0 / 2. |
+| **Désinstallation Mac** (étape 8) | `Desinstaller Penderie.command` (`--yes`) : liste ce qui part / ce qui reste, confirmation (défaut **non**), attend la fermeture ; `tccutil reset Camera fr.penderie.garderobe` ; fichiers temporaires par `remove_temporary` (refuse tout chemin sans `/fr.penderie.garderobe`) : `~/Library/Caches`, `WebKit`, `HTTPStorages` (+ `.binarycookies`), `Saved Application State/….savedState`, `Application Support/fr.penderie.garderobe`, préférences (`defaults delete` puis rm) ; programme dans `/Applications` et `~/Applications`, seulement si l'identifiant est le nôtre (`lsregister -u`). **Garde `~/Library/Application Support/Penderie`** (data, sauvegardes), comme sous Windows. Échec d'effacement → message jaune + conseil Finder, code 2. Sur les 3 Mac de la CI (macOS 15 puce Apple et Intel, macOS 26), Penderie ne crée dans `~/Library` que `WebKit/fr.penderie.garderobe` et `Caches/fr.penderie.garderobe` ; les autres chemins restent dans la liste par prudence. |
+| **Vérification des scripts Mac** (étape 8) | ShellCheck 0.12 (réglages par défaut : 0 remarque), `bash -n` sous **bash 3.2.48** (paquet Ubuntu old-releases), simulation de 35 scénarios / 170 vérifications sous bash 3.2, avec un utilisateur non root et des doublures (`sw_vers`, `xattr`, `ditto`, `lsregister`, `pgrep`, `tccutil`, `defaults`…), dans le scratchpad (non versionné). Restent pour un vrai Mac : « Ouvrir quand même », question Téléchargements (TCC), webcam, glisser-déposer. |
+| **GitHub Actions** (étape 8) | `verifications.yml` (push, pull_request, manuel ; `ubuntu-24.04`) : `Info.plist` lisible + caméra (`python3 {0}`, `plistlib`, **en premier**), `npm ci` / `check` / `build`, `cargo fmt --check`, `clippy --locked --all-targets -- -D warnings`, `cargo test --locked`, licences `--check`, shellcheck + `bash -n` + `-x`. `zips.yml` (manuel + étiquettes `v*`) : `macos` (`macos-15` : fabrique, artifact `archive: false`, essaie, capture), `macos-essais` (matrice `macos-15-intel`, `macos-26` ; artifact téléchargé par son nom de fichier, avec `skip-decompress: true` : sinon `download-artifact@v8` ouvre le zip et l'essai ne le trouve plus), `windows` (`windows-2025`, `shell: powershell` : `fabriquer-zip-windows.ps1`, puis `essayer-zip-windows.ps1`). `permissions: contents: read`, aucun secret, `RUST_VERSION` 1.97.0, `checkout@v7`, `setup-node@v7`, `cache@v6`, `upload-artifact@v7`, `download-artifact@v8`, `timeout-minutes`. `GITHUB_OUTPUT` sous PowerShell 5.1 : `[IO.File]::AppendAllText` (`Out-File` mettrait un BOM). actionlint 1.7.12 : 0 remarque. Zips gardés en artifacts (90 jours), pas de release automatique. |
+| **Essais automatiques des zips** (étape 8) | `outils/essayer-zip-macos.sh <zip> <dossier captures>` (Mac neuf : quarantaine posée comme Safari, installation `--yes --no-launch`, pas de quarantaine dans l'app installée, réinstallation, ouverture, `penderie.db` + sauvegarde auto, `screencapture`, liste des fichiers `*fr.penderie.garderobe*` de `~/Library`, fermeture `osascript` puis `pkill`, désinstallation `--yes`, plus aucun fichier temporaire, données gardées). `outils/essayer-zip-windows.ps1 -Zip … -Shots …` (Zone.Identifier ZoneId=3 posé, `setup.ps1 -NoPause -NoLaunch -Yes`, raccourcis, clé Uninstall, réinstallation, ouverture, capture System.Drawing, `uninstall.ps1 -NoPause -Yes`). **Ajout à `setup.ps1` (validé à l'étape 7) : option `-Yes`**, signalé à l'utilisateur. Essai Mac : moins d'une minute ; Gatekeeper refuse bien l'app en quarantaine (`spctl` : rejected), d'où « Ouvrir quand même ». Durées mesurées : Vérifications 11 min la première fois puis 1 à 2 min (cache), zip Windows 12 à 16 min (vraie compilation MSVC, `ml64.exe` compris), zip ≈ 17 Mo. |
+| **Docs** (étape 8) | `docs/GITHUB_PAS_A_PAS.md` (cloner, `git config` avec l'adresse noreply, « Fabriquer les zips », artifacts, SHA-256, donner le zip : pas Gmail, jamais recompressé sous Windows ; étiquettes et releases ; croix rouge ; public / privé). LISEZMOI : partie Mac en premier. `COMPRENDRE_LE_PROJET.md` : sections 3 (dont le moteur de macOS et le défaut des cartes), 4, 10 à 13 complétées, exercice 10 (phrase de la caméra, trajet complet par GitHub Actions), glossaire (dont « Feuille de style du navigateur »), annexe. Durées et tailles mesurées reportées. `INSTALLER_LES_OUTILS_WINDOWS.md` : cloner plutôt que le zip du projet. |
 
 ## Décisions de l'utilisateur pour l'étape 7 (16/12/2026)
 
@@ -80,19 +90,16 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 - Le setup crée un **raccourci sur le Bureau** (en plus du menu Démarrer) : l'utilisateur ne veut
   **jamais avoir à lancer PowerShell** lui-même (ni pour ouvrir l'app, ni pour l'installer).
 
-## À décider plus tard
+## Décision de l'utilisateur pour l'étape 8 (16/12/2026)
 
-- **Étape 8, macOS.** `setup.command` sera lui-même bloqué par Gatekeeper au premier
-  lancement : l'expliquer dans le LISEZMOI. Prévenir qu'il ne faut pas recompresser le zip
-  Mac sous Windows (perte des droits d'exécution). Caméra : `NSCameraUsageDescription`
-  obligatoire (sinon l'app est tuée à l'ouverture de la webcam) : créer `src-tauri/Info.plist`
-  (Tauri le fusionne). Tester webcam et glisser-déposer dans WKWebView.
-  `packaging/LISEZMOI.md` n'a pour l'instant que la partie Windows : ajouter la partie Mac
-  (installer, « Ouvrir quand même », données `~/Library/Application Support/Penderie`,
-  sauvegarder, désinstaller) **en premier**, car il est écrit pour la personne qui reçoit le
-  zip Mac. Désinstallation Mac : garder les données aussi (cohérent avec Windows). La liste
-  `bibliotheques-rust-macos.txt` est déjà générée. Il faudra un dépôt GitHub (pas encore créé)
-  pour GitHub Actions. Ne pas envoyer un zip contenant un programme par Gmail (refusé).
+- Dépôt GitHub `Truconoru/penderie` créé **public** (je conseillais privé ; conséquences expliquées).
+
+## À vérifier plus tard
+
+- **Sur un vrai Mac** (la personne qui reçoit le zip) : « Ouvrir quand même », question Téléchargements,
+  webcam (`NSCameraUsageDescription`), glisser-déposer dans WKWebView, export PNG, export zip.
+- **Étape 9** : relecture finale de la doc pédagogique et du LISEZMOI ; vérifier si `data:` est encore
+  utile dans la CSP `img-src`.
 
 ## État d'avancement
 
@@ -127,12 +134,16 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
   « Sauvegarder maintenant », liste avec Restaurer / supprimer), restauration depuis l'écran d'erreur au démarrage.
   114 tests Rust. Testé sous Linux (Xvfb) seulement, avec une base de l'étape 5 (sauvegarde automatique créée au
   premier lancement). **Validée par l'utilisateur** le 16/12/2026.
-- [ ] **Étape 7, packaging Windows** : zip (programme, lanceurs `.cmd`, `setup.ps1`, `uninstall.ps1`,
+- [x] **Étape 7, packaging Windows** : zip (programme, lanceurs `.cmd`, `setup.ps1`, `uninstall.ps1`,
   LISEZMOI, licences), installation sans admin dans `%LOCALAPPDATA%\Programs\Penderie` avec raccourcis
   Bureau + menu Démarrer et entrée dans Paramètres > Applications, désinstallation qui garde les données,
   fabrication par double-clic (`outils\fabriquer-zip-windows.cmd`), licences générées. Vérifié sous Linux
-  (simulations, compilation croisée, clippy Windows). **En attente** des essais sur le PC et de la validation.
-- [ ] Étapes 8 et 9 : voir le cahier des charges.
+  (simulations, compilation croisée, clippy Windows). **Validée par l'utilisateur** le 16/12/2026.
+- [ ] **Étape 8, GitHub Actions + version Mac** : dépôt `Truconoru/penderie`, workflows « Vérifications » et
+  « Fabriquer les zips » (Mac universel signé ad hoc, essayé sur 3 Mac ; Windows en bonus), scripts
+  `Installer` / `Desinstaller Penderie.command`, `Info.plist`, menu français, LISEZMOI Mac en premier,
+  `docs/GITHUB_PAS_A_PAS.md`, photos des cartes corrigées pour le moteur de macOS 15 et plus ancien. 115 tests Rust. **En attente** de la validation.
+- [ ] Étape 9 : relecture finale (voir le cahier des charges).
 
 ## Notes pour les étapes suivantes
 
@@ -150,13 +161,15 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
   `from_outfit`, galerie, réglages, tout y est. Une future migration n'a rien à faire pour l'export ;
   l'import met à jour la **copie** avec les migrations. Si une migration ajoute une table, rien à changer
   non plus. Si un réglage propre à l'ordinateur est ajouté, l'ajouter à `LOCAL_KEYS` (`settings.rs`).
-- **Étape 7 (fait, à valider sur le PC)** : reste à vérifier sur un vrai Windows : SmartScreen sur le `.cmd`,
+- **Étape 7 (validée le 16/12/2026)** : reste à vérifier sur un vrai Windows (en partie couvert par le job
+  « Zip Windows » de GitHub Actions depuis l'étape 8) : SmartScreen sur le `.cmd`,
   raccourcis (Bureau OneDrive), Paramètres > Applications, mise à jour, désinstallation, compilation MSVC
   (`ml64.exe`), taille réelle de l'exe, antivirus et renommages de l'import, durée de l'ouverture avec la
   sauvegarde automatique. Notes d'origine ci-dessous.
 - **Étape 7** (scripts) : la WebView crée aussi un dossier à part, nommé d'après l'identifiant :
   `%LOCALAPPDATA%\fr.penderie.garderobe` (WebView2) sous Windows, `~/.local/share/fr.penderie.garderobe`
-  sous Linux (macOS : à vérifier à l'étape 8). Le script de désinstallation doit le retirer.
+  sous Linux ; sur macOS, plusieurs dossiers de `~/Library` (traités par `Desinstaller Penderie.command`,
+  liste à confirmer par la CI). Le script de désinstallation doit le retirer.
   Demander à l'utilisateur si la désinstallation garde les données par défaut. Depuis l'étape 6, le
   dossier `Penderie` contient aussi `sauvegardes/`, et parfois `data-mis-de-cote-…` (ou, après une
   coupure de courant, `import-en-cours/` et `data-remplace-…`) : la désinstallation doit les traiter
@@ -166,6 +179,14 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
   (`src-tauri/models/LICENCE-u2netp-Apache-2.0.txt` + `LISEZMOI.md`).
   Sous Windows MSVC, `tract-linalg` assemble ses noyaux avec `ml64.exe` (fourni par les outils
   C++ de Visual Studio, déjà requis) : vérifier la compilation sur le PC.
+- **Étape 8 (fait, à valider)** : le workflow « Vérifications » échoue si les listes de licences ne sont
+  plus à jour (`generer-licences.mjs --check`) : après tout changement de dépendances, les régénérer
+  (cargo-about) dans le même commit. Les zips ne sont que des artifacts (90 jours) : pas de release
+  automatique (dépôt public). Un runner retiré par GitHub (`macos-15`…) se remplace dans `zips.yml`.
+  Tout nouveau bouton en `display: flex` ou `grid` doit fixer `align-items` (ou `place-items`) : le moteur de
+  macOS 15 et plus ancien donne `flex-start` aux boutons (ligne « Cartes sur Mac »).
+  Les scripts Mac doivent rester compatibles **bash 3.2** (pas de tableau vide avec `set -u`, pas de
+  `${var,,}`, `mapfile`, `declare -A`), en LF et exécutables (`git update-index --chmod=+x`).
 - **Étape 9** (relecture) : vérifier si `data:` est encore utile dans la CSP `img-src` (aucun usage
   trouvé à l'étape 5 ; seules des adresses `blob:` servent, pour l'export d'un look).
 
@@ -173,15 +194,23 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
 
 - Développement et tests sur le **PC Windows** de l'utilisateur. Pas de Mac : la version
   macOS sera compilée par GitHub Actions (étape 8).
-- Dépôt GitHub : pas encore créé.
+- Dépôt GitHub : `Truconoru/penderie` (public), créé par l'utilisateur le 16/12/2026. La version Mac
+  est compilée et essayée par GitHub Actions (`.github/workflows/zips.yml`, lancement manuel).
+- Session cloud de Claude : les journaux des jobs se lisent par `gh api repos/Truconoru/penderie/actions/jobs/<id>/logs`
+  (aussi pendant le run) ; les artifacts sont servis par `productionresultssaN.blob.core.windows.net`, avec un N
+  qui change d'un run à l'autre, et seul `productionresultssa10` est autorisé dans l'environnement : souvent,
+  les zips et les captures ne se téléchargent pas d'ici (ne pas contourner : demander à l'utilisateur).
 
 ## Commandes
 
 - `npm install`, `npm run tauri dev`, `npm run check` (dossier du projet)
 - `cargo test`, `cargo clippy --all-targets`, `cargo fmt --check` (dossier `src-tauri`) :
-  aucun avertissement à la fin des étapes 2 à 7 (114 tests), à garder ainsi. Le test
+  aucun avertissement à la fin des étapes 2 à 8 (115 tests), à garder ainsi. Le test
   `cutout::tests::detoure_un_objet_sombre_sur_fond_clair` fait tourner le vrai modèle.
   Étape 7 : `cargo clippy --target x86_64-pc-windows-gnu --all-targets` aussi sans avertissement.
+- Étape 8 : `shellcheck packaging/macos/*.command outils/*.sh`, `actionlint .github/workflows/*.yml`
+  (avec shellcheck) : aucune remarque. Zip Mac : GitHub, onglet Actions, « Fabriquer les zips »,
+  « Run workflow » (ou `gh workflow run zips.yml`, puis `gh run watch` / `gh run download`).
 - Zip Windows : double-clic sur `outils\fabriquer-zip-windows.cmd` (sur Windows). Licences :
   `node outils/generer-licences.mjs` (`--check` pour vérifier seulement).
 - Les scripts `.ps1` doivent rester en UTF-8 **avec BOM** (sinon Windows PowerShell 5.1

@@ -69,6 +69,11 @@
   .card {
     display: flex;
     flex-direction: column;
+    /* Étire le contenu sur toute la largeur. À écrire ici : le moteur de
+       macOS 15 et des versions plus anciennes donne « align-items: flex-start »
+       aux boutons, et la mosaïque, qui n'a pas de contenu à elle, aurait une
+       largeur nulle, donc pas de hauteur du tout (rien ne s'affichait). */
+    align-items: stretch;
     gap: 2px;
     width: 100%;
     height: 100%;

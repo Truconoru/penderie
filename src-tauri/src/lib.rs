@@ -29,6 +29,7 @@
 //! - settings.rs       : les réglages (thème…) ;
 //! - text.rs           : comparaison de textes sans accents ;
 //! - error.rs          : les messages d'erreur ;
+//! - macos_menu.rs     : la barre de menus en français (version Mac) ;
 //! - network_guard.rs  : le garde-fou qui empêche d'aller sur internet.
 
 mod archive;
@@ -43,6 +44,7 @@ mod export;
 mod file_dialog;
 mod garments;
 mod looks;
+mod macos_menu;
 mod moodboards;
 mod network_guard;
 mod outfits;
@@ -62,7 +64,7 @@ use tauri::Manager;
 
 /// Démarre l'application (appelée par src/main.rs).
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         // Empêche la fenêtre d'aller sur un site web (voir network_guard.rs).
         .plugin(network_guard::init())
         // Les autorisations demandées par la WebView : la webcam est acceptée
@@ -89,7 +91,13 @@ pub fn run() {
             #[cfg(target_os = "linux")]
             enable_webcam_on_linux(app);
             Ok(())
-        })
+        });
+
+    // Sur Mac : la barre de menus en haut de l'écran, en français (voir macos_menu.rs).
+    #[cfg(target_os = "macos")]
+    let builder = builder.menu(macos_menu::build);
+
+    builder
         // Liste des commandes Rust accessibles depuis l'interface (voir commands.rs).
         .invoke_handler(tauri::generate_handler![
             commands::app_info,

@@ -24,12 +24,14 @@
 #  Écrit pour Windows PowerShell 5.1 (la version fournie avec Windows 10 et 11).
 # =============================================================================
 
-# Deux options, utiles seulement pour les essais :
+# Trois options, utiles seulement pour les essais automatiques :
 #   -NoPause  : ne pas attendre la touche Entrée à la fin ;
-#   -NoLaunch : ne pas proposer d'ouvrir Penderie à la fin.
+#   -NoLaunch : ne pas proposer d'ouvrir Penderie à la fin ;
+#   -Yes      : répondre « oui » à toutes les questions, sans les poser.
 param(
     [switch]$NoPause,
-    [switch]$NoLaunch
+    [switch]$NoLaunch,
+    [switch]$Yes
 )
 
 # Toute erreur arrête le script au lieu de le laisser continuer à moitié :
@@ -80,6 +82,8 @@ function Write-Caution {
 # Appuyer juste sur Entrée donne la réponse par défaut ($Default).
 function Read-YesNo {
     param([string]$Question, [bool]$Default)
+    # Avec l'option -Yes (essais automatiques), la réponse est oui, sans question.
+    if ($Yes) { return $true }
     # Rappelle la réponse par défaut : la lettre en majuscule.
     $choices = if ($Default) { '(O/n)' } else { '(o/N)' }
     # Repose la question tant que la réponse n'est pas comprise.

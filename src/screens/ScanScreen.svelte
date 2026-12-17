@@ -299,6 +299,7 @@
       <MaskEditor
         pixels={current.pixels}
         autoMask={current.autoMask}
+        {os}
         onapply={applyMask}
         oncancel={() => (stage = "cutout")}
       />
@@ -468,6 +469,8 @@
     gap: 12px;
     border: 3px dashed var(--color-accent);
     border-radius: var(--radius-lg);
+    /* Première ligne : pour les moteurs qui ne comprennent pas color-mix (voir App.svelte). */
+    background: var(--color-bg);
     background: color-mix(in srgb, var(--color-bg) 88%, transparent);
     color: var(--color-accent-text);
     font-family: var(--font-title);

@@ -248,7 +248,10 @@
     gap: 12px;
     border: 3px dashed var(--color-accent);
     border-radius: var(--radius-lg);
-    /* Presque opaque : l'écran en dessous ne doit pas brouiller le message. */
+    /* Presque opaque : l'écran en dessous ne doit pas brouiller le message.
+       La première ligne sert aux moteurs trop anciens pour comprendre
+       color-mix (Safari avant la version 16.2) : ils la gardent. */
+    background: var(--color-bg);
     background: color-mix(in srgb, var(--color-bg) 96%, transparent);
     color: var(--color-accent-text);
     font-family: var(--font-title);
