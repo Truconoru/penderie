@@ -1,0 +1,50 @@
+# TEMPORAIRE : les cartes de Penderie dans le vrai Safari, avant et après la
+# correction (branche essai-safari, effacée après l'essai).
+name: Essai Safari (temporaire)
+
+on:
+  push:
+    branches: [essai-safari]
+
+permissions:
+  contents: read
+
+jobs:
+  safari:
+    name: Safari (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 3
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Page d'essai avec la correction
+        run: npx vite build --config essai-safari/vite.config.ts --outDir "$GITHUB_WORKSPACE/essai-out/apres"
+
+      - name: Page d'essai sans la correction
+        run: |
+          git checkout HEAD~2 -- src
+          git status --short
+          npx vite build --config essai-safari/vite.config.ts --outDir "$GITHUB_WORKSPACE/essai-out/avant"
+          git checkout HEAD -- src
+
+      - name: Mesures dans Safari
+        run: bash essai-safari/safari.sh essai-out captures-safari
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: safari-${{ matrix.runner }}
+          path: captures-safari/

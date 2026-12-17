@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Essai Safari</title>
+    <script>
+      // Sans Rust ici : les photos sont des adresses ordinaires.
+      window.__TAURI_INTERNALS__ = {
+        convertFileSrc: (path) => path,
+        invoke: () => Promise.reject(new Error("pas de Rust dans la page d'essai")),
+      };
+    </script>
+    <style>
+      .x-raw { display: grid; grid-template-columns: repeat(5, 160px); gap: 12px; margin: 12px; }
+      .x-card { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 8px;
+        border: 1px solid #ccc; border-radius: 12px; background: #fff; text-align: left; font: inherit; }
+      .x-photo { position: relative; aspect-ratio: 1; overflow: hidden; background: #e8e4dc; }
+      .x-photo img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
+      .x-stretch { align-items: stretch; }
+      .x-normal { align-items: normal; }
+      .x-full { width: 100%; }
+    </style>
+  </head>
+  <body>
+    <section class="x-raw" id="raw">
+      <button class="x-card" id="bouton"><span class="x-photo"></span><span>bouton</span></button>
+      <button class="x-card x-stretch" id="bouton-stretch"><span class="x-photo"></span><span>+ stretch</span></button>
+      <button class="x-card x-normal" id="bouton-normal"><span class="x-photo"></span><span>+ normal</span></button>
+      <button class="x-card" id="bouton-largeur"><span class="x-photo x-full"></span><span>photo 100 %</span></button>
+      <div class="x-card" id="div"><span class="x-photo"></span><span>div</span></div>
+    </section>
+    <div id="app"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
