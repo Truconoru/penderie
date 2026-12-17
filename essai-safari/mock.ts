@@ -172,6 +172,10 @@ const calls: string[] = [];
   convertFileSrc: (path: string) => path,
   invoke: async (command: string, args: Record<string, unknown> = {}) => {
     calls.push(command);
+    // ?latence=1 : un petit délai, comme les vraies réponses de Rust.
+    if (new URLSearchParams(location.search).has("latence")) {
+      await new Promise((done) => setTimeout(done, command === "list_garments" ? 120 : 40));
+    }
     const answer = responses[command];
     if (!answer) throw `« ${command} » n'existe pas dans la page d'essai`;
     return structuredClone(answer(args));

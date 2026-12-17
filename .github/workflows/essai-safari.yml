@@ -1,5 +1,6 @@
-# TEMPORAIRE : les cartes de Penderie dans le vrai Safari, avant et après la
-# correction (branche essai-safari, effacée après l'essai).
+# TEMPORAIRE : les cartes de Penderie dans Safari et dans une WKWebView (le moteur
+# de la vraie app), avant et après la correction (branche essai-safari, effacée
+# après l'essai).
 name: Essai Safari (temporaire)
 
 on:
@@ -15,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15-intel, macos-26]
+        runner: [macos-15, macos-15-intel, macos-26]
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
     steps:
@@ -41,7 +42,33 @@ jobs:
           npx vite build --config essai-safari/vite.config.ts --outDir "$GITHUB_WORKSPACE/essai-out/avant"
           git checkout HEAD -- src
 
+      - name: Versions de WebKit sur ce Mac
+        run: |
+          sw_vers
+          defaults read /Applications/Safari.app/Contents/Info.plist CFBundleShortVersionString
+          defaults read /Applications/Safari.app/Contents/Info.plist CFBundleVersion
+          for framework in \
+            /System/Library/Frameworks/WebKit.framework \
+            /System/Cryptexes/OS/System/Library/Frameworks/WebKit.framework \
+            /System/Volumes/Preboot/Cryptexes/OS/System/Library/Frameworks/WebKit.framework \
+            /Library/Apple/System/Library/StagedFrameworks/Safari/WebKit.framework; do
+            plist="$framework/Versions/A/Resources/Info.plist"
+            if [ -f "$plist" ]; then
+              echo "$framework : $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist")"
+            else
+              echo "$framework : absent"
+            fi
+          done
+
+      - name: Mesures dans une WKWebView (comme la vraie app)
+        timeout-minutes: 5
+        run: |
+          swiftc -parse-as-library -target "$(uname -m)-apple-macos13" essai-safari/webview.swift -o webview
+          ./webview essai-out 'avant/app.html?latence=1' 'apres/app.html?latence=1' avant/app.html apres/app.html
+
       - name: Mesures dans Safari
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
         run: bash essai-safari/safari.sh essai-out captures-safari
 
       - uses: actions/upload-artifact@v7

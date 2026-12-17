@@ -1,7 +1,7 @@
 #!/bin/bash
 # TEMPORAIRE (branche essai-safari) : ouvre l'interface de Penderie (avec de
-# fausses données) dans Safari par WebDriver, mesure les photos des cartes et
-# prend une capture de chaque écran, avant et après la correction.
+# fausses données) dans Safari par WebDriver et mesure les photos des cartes,
+# avant et après la correction.
 #     bash essai-safari/safari.sh <dossier avec avant/ et apres/> <dossier des captures>
 set -euo pipefail
 PAGES="$1"
@@ -37,20 +37,19 @@ shot() {
         python3 -c "import base64, json, sys; open(sys.argv[1], 'wb').write(base64.b64decode(json.load(sys.stdin)['value']))" \
             "$SHOTS/$1.png"
 }
-# Clic sur le premier élément trouvé par l'expression XPath $1.
-click() {
-    local body element
-    body="$(python3 -c 'import json, sys; print(json.dumps({"using": "xpath", "value": sys.argv[1]}))' "$1")"
-    element="$(wd POST "/session/$SESSION/element" "$body" | value "list(v.values())[0]")"
-    wd POST "/session/$SESSION/element/$element/click" '{}' > /dev/null
-}
 MEASURE='const size = (e) => { const b = e.getBoundingClientRect(); return Math.round(b.width) + " x " + Math.round(b.height); };
-return JSON.stringify({
+const bare = document.createElement("button");
+document.body.append(bare);
+const card = document.querySelector(".grid .card");
+const result = JSON.stringify({
   fenetre: innerWidth + " x " + innerHeight,
-  photos_des_cartes: [...document.querySelectorAll(".grid .photo")].slice(0, 6).map(size),
-  planches: [...document.querySelectorAll(".flatlay")].slice(0, 6).map(size),
+  bouton_nu: getComputedStyle(bare).alignItems,
+  carte: card ? getComputedStyle(card).alignItems : null,
+  photos_des_cartes: [...document.querySelectorAll(".grid .photo")].slice(0, 3).map(size),
   erreurs: window.__errors || [],
-});'
+});
+bare.remove();
+return result;'
 measure() {
     local body
     body="$(python3 -c 'import json, sys; print(json.dumps({"script": sys.argv[1], "args": []}))' "$MEASURE")"
@@ -62,22 +61,9 @@ SESSION="$(wd POST /session '{"capabilities":{"alwaysMatch":{"browserName":"safa
 wd POST "/session/$SESSION/window/rect" '{"x":0,"y":0,"width":1024,"height":768}' > /dev/null
 
 for variant in avant apres; do
-    echo "===== $variant"
-    wd POST "/session/$SESSION/url" "{\"url\":\"http://localhost:8000/$variant/app.html\"}" > /dev/null
-    sleep 3
-    echo "Garde-robe : $(measure)"
-    shot "$variant-1-garde-robe"
-    number=2
-    for screen in Tenues Galerie Planning Statistiques; do
-        click "//button[contains(@class, 'menu-item')][contains(., '$screen')]"
-        sleep 2
-        echo "$screen : $(measure)"
-        shot "$variant-$number-$(echo "$screen" | tr '[:upper:]' '[:lower:]')"
-        number=$((number + 1))
-    done
-    click "//button[contains(@class, 'data-link')]"
-    sleep 2
-    echo "Tes données : $(measure)"
-    shot "$variant-$number-donnees"
+    wd POST "/session/$SESSION/url" "{\"url\":\"http://localhost:8000/$variant/app.html?latence=1\"}" > /dev/null
+    sleep 4
+    echo "Safari, $variant : $(measure)"
+    shot "safari-$variant"
 done
 wd DELETE "/session/$SESSION" > /dev/null || true
