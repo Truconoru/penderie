@@ -1,0 +1,123 @@
+# =============================================================================
+#  Vérifications automatiques (GitHub Actions)
+#
+#  À chaque envoi du projet sur GitHub (« push »), un ordinateur Linux prêté
+#  par GitHub récupère le projet et vérifie qu'il compile et que les tests
+#  passent : les mêmes vérifications qu'à la fin de chaque étape.
+#  Résultat : onglet « Actions » du dépôt (coche verte = tout va bien, croix
+#  rouge = quelque chose ne va pas ; cliquer dessus pour lire les messages).
+#
+#  Ce fichier ne fabrique aucun zip : voir zips.yml.
+# =============================================================================
+
+name: Vérifications
+
+on:
+  # À chaque envoi, sur toutes les branches.
+  push:
+  # À chaque proposition de modification (« pull request »).
+  pull_request:
+  # Et à la demande : bouton « Run workflow » de l'onglet Actions.
+  workflow_dispatch:
+
+# Droits donnés au workflow : seulement lire le projet.
+permissions:
+  contents: read
+
+env:
+  # La version de Rust utilisée (fixée : une version plus récente pourrait
+  # ajouter des avertissements et faire échouer les vérifications).
+  RUST_VERSION: "1.97.0"
+  # Pas de couleurs dans les messages de Cargo (plus lisibles sur GitHub).
+  CARGO_TERM_COLOR: never
+
+jobs:
+  linux:
+    name: Tests (Linux)
+    runs-on: ubuntu-24.04
+    # Au-delà, GitHub arrête tout (en cas de blocage).
+    timeout-minutes: 60
+    steps:
+      - name: Récupérer le projet
+        uses: actions/checkout@v7
+
+      # En premier, car c'est rapide (une seconde) : sans cette vérification,
+      # une erreur dans ce fichier ne serait découverte qu'au bout de vingt
+      # minutes, sur le Mac de « Fabriquer les zips ».
+      - name: Fiche du programme Mac (src-tauri/Info.plist)
+        shell: python3 {0}
+        run: |
+          import plistlib
+          import sys
+
+          try:
+              with open("src-tauri/Info.plist", "rb") as plist_file:
+                  info = plistlib.load(plist_file)
+          except Exception as error:
+              sys.exit(f"src-tauri/Info.plist est illisible : {error}")
+          camera = info.get("NSCameraUsageDescription", "")
+          if not camera:
+              sys.exit("src-tauri/Info.plist : NSCameraUsageDescription manque "
+                       "(le Mac fermerait Penderie à l'ouverture de la caméra).")
+          print(f"Info.plist lisible. Texte de la demande d'accès à la caméra : « {camera} »")
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          # Garde les bibliothèques JavaScript téléchargées d'une fois sur l'autre.
+          cache: npm
+
+      - name: Installer les bibliothèques Linux dont Tauri a besoin
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev \
+            libsoup-3.0-dev libjavascriptcoregtk-4.1-dev libxdo-dev
+
+      - name: Installer Rust ${{ env.RUST_VERSION }}
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy,rustfmt
+          rustup default "$RUST_VERSION"
+
+      - name: Reprendre les bibliothèques Rust déjà compilées (cache)
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            src-tauri/target/
+          key: linux-rust-${{ env.RUST_VERSION }}-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: linux-rust-${{ env.RUST_VERSION }}-
+
+      - name: Bibliothèques JavaScript (npm ci)
+        run: npm ci
+
+      - name: Vérifier l'interface (npm run check)
+        run: npm run check
+
+      - name: Construire l'interface (npm run build)
+        run: npm run build
+
+      - name: Présentation du code Rust (cargo fmt --check)
+        working-directory: src-tauri
+        run: cargo fmt --check
+
+      - name: Analyse du code Rust (cargo clippy)
+        working-directory: src-tauri
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Tests Rust (cargo test)
+        working-directory: src-tauri
+        run: cargo test --locked
+
+      - name: Listes de licences à jour
+        run: node outils/generer-licences.mjs --check
+
+      - name: Scripts Mac et Linux (shellcheck)
+        run: |
+          shellcheck -s bash packaging/macos/*.command outils/*.sh
+          for script in packaging/macos/*.command outils/*.sh; do
+            bash -n "$script"
+            test -x "$script" || { echo "$script n'est pas exécutable"; exit 1; }
+          done

@@ -1,0 +1,197 @@
+# =============================================================================
+#  Fabrication des zips (GitHub Actions)
+#
+#  Fabrique le zip Mac (et le zip Windows, en bonus) sur des ordinateurs
+#  prêtés par GitHub, puis les essaie comme le fera la personne qui les
+#  reçoit : installation, ouverture, désinstallation.
+#
+#  Pour le lancer : onglet « Actions » du dépôt, « Fabriquer les zips »
+#  (à gauche), bouton « Run workflow ». Il démarre aussi tout seul quand une
+#  étiquette de version (par exemple v0.8.0) est envoyée.
+#  Les zips sont ensuite en bas de la page du « run », partie « Artifacts »
+#  (gardés 90 jours). Pas à pas : docs/COMPRENDRE_LE_PROJET.md.
+# =============================================================================
+
+name: Fabriquer les zips
+
+on:
+  # À la demande : bouton « Run workflow ».
+  workflow_dispatch:
+  # Quand une étiquette de version (v0.8.0, v1.0.0…) est envoyée.
+  push:
+    tags: ["v*"]
+
+# Droits donnés au workflow : seulement lire le projet.
+permissions:
+  contents: read
+
+env:
+  # La même version de Rust que pour les vérifications.
+  RUST_VERSION: "1.97.0"
+  CARGO_TERM_COLOR: never
+
+jobs:
+  # ---------------------------------------------------------------------------
+  #  Le zip Mac : fabriqué sur un Mac à puce Apple, puis essayé sur ce Mac.
+  # ---------------------------------------------------------------------------
+  macos:
+    name: Zip Mac
+    runs-on: macos-15
+    timeout-minutes: 90
+    # Le nom du zip, transmis aux essais sur les autres Mac (plus bas).
+    outputs:
+      zip-name: ${{ steps.zip.outputs.name }}
+    steps:
+      - name: Récupérer le projet
+        uses: actions/checkout@v7
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer Rust ${{ env.RUST_VERSION }} (puce Apple et Intel)
+        run: |
+          rustup toolchain install "$RUST_VERSION" --profile minimal \
+            --target aarch64-apple-darwin,x86_64-apple-darwin
+          rustup default "$RUST_VERSION"
+
+      - name: Reprendre les bibliothèques Rust téléchargées (cache)
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: macos-cargo-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: macos-cargo-
+
+      - name: Fabriquer le zip (outils/fabriquer-zip-macos.sh)
+        run: bash outils/fabriquer-zip-macos.sh
+
+      - name: Retrouver le zip
+        id: zip
+        run: |
+          zip_path="$(ls livraison/Penderie-*-macos.zip)"
+          echo "path=$zip_path" >> "$GITHUB_OUTPUT"
+          echo "name=$(basename "$zip_path")" >> "$GITHUB_OUTPUT"
+
+      - name: Mettre le zip à disposition (Artifacts)
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.zip.outputs.path }}
+          # Le zip tel quel (sinon GitHub le remettrait dans un autre zip, qui
+          # perdrait les droits d'exécution des scripts et du programme).
+          archive: false
+          if-no-files-found: error
+
+      - name: Essayer le zip (outils/essayer-zip-macos.sh)
+        run: bash outils/essayer-zip-macos.sh "${{ steps.zip.outputs.path }}" captures
+
+      - name: Garder la capture d'écran
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: capture-mac-puce-apple-macos-15
+          path: captures/
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  #  Le même zip, essayé sur un Mac Intel et sur le macOS le plus récent.
+  # ---------------------------------------------------------------------------
+  macos-essais:
+    name: Essai du zip Mac (${{ matrix.runner }})
+    needs: macos
+    strategy:
+      # Un échec sur un Mac n'arrête pas l'essai sur l'autre.
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-26]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - name: Récupérer le projet (pour le script d'essai)
+        uses: actions/checkout@v7
+
+      - name: Récupérer le zip fabriqué
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.macos.outputs.zip-name }}
+          path: zip
+
+      - name: Essayer le zip
+        run: bash outils/essayer-zip-macos.sh "zip/${{ needs.macos.outputs.zip-name }}" captures
+
+      - name: Garder la capture d'écran
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: capture-mac-${{ matrix.runner }}
+          path: captures/
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  #  Bonus : le zip Windows, fabriqué par le même script que sur le PC.
+  # ---------------------------------------------------------------------------
+  windows:
+    name: Zip Windows (bonus)
+    runs-on: windows-2025
+    timeout-minutes: 90
+    steps:
+      - name: Récupérer le projet
+        uses: actions/checkout@v7
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer Rust ${{ env.RUST_VERSION }}
+        run: |
+          rustup toolchain install $env:RUST_VERSION --profile minimal
+          rustup default $env:RUST_VERSION
+
+      - name: Reprendre les bibliothèques Rust téléchargées (cache)
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+          key: windows-cargo-${{ hashFiles('src-tauri/Cargo.lock') }}
+          restore-keys: windows-cargo-
+
+      - name: Fabriquer le zip (outils\fabriquer-zip-windows.ps1)
+        # « powershell » : Windows PowerShell 5.1, celui du PC.
+        shell: powershell
+        run: .\outils\fabriquer-zip-windows.ps1
+
+      - name: Retrouver le zip
+        id: zip
+        shell: powershell
+        run: |
+          $zip = Get-Item -Path 'livraison\Penderie-*-windows-x64.zip'
+          # Écrit « path=… » pour les étapes suivantes (en UTF-8 sans BOM :
+          # Out-File de PowerShell 5.1 en ajouterait un, que GitHub lirait mal).
+          [IO.File]::AppendAllText($env:GITHUB_OUTPUT, "path=livraison\$($zip.Name)`n")
+
+      - name: Mettre le zip à disposition (Artifacts)
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.zip.outputs.path }}
+          archive: false
+          if-no-files-found: error
+
+      - name: Essayer le zip (outils\essayer-zip-windows.ps1)
+        shell: powershell
+        run: .\outils\essayer-zip-windows.ps1 -Zip "${{ steps.zip.outputs.path }}" -Shots captures
+
+      - name: Garder la capture d'écran
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: capture-windows
+          path: captures/
+          if-no-files-found: ignore

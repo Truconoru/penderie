@@ -138,7 +138,11 @@ Range le projet dans un dossier **simple et hors OneDrive**, par exemple `C:\dev
 
 Pourquoi pas dans « Documents » ou sur le Bureau ? Sur beaucoup de PC, ces dossiers sont synchronisés avec OneDrive. Or un projet contient des dizaines de milliers de petits fichiers temporaires (`node_modules`, `src-tauri\target`) : OneDrive essaierait de tout envoyer dans le cloud, ce qui ralentit tout et peut bloquer la compilation.
 
-### Mettre dans ce dossier le projet reçu en zip
+### Récupérer le projet depuis GitHub (conseillé depuis l'étape 8)
+
+Le projet est sur GitHub (`https://github.com/Truconoru/penderie`). Le plus simple est de le **cloner** dans `C:\dev` : une seule commande (`git pull`) suffit ensuite pour récupérer les nouveautés, et les fichiers clonés ne portent pas la marque internet. Le pas à pas est dans `docs/GITHUB_PAS_A_PAS.md`, partie 2.
+
+### Ou : mettre dans ce dossier le projet reçu en zip
 
 1. **Avant d'extraire**, fais un clic droit sur le zip du projet (par exemple `penderie-etape7.zip`), puis **Propriétés**. Si une case **« Débloquer »** apparaît en bas de l'onglet Général, coche-la, puis clique sur **OK**. Sinon, chaque fichier extrait garderait la **marque internet** du téléchargement, et Windows afficherait une alerte à chaque double-clic sur un fichier `.cmd` du projet (`docs/COMPRENDRE_LE_PROJET.md`, section 11).
 2. Clic droit sur le zip, **Extraire tout…**, choisis le dossier `C:\dev`, puis **Extraire**. Le projet est alors dans `C:\dev\penderie`.
@@ -186,7 +190,7 @@ Le zip contient Penderie prête à installer, avec les scripts d'installation et
 1. Ferme Penderie si elle est ouverte, et arrête `npm run tauri dev` s'il tourne (`Ctrl+C` dans son Terminal).
 2. Dans l'Explorateur, ouvre le dossier du projet, puis le dossier `outils`.
 3. Double-clique sur **`fabriquer-zip-windows.cmd`**. Une fenêtre noire s'ouvre et affiche chaque étape. La première fois, la compilation prend **10 minutes ou plus** ; ensuite, quelques minutes.
-4. À la fin, elle affiche « Zip prêt. », le chemin du zip (`livraison\Penderie-0.7.0-windows-x64.zip`, dans le dossier du projet), sa taille (une vingtaine de Mo) et son empreinte SHA-256. Appuie sur une touche pour fermer.
+4. À la fin, elle affiche « Zip prêt. », le chemin du zip (`livraison\Penderie-0.8.0-windows-x64.zip`, dans le dossier du projet), sa taille (une vingtaine de Mo) et son empreinte SHA-256. Appuie sur une touche pour fermer.
 
 Si quelque chose ne va pas, le message en rouge dit quoi faire (voir aussi la section 8). Un avertissement en jaune « Listes de licences : PAS à jour » veut dire qu'une bibliothèque a changé depuis la dernière génération des listes de licences : le zip est fabriqué quand même, mais relance ensuite `node outils/generer-licences.mjs` dans le dossier du projet. Il faut pour cela installer **cargo-about**, une seule fois :
 

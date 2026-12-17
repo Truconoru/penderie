@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Réglages propres à la version Mac de Penderie.
+
+  Tauri fabrique le fichier Info.plist de l'application (sa « carte
+  d'identité » : nom, version, icône…) et y ajoute les lignes ci-dessous.
+  Ce fichier ne sert que sous macOS.
+-->
+<plist version="1.0">
+<dict>
+	<!--
+	  La langue de l'application : le français. macOS affiche alors en
+	  français ses propres fenêtres et menus dans Penderie (« Enregistrer
+	  sous », « Copier », « Coller »…), comme le reste de l'interface.
+	-->
+	<key>CFBundleDevelopmentRegion</key>
+	<string>fr</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>fr</string>
+	</array>
+
+	<!--
+	  La phrase que macOS affiche quand Penderie demande la caméra, la
+	  première fois que tu cliques sur « Utiliser la webcam ». Obligatoire :
+	  sans elle, macOS ferme Penderie dès qu'elle essaie d'utiliser la caméra.
+	-->
+	<key>NSCameraUsageDescription</key>
+	<string>Penderie utilise la caméra pour photographier tes vêtements. Les photos restent sur ce Mac.</string>
+
+	<!-- La catégorie de l'application (Finder, Launchpad) : « Style de vie ». -->
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.lifestyle</string>
+</dict>
+</plist>

@@ -21,15 +21,21 @@
   let {
     pixels,
     autoMask,
+    os,
     onapply,
     oncancel,
   }: {
     pixels: DraftPixels;
     /** Le masque calculé automatiquement (pour « Revenir au détourage automatique »). */
     autoMask: Uint8Array;
+    /** "windows", "macos" ou "linux" : pour écrire le bon raccourci clavier. */
+    os: string;
     onapply: (mask: Uint8Array) => Promise<void>;
     oncancel: () => void;
   } = $props();
+
+  // Sur Mac, le raccourci s'écrit avec la touche Commande (⌘).
+  const undoHint = $derived(os === "macos" ? "Annuler (⌘Z)" : "Annuler (Ctrl+Z)");
 
   type Tool = "erase" | "restore";
   type Point = { x: number; y: number };
@@ -260,7 +266,7 @@
     </label>
 
     <div class="history">
-      <button type="button" class="button ghost" onclick={undo} disabled={!canUndo} title="Annuler (Ctrl+Z)">
+      <button type="button" class="button ghost" onclick={undo} disabled={!canUndo} title={undoHint}>
         <Icon name="undo" />
         Annuler
       </button>

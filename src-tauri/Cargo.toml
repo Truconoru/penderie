@@ -6,7 +6,7 @@
 
 [package]
 name = "penderie"
-version = "0.7.0"
+version = "0.8.0"
 description = "Penderie : numériser, cataloguer et combiner ses vêtements, 100 % hors ligne."
 edition = "2021"
 # Penderie n'est pas une bibliothèque à publier sur crates.io : cette ligne
