@@ -29,6 +29,10 @@ if [ $# -ne 2 ]; then
     echo "Usage : bash outils/essayer-zip-macos.sh <zip> <dossier des captures>" >&2
     exit 1
 fi
+if [ ! -f "$1" ]; then
+    echo "Zip introuvable : $1" >&2
+    exit 1
+fi
 ZIP="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 SHOTS_DIR="$2"
 mkdir -p "$SHOTS_DIR"

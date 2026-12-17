@@ -121,6 +121,9 @@ jobs:
         with:
           name: ${{ needs.macos.outputs.zip-name }}
           path: zip
+          # Garder le zip tel quel : sans ce réglage, GitHub l'ouvre tout seul
+          # (et le script d'essai ne trouve plus le zip à ouvrir lui-même).
+          skip-decompress: true
 
       - name: Essayer le zip
         run: bash outils/essayer-zip-macos.sh "zip/${{ needs.macos.outputs.zip-name }}" captures
