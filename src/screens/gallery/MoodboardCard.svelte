@@ -69,6 +69,9 @@
   .card {
     display: flex;
     flex-direction: column;
+    /* Toute la largeur pour la photo : sur Mac, le contenu d'un bouton
+       n'est pas étiré tout seul (la photo disparaissait). */
+    align-items: stretch;
     gap: 2px;
     width: 100%;
     height: 100%;
