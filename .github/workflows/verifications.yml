@@ -42,8 +42,8 @@ jobs:
         uses: actions/checkout@v7
 
       # En premier, car c'est rapide (une seconde) : sans cette vérification,
-      # une erreur dans ce fichier ne serait découverte qu'au bout de vingt
-      # minutes, sur le Mac de « Fabriquer les zips ».
+      # une erreur dans ce fichier ne serait découverte qu'au bout d'un quart
+      # d'heure, sur le Mac de « Fabriquer les zips ».
       - name: Fiche du programme Mac (src-tauri/Info.plist)
         shell: python3 {0}
         run: |

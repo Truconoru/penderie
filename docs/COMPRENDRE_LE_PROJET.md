@@ -1815,7 +1815,7 @@ Quelques choix :
 
 ### Ce que contient `Penderie.exe`
 
-Le programme pèse **une cinquantaine de Mo** (le zip, compressé, une vingtaine). C'est beaucoup pour une application, mais tout est dedans : l'interface, le moteur de base de données SQLite, les décodeurs d'images, le moteur de détourage tract et son modèle (4,6 Mo), et le **chargeur de WebView2**, un petit morceau de code fourni par Microsoft qui trouve le WebView2 de Windows et l'ouvre. Il n'y a **aucun fichier à livrer à côté** du `.exe`, et rien n'est téléchargé au lancement.
+Le programme pèse **une cinquantaine de Mo** (le zip, compressé, 17 Mo). C'est beaucoup pour une application, mais tout est dedans : l'interface, le moteur de base de données SQLite, les décodeurs d'images, le moteur de détourage tract et son modèle (4,6 Mo), et le **chargeur de WebView2**, un petit morceau de code fourni par Microsoft qui trouve le WebView2 de Windows et l'ouvre. Il n'y a **aucun fichier à livrer à côté** du `.exe`, et rien n'est téléchargé au lancement.
 
 En revanche, le WebView2 lui-même (le moteur d'affichage, qui pèse plus de 100 Mo) n'est **pas** dans le zip : il est déjà installé sur Windows 10 et 11, et Microsoft le met à jour tout seul, comme le navigateur Edge. Le script d'installation vérifie qu'il est là.
 
@@ -1862,7 +1862,7 @@ Sur Mac, une application n'est pas un fichier mais un **dossier** qui se présen
 | Dans `Penderie.app` | Ce que c'est |
 |---|---|
 | `Contents/Info.plist` | La fiche d'identité : nom, version, identifiant, version minimale de macOS, texte de la caméra (section 3) |
-| `Contents/MacOS/` | Le programme universel (les deux versions collées) |
+| `Contents/MacOS/penderie` | Le programme universel (les deux versions collées) |
 | `Contents/Resources/icon.icns` | L'icône, à toutes les tailles |
 | `Contents/_CodeSignature/CodeResources` | La signature ad hoc : l'empreinte de chaque fichier du paquet. Le moindre fichier modifié la casse |
 
@@ -1881,7 +1881,7 @@ Quelques choix :
 - **Le zip est fabriqué par `ditto`**, l'outil de copie d'Apple, qui **garde les droits d'exécution** : un fichier zip peut noter, pour chaque fichier, s'il a le droit d'être lancé comme un programme. Sans ce droit, ni `Penderie.app` ni les scripts ne s'ouvriraient. C'est aussi pourquoi il ne faut **jamais ouvrir puis recompresser le zip Mac sous Windows** : Windows ne connaît pas ce droit et le perdrait.
 - **Les fichiers sont à la racine du zip**, comme sous Windows : en l'ouvrant, le Mac crée un dossier du nom du zip.
 - **macOS 11 au minimum** : c'est la première version qui fonctionne sur les Mac à puce Apple, et son moteur Safari (une fois macOS 11 à jour) connaît tout ce que l'interface utilise (section 3). Les Mac Intel de plus de 10 ans, qui ne peuvent pas aller au-delà de macOS 10.15, ne sont pas pris en charge.
-- **Le programme pèse le double** de celui de Windows : il contient deux programmes complets, un par processeur.
+- **Le programme pèse le double** de celui de Windows : il contient deux programmes complets, un par processeur. `Penderie.app` fait environ 124 Mo ; le zip, compressé, environ 37 Mo. Sur le Mac de GitHub, la compilation prend un quart d'heure (9 minutes pour la première version, 6 pour la seconde).
 
 Après la fabrication, GitHub **essaie le zip** sur trois Mac différents (puce Apple sous macOS 15, Intel sous macOS 15, puce Apple sous le macOS le plus récent), avec `outils/essayer-zip-macos.sh` : il ouvre le zip, pose la « marque internet » comme l'aurait fait Safari, lance Installer Penderie, vérifie que Penderie est dans Applications sans marque internet, l'ouvre, attend que la base de données et la sauvegarde automatique soient créées, prend une **capture d'écran**, la ferme, lance Desinstaller Penderie, et vérifie que tout est parti sauf les données. Ces Mac n'ont ni caméra ni personne pour cliquer : la webcam et le passage par « Ouvrir quand même » restent à essayer sur le vrai Mac.
 
@@ -2545,7 +2545,7 @@ Les deux workflows de Penderie :
 
 ```mermaid
 flowchart TD
-    PUSH["Tu envoies tes commits<br/>(git push)"] --> V["Vérifications<br/>(Linux, un quart d'heure environ)"]
+    PUSH["Tu envoies tes commits<br/>(git push)"] --> V["Vérifications<br/>(Linux, 1 à 10 minutes)"]
     V --> V1["npm ci, check, build"]
     V --> V2["cargo fmt, clippy, test"]
     V --> V3["Info.plist, licences, ShellCheck"]
@@ -2560,7 +2560,7 @@ flowchart TD
 ```
 
 - **« Vérifications »** tourne à **chaque envoi**, sur Linux : les mêmes vérifications qu'à la fin de chaque étape (types de l'interface, compilation, présentation du code, analyse clippy, les tests, licences à jour, relecture des scripts Mac), plus, en tout premier, la lecture de `src-tauri/Info.plist` (une seconde, exercice 10). Une croix rouge veut dire qu'une vérification a échoué : clique dessus pour lire le message.
-- **« Fabriquer les zips »** tourne **à la demande**, parce qu'il est long (une demi-heure environ) : il fabrique le zip Mac avec `outils/fabriquer-zip-macos.sh` (section 10), l'essaie sur trois Mac avec `outils/essayer-zip-macos.sh`, et, en bonus, fait la même chose pour Windows avec les scripts du PC.
+- **« Fabriquer les zips »** tourne **à la demande**, parce qu'il est long (une vingtaine de minutes) : il fabrique le zip Mac avec `outils/fabriquer-zip-macos.sh` (section 10), l'essaie sur trois Mac avec `outils/essayer-zip-macos.sh`, et, en bonus, fait la même chose pour Windows avec les scripts du PC.
 
 Quelques précautions prises dans ces fichiers, pour la sécurité et pour qu'ils restent fiables dans le temps :
 
@@ -2840,9 +2840,9 @@ git push
 
 Sur GitHub, lance ensuite « Fabriquer les zips » (`docs/GITHUB_PAS_A_PAS.md`, partie 3).
 
-- **Ce que tu dois voir :** dans l'onglet **Actions**, le run « Vérifications » de ton commit passe au vert ; son étape « Fiche du programme Mac (src-tauri/Info.plist) » affiche déjà ta phrase. Une demi-heure plus tard, dans le run « Fabriquer les zips », ouvre le job « Zip Mac », puis l'étape « Fabriquer le zip (outils/fabriquer-zip-macos.sh) » : la ligne « Texte de la demande d'accès à la caméra » affiche ta phrase, lue cette fois dans le `Penderie.app` compilé. C'est elle que le Mac montrera, la première fois que la personne cliquera sur « Utiliser la webcam ».
-- **Pour aller plus loin :** remplace ta phrase par `Penderie & la caméra`, puis envoie (`git add -A`, `git commit -m "Essai"`, `git push`). En moins d'une minute, « Vérifications » passe au **rouge**, avec « src-tauri/Info.plist est illisible : not well-formed (invalid token) » : en XML, `&` est un caractère spécial (il annonce un code comme `&amp;`), et le fichier n'est plus valide. Sans cette vérification, l'erreur n'apparaîtrait qu'au bout de vingt minutes, sur le Mac de « Fabriquer les zips ». Écris `&amp;` à la place de `&` (c'est ainsi que XML écrit ce caractère ; le Mac affichera bien « & »), puis envoie de nouveau : tout repasse au vert.
-- **Ce que tu apprends :** sans Mac, on modifie la version Mac comme le reste du code ; c'est GitHub Actions qui la compile et la vérifie, et ses messages remplacent l'écran qu'on n'a pas. Les vérifications rapides passent d'abord, à chaque envoi, pour qu'une faute de frappe se voie en une minute plutôt qu'en vingt.
+- **Ce que tu dois voir :** dans l'onglet **Actions**, le run « Vérifications » de ton commit passe au vert ; son étape « Fiche du programme Mac (src-tauri/Info.plist) » affiche déjà ta phrase. Un quart d'heure plus tard, dans le run « Fabriquer les zips », ouvre le job « Zip Mac », puis l'étape « Fabriquer le zip (outils/fabriquer-zip-macos.sh) » : la ligne « Texte de la demande d'accès à la caméra » affiche ta phrase, lue cette fois dans le `Penderie.app` compilé. C'est elle que le Mac montrera, la première fois que la personne cliquera sur « Utiliser la webcam ».
+- **Pour aller plus loin :** remplace ta phrase par `Penderie & la caméra`, puis envoie (`git add -A`, `git commit -m "Essai"`, `git push`). En moins d'une minute, « Vérifications » passe au **rouge**, avec « src-tauri/Info.plist est illisible : not well-formed (invalid token) » : en XML, `&` est un caractère spécial (il annonce un code comme `&amp;`), et le fichier n'est plus valide. Sans cette vérification, l'erreur n'apparaîtrait qu'au bout d'un quart d'heure, sur le Mac de « Fabriquer les zips ». Écris `&amp;` à la place de `&` (c'est ainsi que XML écrit ce caractère ; le Mac affichera bien « & »), puis envoie de nouveau : tout repasse au vert.
+- **Ce que tu apprends :** sans Mac, on modifie la version Mac comme le reste du code ; c'est GitHub Actions qui la compile et la vérifie, et ses messages remplacent l'écran qu'on n'a pas. Les vérifications rapides passent d'abord, à chaque envoi, pour qu'une faute de frappe se voie en une minute plutôt qu'en quinze.
 
 **Pour annuler** : remets l'ancienne phrase (`git revert --no-edit HEAD` crée un commit qui annule le dernier ; s'il y en a plusieurs, remets simplement le texte à la main), puis enregistre et envoie comme ci-dessus.
 
@@ -2907,7 +2907,7 @@ Sur GitHub, lance ensuite « Fabriquer les zips » (`docs/GITHUB_PAS_A_PAS.md`, 
 | **Entraînement** | La fabrication d'un modèle d'IA : on lui montre des milliers d'exemples avec la bonne réponse, et on ajuste ses poids jusqu'à ce qu'il réponde juste |
 | **État partagé** | Une valeur surveillée (`$state`) rangée dans un fichier `.svelte.ts`, que plusieurs écrans utilisent : la tenue en cours, par exemple (`composer.svelte.ts`) |
 | **Étiquette (tag)** | Un nom posé sur un commit, comme `v0.8.0`. Envoyer sur GitHub une étiquette qui commence par `v` lance la fabrication des zips (section 13) |
-| **Exécutable** | Un fichier qui contient un programme prêt à lancer : `Penderie.exe` sous Windows ; sur Mac, le fichier rangé dans `Penderie.app/Contents/MacOS` |
+| **Exécutable** | Un fichier qui contient un programme prêt à lancer : `Penderie.exe` sous Windows ; sur Mac, `Penderie.app/Contents/MacOS/penderie` |
 | **EXIF** | Les informations cachées dans une photo : date, modèle de l'appareil, sens de la photo, parfois position GPS. Penderie lit le sens et ne recopie rien |
 | **Export** | Fabriquer un fichier à partir de tes données (l'image PNG d'un look, ou un zip de toutes tes données) pour l'emporter, le garder ou le partager. Penderie n'envoie jamais rien elle-même : c'est toi qui envoies le fichier |
 | **Faux positif** | Un programme honnête signalé à tort comme dangereux par un antivirus. Penderie évite ce qui attire les soupçons (section 11) |

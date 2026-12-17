@@ -98,12 +98,12 @@ git push
 
 La première fois, `git push` ouvre une fenêtre de connexion à GitHub (« Git Credential Manager », installé avec Git) : choisis la connexion par le navigateur, connecte-toi, puis autorise. Git s'en souvient ensuite.
 
-Après chaque envoi, GitHub lance tout seul les **vérifications** (onglet **Actions** du dépôt, « Vérifications ») : il compile Penderie sous Linux et lance tous les tests, en un quart d'heure environ. Une coche verte veut dire que tout va bien ; une croix rouge, voir la partie 7.
+Après chaque envoi, GitHub lance tout seul les **vérifications** (onglet **Actions** du dépôt, « Vérifications ») : il compile Penderie sous Linux et lance tous les tests. La première fois, cela prend une dizaine de minutes ; ensuite, une à trois minutes (GitHub garde ce qui est déjà compilé, sauf si les bibliothèques changent). Une coche verte veut dire que tout va bien ; une croix rouge, voir la partie 7.
 
 
 ## 3. Fabriquer les zips
 
-La fabrication des zips ne se lance pas toute seule (elle dure une demi-heure environ) : il faut la demander.
+La fabrication des zips ne se lance pas toute seule (elle dure une vingtaine de minutes) : il faut la demander.
 
 1. Ouvre https://github.com/Truconoru/penderie et connecte-toi.
 2. Clique sur l'onglet **Actions**, en haut de la page.
@@ -115,18 +115,18 @@ Sur la page de la fabrication, chaque **job** (morceau du travail, chacun sur so
 
 | Job | Ce qu'il fait | Durée environ |
 |---|---|---|
-| Zip Mac | Compile Penderie pour les deux sortes de Mac, fabrique le zip, l'essaie | 25 min |
+| Zip Mac | Compile Penderie pour les deux sortes de Mac, fabrique le zip, l'essaie | 16 min |
 | Essai du zip Mac (macos-15-intel) | Installe, ouvre, ferme et désinstalle Penderie sur un Mac Intel | 3 min |
 | Essai du zip Mac (macos-26) | La même chose sur le macOS le plus récent | 3 min |
-| Zip Windows (bonus) | Fabrique le zip Windows avec le script de ton PC, et l'essaie | 25 min |
+| Zip Windows (bonus) | Fabrique le zip Windows avec le script de ton PC, et l'essaie | 16 min |
 
-Les durées sont des ordres de grandeur. Tu peux fermer la page : la fabrication continue sans toi. Quand tout est fini, chaque job a une **coche verte**. GitHub t'envoie un courriel si quelque chose échoue.
+Les durées sont celles mesurées en décembre 2026 ; les deux essais commencent quand « Zip Mac » a fini. Tu peux fermer la page : la fabrication continue sans toi. Quand tout est fini, chaque job a une **coche verte**. GitHub t'envoie un courriel si quelque chose échoue.
 
 
 ## 4. Récupérer le zip Mac
 
 1. Sur la page de la fabrication (onglet **Actions**, puis la ligne de la fabrication), descends jusqu'à la partie **Artifacts**, sous le schéma des jobs.
-2. Clique sur **Penderie-0.8.0-macos.zip** (le numéro est celui de la version). Le navigateur télécharge le zip **tel quel**, dans ton dossier Téléchargements.
+2. Clique sur **Penderie-0.8.0-macos.zip** (le numéro est celui de la version ; environ 37 Mo). Le navigateur télécharge le zip **tel quel**, dans ton dossier Téléchargements.
 3. **Ne l'ouvre pas** et ne le recompresse pas sous Windows (voir la partie 5).
 
 Tu trouveras au même endroit :
@@ -151,7 +151,7 @@ Les deux empreintes doivent être identiques (sans tenir compte des majuscules).
 
 - **Une clé USB** : copie le fichier zip dessus, tel quel.
 - **Un service d'envoi de gros fichiers** (WeTransfer, Google Drive, iCloud Drive, OneDrive…) : envoie le fichier zip, et la personne le télécharge sur son Mac.
-- **Pas par Gmail** : Gmail refuse les zips qui contiennent un programme. Les autres messageries peuvent faire pareil.
+- **Pas en pièce jointe d'un courriel** : Gmail refuse les zips qui contiennent un programme, et le zip (environ 37 Mo) dépasse la taille permise par la plupart des messageries (25 Mo chez Gmail).
 
 **Deux règles :**
 
