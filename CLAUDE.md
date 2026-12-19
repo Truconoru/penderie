@@ -148,6 +148,8 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
   annexe), LISEZMOI, README, GITHUB_PAS_A_PAS et INSTALLER_LES_OUTILS_WINDOWS relus et comparés au code ; chemins, noms
   de code, renvois, schémas Mermaid (15) et orthographe vérifiés par scripts. App 0.9.0 essayée sous Linux (Xvfb) avec la
   CSP resserrée : photos, galerie, export PNG, sauvegarde automatique. 115 tests Rust.
+  Zips de la version 0.9.0 fabriqués et essayés par GitHub Actions (run 50069116777 : 3 Mac + Windows).
+  **Validée par l'utilisateur** le 19/12/2026 : **les 9 étapes du plan sont faites.**
 
 ## Notes pour les étapes suivantes
 
@@ -191,7 +193,7 @@ La demande complète est dans `docs/CAHIER_DES_CHARGES.md` : la relire avant cha
   macOS 15 et plus ancien donne `flex-start` aux boutons (ligne « Cartes sur Mac »).
   Les scripts Mac doivent rester compatibles **bash 3.2** (pas de tableau vide avec `set -u`, pas de
   `${var,,}`, `mapfile`, `declare -A`), en LF et exécutables (`git update-index --chmod=+x`).
-- **Après l'étape 9** (les 9 étapes sont faites) : toute modification se note dans le journal de
+- **Après l'étape 9** (validée le 19/12/2026, les 9 étapes sont faites) : toute modification se note dans le journal de
   `docs/COMPRENDRE_LE_PROJET.md` (son en-tête le demande). Les exercices de la section 14 citent des fichiers, des
   fonctions, des constantes et des noms de tests précis : après un changement de code, vérifier qu'ils sont encore
   justes (les refaire dans une copie du projet). Nouvelle version : `docs/GITHUB_PAS_A_PAS.md`, partie 6 (numéro dans
